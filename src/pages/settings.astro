@@ -14,7 +14,7 @@ import { site, backgrounds, navDefaults } from '../site.config';
     <h2>页面背景</h2>
     <div class="row">
       {
-        bgOptions.map((b) => (
+        backgrounds.map((b) => (
           <button type="button" class="bgbtn" data-bg-pick={b.id} data-bg-src={b.src}>
             {b.id === 'plain' ? <span class="swatch plain"></span> : <img src={b.src} alt="" loading="lazy" />}
             <span>{b.label}</span>
@@ -79,15 +79,15 @@ import { site, backgrounds, navDefaults } from '../site.config';
 <script>
   const KEY = 'gfj.nav';
   const load = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
-  document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
-    const k = el.getAttribute('data-nav-input')!;
+  document.querySelectorAll('[data-nav-input]').forEach((el) => {
+    const k = el.getAttribute('data-nav-input');
     const saved = load()[k];
     if (saved) el.value = saved;
   });
   document.getElementById('saveNav')?.addEventListener('click', () => {
-    const out: Record<string, string> = {};
-    document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
-      const k = el.getAttribute('data-nav-input')!;
+    const out= {};
+    document.querySelectorAll('[data-nav-input]').forEach((el) => {
+      const k = el.getAttribute('data-nav-input');
       const v = el.value.trim();
       if (v) out[k] = v;
     });

@@ -239,14 +239,14 @@ const statusLabel: Record<string, string> = {
 <script>
   document.getElementById('glossToggle')?.addEventListener('change', (e) => {
     const box = document.getElementById('glossBox');
-    if (box) box.hidden = !(e.target as HTMLInputElement).checked;
+    if (box) box.hidden = !(e.target).checked;
   });
 
-  const fav = document.getElementById('favBtn') as HTMLButtonElement | null;
+  const fav = document.getElementById('favBtn');
   if (fav) {
-    const id = fav.dataset.fav!;
+    const id = fav.dataset.fav;
     const key = 'gfj.favorites';
-    const load = () => JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+    const load = () => JSON.parse(localStorage.getItem(key) ?? '[]');
     const paint = (list: string[]) => {
       const on = list.includes(id);
       fav.textContent = on ? '已收藏（再点取消）' : '收藏本诗';
@@ -261,7 +261,7 @@ const statusLabel: Record<string, string> = {
     });
   }
 
-  document.querySelectorAll<HTMLButtonElement>('.embed-cover').forEach((btn) => {
+  document.querySelectorAll('.embed-cover').forEach((btn) => {
     btn.addEventListener('click', () => {
       const wrap = document.createElement('iframe');
       wrap.src = `https://player.bilibili.com/player.html?bvid=${btn.dataset.bvid}&autoplay=0&danmaku=0`;

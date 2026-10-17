@@ -1,56 +1,61 @@
-/** 抽屉：点正文里的标注，在侧边滑出解释，不离开当前这首诗（方案 D2） */
-const drawer = document.getElementById('drawer') as HTMLElement | null;
-const scrim = document.getElementById('drawerScrim') as HTMLElement | null;
-const kindEl = document.getElementById('drawerKind');
-const titleEl = document.getElementById('drawerTitle');
-const bodyEl = document.getElementById('drawerBody');
-const moreEl = document.getElementById('drawerMore') as HTMLAnchorElement | null;
-const closeBtn = document.getElementById('drawerClose');
+/** 抽屉：点正文里的标注，在侧边滑出解释，不离开当前这首诗（方案 D2）。纯 JavaScript，不含类型语法。 */
+(function () {
+  var drawer = document.getElementById('drawer');
+  var scrim = document.getElementById('drawerScrim');
+  var kindEl = document.getElementById('drawerKind');
+  var titleEl = document.getElementById('drawerTitle');
+  var bodyEl = document.getElementById('drawerBody');
+  var moreEl = document.getElementById('drawerMore');
+  var closeBtn = document.getElementById('drawerClose');
+  if (!drawer || !scrim || !kindEl || !titleEl || !bodyEl || !moreEl) return;
 
-let lastFocus: HTMLElement | null = null;
+  var lastFocus = null;
 
-function open(el: HTMLElement) {
-  if (!drawer || !scrim || !kindEl || !titleEl || !bodyEl) return;
-  lastFocus = el;
-  kindEl.textContent = el.dataset.kind ?? '注解';
-  titleEl.textContent = el.dataset.title ?? '';
-  const summary = el.dataset.summary ?? '';
-  bodyEl.innerHTML = '';
-  const p = document.createElement('p');
-  if (summary) {
-    p.textContent = summary;
-  } else {
-    p.className = 'is-empty';
-    p.textContent = '这一条还没有写内容。M3 内容阶段会补上解释与例句。';
+  function open(el) {
+    lastFocus = el;
+    kindEl.textContent = el.getAttribute('data-kind') || '注解';
+    titleEl.textContent = el.getAttribute('data-title') || '';
+    var summary = el.getAttribute('data-summary') || '';
+    bodyEl.innerHTML = '';
+    var p = document.createElement('p');
+    if (summary) {
+      p.textContent = summary;
+    } else {
+      p.className = 'is-empty';
+      p.textContent = '这一条还没有写内容。M3 内容阶段会补上解释与例句。';
+    }
+    bodyEl.appendChild(p);
+    var href = el.getAttribute('data-href') || '';
+    if (href.length) {
+      moreEl.hidden = false;
+      moreEl.setAttribute('href', href);
+    } else {
+      moreEl.hidden = true;
+    }
+    drawer.hidden = false;
+    scrim.hidden = false;
+    if (closeBtn) closeBtn.focus();
   }
-  bodyEl.appendChild(p);
-  const href = el.dataset.href;
-  if (moreEl) {
-    moreEl.hidden = !(href && href.length > 0);
-    if (href) moreEl.href = href;
+
+  function close() {
+    if (drawer.hidden) return;
+    drawer.hidden = true;
+    scrim.hidden = true;
+    if (lastFocus) lastFocus.focus();
   }
-  drawer.hidden = false;
-  scrim.hidden = false;
-  closeBtn?.focus();
-}
 
-function close() {
-  if (!drawer || drawer.hidden) return;
-  drawer.hidden = true;
-  if (scrim) scrim.hidden = true;
-  lastFocus?.focus();
-}
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var mark = t.closest('.mark');
+    if (mark) {
+      open(mark);
+      return;
+    }
+    if (t === scrim || t.closest('#drawerClose')) close();
+  });
 
-document.addEventListener('click', (ev) => {
-  const target = ev.target as HTMLElement;
-  const mark = target.closest<HTMLElement>('.mark');
-  if (mark) {
-    open(mark);
-    return;
-  }
-  if (target === scrim || target.closest('#drawerClose')) close();
-});
-
-document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape') close();
-});
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') close();
+  });
+})();

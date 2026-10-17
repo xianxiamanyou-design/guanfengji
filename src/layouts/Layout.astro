@@ -24,8 +24,10 @@ const cssVars = `
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{title.includes(site.name) ? title : `${title} · ${site.name}`}</title>
     <meta name="description" content={description} />
+    <!-- 背景预设表注入到每一页，设置脚本据此取图；不依赖设置页上的按钮存在 -->
+    <script id="bg-data" type="application/json" set:html={JSON.stringify(Object.fromEntries(bgOptions.map((b) => [b.id, b.src])))}></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={tokens.paper} />

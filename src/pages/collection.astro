@@ -6,7 +6,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 ---
 
 <Layout title="我的诗集" description="你收藏的诗与你自己写的作品（存在本机浏览器）">
-  <script>window.__GFJ_TITLES__ = {JSON.stringify(titles)};</script>
+  <script id="page-data" type="application/json" set:html={JSON.stringify(titles)}></script>
 
   <h1>我的诗集</h1>
   <p class="lead">
@@ -40,14 +40,14 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 </Layout>
 
 <script>
-  const titles: Record<string, string> = (window as any).__GFJ_TITLES__ ?? {};
+  const titles = JSON.parse(document.getElementById('page-data').textContent);
   const favKey = 'gfj.favorites';
   const draftKey = 'gfj.drafts';
   const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? (k === favKey ? '[]' : '[]'));
 
-  const favs = document.getElementById('favs') as HTMLUListElement;
-  const favEmpty = document.getElementById('favEmpty') as HTMLElement;
-  const list: string[] = read(favKey);
+  const favs = document.getElementById('favs');
+  const favEmpty = document.getElementById('favEmpty');
+  const list= read(favKey);
   if (!list.length) {
     favEmpty.hidden = false;
   } else {
@@ -69,9 +69,9 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     }
   }
 
-  const drafts = document.getElementById('drafts') as HTMLUListElement;
-  const draftEmpty = document.getElementById('draftEmpty') as HTMLElement;
-  const dl: any[] = read(draftKey);
+  const drafts = document.getElementById('drafts');
+  const draftEmpty = document.getElementById('draftEmpty');
+  const dl= read(draftKey);
   if (!dl.length) draftEmpty.hidden = false;
   for (const d of dl) {
     const li = document.createElement('li');
@@ -85,8 +85,8 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   }
 
   document.getElementById('exportAll')?.addEventListener('click', () => {
-    const fav: string[] = read(favKey);
-    const my: any[] = read(draftKey);
+    const fav= read(favKey);
+    const my= read(draftKey);
     const md = [
       '# 我的诗集',
       '',
@@ -95,7 +95,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       '## 我写的作品',
       '',
       ...(my.length
-        ? my.flatMap((d) => [`### ${d.title || '无题'}`, '', d.text, '', ...((d.rhymeHints as string[]) ?? []).map((r) => `> 押韵提示：${r}`), ''])
+        ? my.flatMap((d) => [`### ${d.title || '无题'}`, '', d.text, '', ...((d.rhymeHints) ?? []).map((r) => `> 押韵提示：${r}`), ''])
         : ['（暂无）', '']),
       '## 收藏的诗',
       '',

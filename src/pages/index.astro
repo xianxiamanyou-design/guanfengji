@@ -10,6 +10,8 @@ const index = buildSearchIndex(poems, poets);
 const today = new Date();
 const dayKey = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
 const daily = poems.length ? poems[dayKey % poems.length] : null;
+const dailyAuthorId = daily ? (typeof daily.data.author === 'string' ? daily.data.author : (daily.data.author as any)?.id) : '';
+const dailyAuthorName = daily ? poets.find((x) => x.id === dailyAuthorId)?.data.name ?? '' : '';
 
 const facets = [
   { key: 'dynasty', label: '朝代', href: '/browse#dynasty' },
@@ -30,9 +32,7 @@ const counts = {
 ---
 
 <Layout title={`${site.name} · ${site.tagline}`} description={site.tagline}>
-  <script>
-    window.__GFJ_INDEX__ = {JSON.stringify(index)};
-  </script>
+  <script id="page-data" type="application/json" set:html={JSON.stringify(index)}></script>
 
   <section class="hero fade-in">
     <p class="kicker">中国古典诗词知识库</p>
@@ -62,7 +62,7 @@ const counts = {
         <h2 class="flat">每日一诗</h2>
         <a class="daily-title" href={`/poems/${daily.id}`}>{daily.data.title}</a>
         <p class="daily-line">{daily.data.body[0]?.text}</p>
-        <p class="meta">{daily.data.dynasty} · {poets.find((p) => (p.data as any).name === undefined ? false : (daily.data.author as any)?.id === p.id)?.data.name ?? ''} · <a href={`/poems/${daily.id}#evidence`}>依据</a></p>
+        <p class="meta">{daily.data.dynasty} · {dailyAuthorName} · <a href={`/poems/${daily.id}#evidence`}>依据</a></p>
       </section>
     )
   }
@@ -104,7 +104,7 @@ const counts = {
 
 <script>
   const btn = document.getElementById('randomBtn');
-  const idx = window.__GFJ_INDEX__ ?? [];
+  const idx = JSON.parse(document.getElementById('page-data').textContent);
   btn?.addEventListener('click', () => {
     if (!idx.length) return;
     location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}`;

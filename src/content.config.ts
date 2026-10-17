@@ -25,7 +25,7 @@ const lineSchema = z.object({
 
 const evidenceSchema = z.object({
   label: z.string(),
-  url: z.url(),
+  url: z.string().url(),
   note: z.string().optional(),
 });
 
@@ -33,7 +33,7 @@ const commentarySchema = z.object({
   platform: z.enum(['bilibili', 'youtube', 'cctv', 'mooc', 'ximalaya', 'text']),
   title: z.string(),
   author: z.string(),
-  url: z.url(),
+  url: z.string().url(),
   /** 大陆 / 海外 / 通用，解决 YouTube 大陆打不开的矛盾（K2） */
   region: z.enum(['mainland', 'overseas', 'both']).default('both'),
   /** B 站视频号，存在则可用官方外链播放器懒加载嵌入（K3） */
@@ -61,7 +61,7 @@ const poems = defineCollection({
       .optional(),
     /** 内容状态：精编层已校对 / AI 初稿待校对 / 长尾层只有原文 */
     status: z.enum(['proofread', 'draft', 'raw']).default('draft'),
-    source: z.object({ dataset: z.string().optional(), url: z.url().optional() }),
+    source: z.object({ dataset: z.string().optional(), url: z.string().url().optional() }),
     body: z.array(lineSchema),
     notes: z.array(z.object({ term: z.string(), text: z.string() })).default([]),
     translation: z.array(z.string()).default([]),

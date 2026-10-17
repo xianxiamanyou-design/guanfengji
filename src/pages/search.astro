@@ -8,7 +8,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
 ---
 
 <Layout title="检索" description="按诗题、作者、诗句或意象典故检索">
-  <script>window.__GFJ_INDEX__ = {JSON.stringify(index)};</script>
+  <script id="page-data" type="application/json" set:html={JSON.stringify(index)}></script>
 
   <h1>检索</h1>
   <p class="lead">
@@ -34,11 +34,11 @@ const q = Astro.url.searchParams.get('q') ?? '';
 </Layout>
 
 <script>
-  const idx: any[] = (window as any).__GFJ_INDEX__ ?? [];
-  const input = document.getElementById('q') as HTMLInputElement;
-  const list = document.getElementById('results') as HTMLUListElement;
-  const count = document.getElementById('count') as HTMLElement;
-  const empty = document.getElementById('empty') as HTMLElement;
+  const idx = JSON.parse(document.getElementById('page-data').textContent);
+  const input = document.getElementById('q');
+  const list = document.getElementById('results');
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
 
   function norm(s: string) {
     return (s ?? '').toLowerCase().replace(/[\s，。、；：？！「」『』（）()《》·\-—]/g, '');
@@ -65,7 +65,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
 
   /** 命中句：把包含关键词的那一行原文显示出来 */
   function hitLine(p: any, q: string) {
-    const lines = (p.lines as string).split(/(?<=[。！？；])/);
+    const lines = (p.lines).split(/(?<=[。！？；])/);
     return lines.find((l: string) => norm(l).includes(norm(q))) ?? '';
   }
 

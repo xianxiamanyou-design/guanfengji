@@ -32,7 +32,7 @@ const payload = {
 ---
 
 <Layout title="写诗" description="按你要表达的情感，推荐意象与典故；帮你找押韵的替换字">
-  <script>window.__GFJ_WRITE__ = {JSON.stringify(payload)};</script>
+  <script id="page-data" type="application/json" set:html={JSON.stringify(payload)}></script>
 
   <h1>写诗</h1>
   <p class="lead">
@@ -97,7 +97,7 @@ const payload = {
 </Layout>
 
 <script>
-  const W: any = (window as any).__GFJ_WRITE__;
+  const W = JSON.parse(document.getElementById('page-data').textContent);
   const li = (text: string, href?: string, sub?: string) => {
     const el = document.createElement('li');
     if (href) {
@@ -119,9 +119,9 @@ const payload = {
     return el;
   };
 
-  const recI = document.getElementById('recImagery')!;
-  const recA = document.getElementById('recAllusion')!;
-  const note = document.getElementById('recNote')!;
+  const recI = document.getElementById('recImagery');
+  const recA = document.getElementById('recAllusion');
+  const note = document.getElementById('recNote');
 
   function recommend(emotion: string) {
     recI.innerHTML = '';
@@ -144,23 +144,23 @@ const payload = {
     for (const x of al) recA.append(li(x.name, x.href, x.book));
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-emotion]').forEach((b) => {
+  document.querySelectorAll('[data-emotion]').forEach((b) => {
     b.addEventListener('click', () => {
       document.querySelectorAll('.chip.on').forEach((x) => x.classList.remove('on'));
       b.classList.add('on');
-      recommend(b.dataset.emotion!);
+      recommend(b.dataset.emotion);
     });
   });
-  const first = document.querySelector('[data-emotion]') as HTMLButtonElement;
-  if (W.imagery.length) recommend(first.dataset.emotion!);
+  const first = document.querySelector('[data-emotion]');
+  if (W.imagery.length) recommend(first.dataset.emotion);
   first?.classList.add('on');
 
   const dKey = 'gfj.drafts';
-  const save = document.getElementById('saveDraft')!;
-  const status = document.getElementById('draftStatus')!;
+  const save = document.getElementById('saveDraft');
+  const status = document.getElementById('draftStatus');
   save.addEventListener('click', () => {
-    const title = (document.getElementById('dTitle') as HTMLInputElement).value.trim();
-    const text = (document.getElementById('dBody') as HTMLTextAreaElement).value.trim();
+    const title = (document.getElementById('dTitle')).value.trim();
+    const text = (document.getElementById('dBody')).value.trim();
     if (!text) {
       status.textContent = '还没写内容，先写一句吧。';
       return;
@@ -173,15 +173,15 @@ const payload = {
   document.getElementById('toCollection')?.addEventListener('click', () => (location.href = '/collection'));
 
   document.getElementById('rhymeBtn')?.addEventListener('click', () => {
-    const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
-    const out = document.getElementById('rhymeOut')!;
+    const ch = (document.getElementById('rhymeInput')).value.trim().slice(-1);
+    const out = document.getElementById('rhymeOut');
     out.innerHTML = '';
     if (!ch) {
       out.append(li('先输入一个句末字。'));
       return;
     }
     const seen = new Set<string>();
-    const hits: string[] = [];
+    const hits= [];
     for (const p of W.rhymes) {
       for (const e of p.endings) {
         if (e === ch) continue;

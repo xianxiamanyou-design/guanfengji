@@ -34,10 +34,13 @@ const rendered = lines.map((line) => {
           mark
             ? (() => {
                 const e = mark.ref ? entries[mark.ref] : undefined;
+                /** 抽屉里优先显示词条的真实含义；note 只作为补充，避免把"点入某条目"这种提示语当成内容 */
+                const tongjiaText =
+                  mark.note && mark.note.startsWith(`「${mark.on}」`)
+                    ? mark.note
+                    : `通「${mark.into}」，读 ${mark.pinyin ?? ''}。${mark.note ?? ''}`;
                 const summary =
-                  mark.type === 'tongjia'
-                    ? `通「${mark.into}」，读 ${mark.pinyin ?? ''}。${mark.note ?? ''}`
-                    : (mark.note ?? e?.summary ?? '');
+                  mark.type === 'tongjia' ? tongjiaText : [e?.summary, mark.note].filter(Boolean).join(' ');
                 return (
                   <button
                     type="button"
