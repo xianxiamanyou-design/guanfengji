@@ -98,7 +98,12 @@ const q = Astro.url.searchParams.get('q') ?? '';
   }
 
   input?.addEventListener('input', () => render(input.value));
-  if (input && input.value) render(input.value);
+  // 页面是静态生成的，构建时拿不到 ?q=，只能在浏览器里读地址栏
+  const fromUrl = new URLSearchParams(location.search).get('q') || '';
+  if (input && fromUrl) {
+    input.value = fromUrl;
+    render(fromUrl);
+  }
 </script>
 
 <style>
