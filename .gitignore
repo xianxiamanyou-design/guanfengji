@@ -1,0 +1,30 @@
+node_modules/
+dist/
+build/
+out/
+coverage/
+.cache/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 小程序 / uni-app 构建产物
+unpackage/
+miniprogram_npm/
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 编辑器与系统
+.DS_Store
+.idea/
+.vscode/
+*.swp
