@@ -1,0 +1,218 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, backgrounds, navDefaults } from '../site.config';
+---
+
+<Layout title="阅读设置" description="背景、字号、标签名称">
+  <h1>阅读设置</h1>
+  <p class="lead">
+    这些设置只存在你当前这台设备的浏览器里（图片存在浏览器的独立存储区，容量比一般本地存储大得多）。
+    <strong>换电脑、换浏览器，或清除浏览器数据，就会回到默认</strong>——这是不建仓库存你数据的代价。
+  </p>
+
+  <section>
+    <h2>页面背景</h2>
+    <div class="row">
+      {
+        bgOptions.map((b) => (
+          <button type="button" class="bgbtn" data-bg-pick={b.id} data-bg-src={b.src}>
+            {b.id === 'plain' ? <span class="swatch plain"></span> : <img src={b.src} alt="" loading="lazy" />}
+            <span>{b.label}</span>
+          </button>
+        ))
+      }
+      <button type="button" class="bgbtn" data-bg-pick="custom">
+        <span class="swatch custom"></span>
+        <span>我上传的图</span>
+      </button>
+    </div>
+
+    <p>
+      <label class="file" for="bgFile">选择图片作为背景</label>
+      <input id="bgFile" type="file" accept="image/jpeg,image/png,image/webp" />
+    </p>
+    <p class="meta" id="bgStatus" role="status">
+      上传后会自动压缩（长边不超过 2560 像素、JPEG 质量 0.8、目标 2MB 以内）。
+      iPhone 的 HEIC 格式浏览器不认，页面会提示你改格式。
+    </p>
+    <p class="note-box">
+      内置画作目前是本地生成的示例图，M3 内容阶段换成台北国立故宫博物院开放素材并注明出处；
+      你上传的图片不会上传到任何服务器。
+    </p>
+  </section>
+
+  <section>
+    <h2>字号</h2>
+    <label for="fontScale">正文大小</label>
+    <select id="fontScale">
+      <option value="0.92">较小</option>
+      <option value="1">默认</option>
+      <option value="1.12">较大</option>
+      <option value="1.28">最大</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>标签名称（可选）</h2>
+    <p class="meta">
+      你可以给入口换成自己喜欢的叫法，比如把「写诗」改成「闲暇散记」。
+      默认必须是规范名，否则第一次来的人不知道那是什么、不敢点。
+    </p>
+    <div class="grid">
+      {
+        navDefaults.map((n) => (
+          <label class="navlabel">
+            <span>{n.label}（默认）</span>
+            <input data-nav-input={n.key} type="text" maxlength="8" placeholder={n.label} />
+          </label>
+        ))
+      }
+    </div>
+    <p>
+      <button type="button" class="btn" id="saveNav">保存标签名称</button>
+      <button type="button" class="btn ghost" id="resetNav">恢复默认</button>
+    </p>
+    <p class="meta" id="navStatus" role="status"></p>
+  </section>
+</Layout>
+
+<script>
+  const KEY = 'gfj.nav';
+  const load = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
+    const k = el.getAttribute('data-nav-input')!;
+    const saved = load()[k];
+    if (saved) el.value = saved;
+  });
+  document.getElementById('saveNav')?.addEventListener('click', () => {
+    const out: Record<string, string> = {};
+    document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
+      const k = el.getAttribute('data-nav-input')!;
+      const v = el.value.trim();
+      if (v) out[k] = v;
+    });
+    localStorage.setItem(KEY, JSON.stringify(out));
+    const s = document.getElementById('navStatus');
+    if (s) {
+      s.textContent = '已保存，只在这台设备上生效。刷新页面即可看到新的标签名称。';
+    }
+  });
+  document.getElementById('resetNav')?.addEventListener('click', () => {
+    localStorage.removeItem(KEY);
+    location.reload();
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .bgbtn {
+    display: grid;
+    gap: 0.4rem;
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-soft);
+    text-align: left;
+  }
+  .bgbtn:hover,
+  .bgbtn:focus-visible {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .bgbtn img,
+  .swatch {
+    width: 100%;
+    height: 3.4rem;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    display: block;
+  }
+  .swatch.plain {
+    background: var(--paper-deep);
+  }
+  .swatch.custom {
+    background: repeating-linear-gradient(45deg, var(--paper-deep) 0 6px, rgba(255, 255, 255, 0.7) 6px 12px);
+  }
+  input[type='file'] {
+    font: inherit;
+    font-size: 0.9rem;
+  }
+  .file {
+    display: inline-block;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+    width: fit-content;
+  }
+  input[type='file'] {
+    margin-top: 0.5rem;
+  }
+  label,
+  select {
+    font: inherit;
+  }
+  select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink);
+    display: block;
+    margin-top: 0.4rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+  }
+  .navlabel span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.25rem;
+  }
+  .navlabel input {
+    width: 100%;
+    font: inherit;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink);
+  }
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--rule);
+    margin-left: 0.5rem;
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .note-box {
+    margin-top: 0.6rem;
+  }
+</style>

@@ -1,0 +1,385 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { site } from '../../site.config';
+import PoemBody from '../../components/PoemBody.astro';
+import { buildRegistry, backlinksFor } from '../../lib/registry';
+
+export async function getStaticPaths() {
+  const poems = await getCollection('poems');
+  return poems.map((p) => ({ params: { id: p.id }, props: { poem: p } }));
+}
+
+const { poem } = Astro.props;
+const d = poem.data;
+const { poems, poets, entries } = await buildRegistry();
+
+const authorId: string = typeof (d as any).author === 'string' ? (d as any).author : (d as any).author?.id;
+const author = poets.find((p) => p.id === authorId);
+const { Content } = await render(poem);
+
+/** 正文标注的跳转目标 */
+const entryMap: Record<string, any> = {};
+for (const line of d.body) {
+  for (const m of line.marks ?? []) {
+    if (!m.ref) continue;
+    const key = `${m.type}:${m.ref}`;
+    if (entries[key]) entryMap[m.ref] = entries[key];
+  }
+}
+
+const relatedImagery = (d.related?.imagery ?? []).map((id) => entries[`imagery:${id}`]).filter(Boolean);
+const relatedAllusions = (d.related?.allusions ?? []).map((id) => entries[`allusion:${id}`]).filter(Boolean);
+const relatedPoems = (d.related?.poems ?? []).map((id) => poems.find((p) => p.id === id)).filter(Boolean);
+const cipaiEntry = d.cipai ? entries[`cipai:${d.cipai}`] : undefined;
+
+/** 反向链接：哪些诗把「本诗」当例句引用 */
+const citedBy = poems.filter((p) => p.id !== poem.id);
+
+const statusLabel: Record<string, string> = {
+  proofread: '已人工校对',
+  draft: 'AI 初稿，待校对',
+  raw: '仅原文，整理中',
+};
+---
+
+<Layout title={d.title} description={`${d.dynasty} ${author?.data.name ?? ''}《${d.title}》 · ${site.name}`}>
+  <article class="fade-in">
+    <header class="head">
+      <p class="kicker">{d.dynasty}{author ? ' · ' : ''}{author?.data.name ?? ''}</p>
+      <h1>{d.title}</h1>
+      <div class="row">
+        {author && <a class="pill" href={`/poets/${author.id}`}>作者 · {author.data.name}</a>}
+        <span class="pill is-static">体裁 · {d.form}</span>
+        {cipaiEntry && <a class="pill" href={cipaiEntry.href}>词牌 · {cipaiEntry.title}</a>}
+        {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
+        {d.syllabus?.required && <a class="pill" href={`/browse?syllabus=${d.syllabus.stage}`}>教材 · {d.syllabus.stage}必背</a>}
+        <span class="pill" data-status={d.status}>{statusLabel[d.status]}</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="pill" id="favBtn" data-fav={poem.id}>收藏本诗</button>
+        <a class="pill" href={`/write?from=${poem.id}`}>用这里的意象写一首</a>
+        <label class="toggle"><input type="checkbox" id="glossToggle" /> 逐句显示译文</label>
+      </div>
+    </header>
+
+    <PoemBody lines={d.body} entries={entryMap} showGloss={false} />
+
+    <div id="glossBox" hidden>
+      {d.body.filter((l) => l.gloss).map((l) => <p class="gloss-line"><span>{l.text}</span>{l.gloss}</p>)}
+    </div>
+
+    {
+      d.background && (
+        <section>
+          <h2>创作背景</h2>
+          <p class="bg-text">{d.background}</p>
+        </section>
+      )
+    }
+
+    {
+      d.translation.length > 0 && (
+        <section>
+          <h2>白话译文（串讲）</h2>
+          {d.translation.map((t) => <p>{t}</p>)}
+        </section>
+      )
+    }
+
+    {
+      d.notes.length > 0 && (
+        <section>
+          <h2>注释</h2>
+          <dl class="notes">
+            {d.notes.map((n) => (
+              <div class="note">
+                <dt>{n.term}</dt>
+                <dd>{n.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+
+    {
+      relatedImagery.length > 0 && (
+        <section>
+          <h2>本诗用到的意象</h2>
+          {relatedImagery.map((e) => (
+            <div class="card">
+              <h3><a href={e.href}>{e.title}</a></h3>
+              <p>{e.summary}</p>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      relatedAllusions.length > 0 && (
+        <section>
+          <h2>本诗的典故</h2>
+          {relatedAllusions.map((e) => (
+            <div class="card">
+              <h3><a href={e.href}>{e.title}</a></h3>
+              <p>{e.summary}</p>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      d.appreciation.length > 0 && (
+        <section>
+          <h2>多角度赏析</h2>
+          {d.appreciation.map((a) => (
+            <div class="card">
+              <h3>{a.angle}</h3>
+              <p>{a.text}</p>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      d.meter && (
+        <section>
+          <h2>格律分析</h2>
+          <p>{d.meter.summary}</p>
+          {d.meter.rhyme && <p class="meta">用韵：{d.meter.rhyme}</p>}
+          <p class="meta">
+            需要逐字平仄与词谱校验，请用
+            <a href="https://www.sou-yun.cn/" rel="noopener noreferrer" target="_blank">搜韵</a>
+            （免费、专业，本站不重复造这个轮子）。本站不强制依谱填词。
+          </p>
+        </section>
+      )
+    }
+
+    {
+      d.evidence.length > 0 && (
+        <section id="evidence">
+          <h2>依据（可核对原文）</h2>
+          <ul class="evidence">
+            {d.evidence.map((e) => (
+              <li>
+                <a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>
+                {e.note && <span class="meta"> · {e.note}</span>}
+              </li>
+            ))}
+          </ul>
+          <p class="note-box">
+            本页正文为本站撰写，标注为「AI 初稿」的部分尚未经人工核对。
+            若你发现与上面原文不符，请通过页脚的联系方式告知。
+          </p>
+        </section>
+      )
+    }
+
+    {
+      d.commentary.length > 0 && (
+        <section>
+          <h2>延伸讲解（他人作品，仅链接）</h2>
+          <ul class="commentary">
+            {d.commentary.map((c) => (
+              <li>
+                {c.bvid ? (
+                  <div class="embed">
+                    <button type="button" class="embed-cover" data-bvid={c.bvid}>
+                      点击载入 B 站播放器（不自动加载，避免拖慢本页）
+                    </button>
+                  </div>
+                ) : null}
+                <a href={c.url} rel="noopener noreferrer" target="_blank">{c.title}</a>
+                <span class="meta">
+                  {' · '}{c.author}
+                  {' · '}
+                  {c.platform === 'bilibili' ? 'B 站' : c.platform === 'youtube' ? 'YouTube' : c.platform === 'cctv' ? '央视网' : c.platform === 'mooc' ? '公开课' : c.platform === 'ximalaya' ? '音频' : '文字'}
+                  {' · '}
+                  {c.region === 'mainland' ? '大陆可看' : c.region === 'overseas' ? '海外（大陆打不开）' : '通用'}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="meta">讲解内容版权归其作者，本站只提供链接，不转载、不改写。</p>
+        </section>
+      )
+    }
+
+    {
+      relatedPoems.length > 0 && (
+        <section>
+          <h2>相关作品</h2>
+          <div class="row">
+            {relatedPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      author && (
+        <section>
+          <h2>接着读</h2>
+          <p class="meta">
+            <a href={`/poets/${author.id}`}>{author.data.name} 全部作品与生平 →</a>
+            {' · '}
+            <a href={`/browse?dynasty=${d.dynasty}`}>{d.dynasty}其他作品 →</a>
+          </p>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<script>
+  document.getElementById('glossToggle')?.addEventListener('change', (e) => {
+    const box = document.getElementById('glossBox');
+    if (box) box.hidden = !(e.target as HTMLInputElement).checked;
+  });
+
+  const fav = document.getElementById('favBtn') as HTMLButtonElement | null;
+  if (fav) {
+    const id = fav.dataset.fav!;
+    const key = 'gfj.favorites';
+    const load = () => JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+    const paint = (list: string[]) => {
+      const on = list.includes(id);
+      fav.textContent = on ? '已收藏（再点取消）' : '收藏本诗';
+      fav.setAttribute('aria-pressed', String(on));
+    };
+    paint(load());
+    fav.addEventListener('click', () => {
+      const list = load();
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      localStorage.setItem(key, JSON.stringify(next));
+      paint(next);
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.embed-cover').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrap = document.createElement('iframe');
+      wrap.src = `https://player.bilibili.com/player.html?bvid=${btn.dataset.bvid}&autoplay=0&danmaku=0`;
+      wrap.allowFullscreen = true;
+      wrap.loading = 'lazy';
+      wrap.className = 'embed-frame';
+      btn.replaceWith(wrap);
+    });
+  });
+</script>
+
+<style>
+  .head {
+    margin-bottom: 1.2rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0.7rem 0;
+  }
+  .pill.is-static {
+    background: transparent;
+    color: var(--ink-faint);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.9rem 0 0;
+  }
+  .toggle {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+  .gloss-line {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    border-left: 2px solid var(--rule);
+    padding-left: 0.8rem;
+  }
+  .gloss-line span {
+    display: block;
+    color: var(--ink-faint);
+    font-size: 0.84rem;
+  }
+  .bg-text {
+    white-space: pre-line;
+  }
+  .card {
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .card h3 {
+    margin: 0 0 0.4rem;
+  }
+  .card p {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+  .notes {
+    margin: 0;
+  }
+  .note {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.4rem 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .note dt {
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .note dd {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .evidence,
+  .commentary {
+    padding-left: 1.1rem;
+  }
+  .evidence li,
+  .commentary li {
+    margin-bottom: 0.6rem;
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .embed {
+    margin-bottom: 0.4rem;
+  }
+  .embed-cover {
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.5rem 0.8rem;
+    border: 1px dashed var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-soft);
+  }
+  :global(.embed-frame) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: var(--paper-deep);
+  }
+  @media (max-width: 30rem) {
+    .note {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,240 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, navDefaults } from '../site.config';
+import { buildRegistry, buildSearchIndex, firstSentence } from '../lib/registry';
+
+const { poems, poets, imagery, allusions, cipai, entries } = await buildRegistry();
+const index = buildSearchIndex(poems, poets);
+
+/** 每日一诗：按日期在本地取，不需要服务器（C3） */
+const today = new Date();
+const dayKey = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
+const daily = poems.length ? poems[dayKey % poems.length] : null;
+
+const facets = [
+  { key: 'dynasty', label: '朝代', href: '/browse#dynasty' },
+  { key: 'author', label: '作者', href: '/browse#author' },
+  { key: 'form', label: '体裁', href: '/browse#form' },
+  { key: 'cipai', label: '词牌', href: '/browse#cipai' },
+  { key: 'theme', label: '主题', href: '/browse#theme' },
+  { key: 'syllabus', label: '教材', href: '/browse#syllabus' },
+];
+const counts = {
+  poems: poems.length,
+  longtail: '37 万+',
+  poets: poets.length,
+  imagery: imagery.length,
+  allusions: allusions.length,
+  cipai: cipai.length,
+};
+---
+
+<Layout title={`${site.name} · ${site.tagline}`} description={site.tagline}>
+  <script>
+    window.__GFJ_INDEX__ = {JSON.stringify(index)};
+  </script>
+
+  <section class="hero fade-in">
+    <p class="kicker">中国古典诗词知识库</p>
+    <h1>{site.name}</h1>
+    <p class="lead">
+      读一首诗，可以顺藤摸瓜走十跳：点作者、点意象、点典故，每一处都有原文可核对。
+      写一首诗，可以随手问它：该用什么意象、哪个字改一改就押韵。
+    </p>
+
+    <form class="searchbar" action="/search" method="get" role="search">
+      <label for="q">检索诗词</label>
+      <input id="q" name="q" type="search" placeholder="诗题、作者，或记得的一句「床前明月光」" autocomplete="off" />
+      <button type="submit">检索</button>
+    </form>
+
+    <div class="row">
+      <a class="pill" href="/browse">分类浏览</a>
+      <a class="pill" href="/collection">我的诗集</a>
+      <a class="pill" href="/write">写诗</a>
+      <button type="button" class="pill" id="randomBtn">随机一首</button>
+    </div>
+  </section>
+
+  {
+    daily && (
+      <section class="daily">
+        <h2 class="flat">每日一诗</h2>
+        <a class="daily-title" href={`/poems/${daily.id}`}>{daily.data.title}</a>
+        <p class="daily-line">{daily.data.body[0]?.text}</p>
+        <p class="meta">{daily.data.dynasty} · {poets.find((p) => (p.data as any).name === undefined ? false : (daily.data.author as any)?.id === p.id)?.data.name ?? ''} · <a href={`/poems/${daily.id}#evidence`}>依据</a></p>
+      </section>
+    )
+  }
+
+  <section>
+    <h2>从哪儿进去</h2>
+    <div class="facets">
+      {facets.map((f) => (
+        <a class="facet" href={f.href}>
+          <span class="facet-label">{f.label}</span>
+          <span class="facet-hint">按{f.label}看</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>现在有多少内容</h2>
+    <p class="meta">
+      可检索原文 {counts.longtail} 首（长尾层，只有原文与作者）· 精编 {counts.poems} 首
+      （注释、译文、背景、意象、典故、赏析、依据齐全）· 作者页 {counts.poets} ·
+      意象 {counts.imagery} · 典故 {counts.allusions} · 词牌 {counts.cipai}
+    </p>
+    <p class="note-box">
+      精编层按统编教材课标必背篇目优先（小学 75、初中 40、高中 40 首诗词曲），
+      其余名句随后逐步补上。长尾层暂时只有原文，页面会明确标注「整理中」，不会假装完成。
+    </p>
+  </section>
+
+  <section>
+    <h2>已写好的词条</h2>
+    <div class="row">
+      {imagery.map((e) => <a class="pill" href={`/imagery/${e.id}`}>意象 · {e.data.name}</a>)}
+      {allusions.map((e) => <a class="pill" href={`/allusions/${e.id}`}>典故 · {e.data.name}</a>)}
+      {cipai.map((e) => <a class="pill" href={`/cipai/${e.id}`}>词牌 · {e.data.name}</a>)}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const btn = document.getElementById('randomBtn');
+  const idx = window.__GFJ_INDEX__ ?? [];
+  btn?.addEventListener('click', () => {
+    if (!idx.length) return;
+    location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}`;
+  });
+</script>
+
+<style>
+  .hero {
+    margin-bottom: 2.6rem;
+  }
+  .lead {
+    font-size: 1.02rem;
+    color: var(--ink-soft);
+    max-width: 42ch;
+  }
+  .searchbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: end;
+    margin: 1.4rem 0 0.9rem;
+  }
+  .searchbar label {
+    width: 100%;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-faint);
+  }
+  .searchbar input {
+    flex: 1 1 14rem;
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+  }
+  .searchbar input:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  button.pill,
+  .searchbar button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    padding: 0.6rem 1.1rem;
+  }
+  button.pill {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-soft);
+    border-color: var(--rule);
+    padding: 0.2rem 0.7rem;
+  }
+  button.pill:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0;
+    margin: 0.6rem 0 1.2rem;
+  }
+  .daily {
+    border: 1px solid var(--rule);
+    background: var(--scrim);
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 2.4rem;
+  }
+  .daily h2.flat {
+    margin: 0 0 0.5rem;
+    border: 0;
+    padding: 0;
+    font-size: 0.82rem;
+    letter-spacing: 0.2em;
+    color: var(--seal-red);
+  }
+  .daily-title {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .daily-title:hover {
+    color: var(--seal-red);
+  }
+  .daily-line {
+    margin: 0.4rem 0 0.2rem;
+    font-size: 1.04rem;
+    color: var(--ink-soft);
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .facets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .facet {
+    display: block;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.45);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .facet:hover {
+    border-color: var(--seal-red);
+    transform: translateY(-2px);
+  }
+  .facet-label {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+  }
+  .facet-hint {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+  .note-box {
+    margin-top: 0.8rem;
+  }
+</style>

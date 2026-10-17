@@ -1,0 +1,417 @@
+---
+import { site, navDefaults, backgrounds, tokens } from '../site.config';
+import Seal from '../components/Seal.astro';
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+const { title = site.tagline, description = site.tagline } = Astro.props;
+
+/** 站名与导航默认名都取自 site.config，页面内不硬写 */
+const nav = [...navDefaults];
+const bgOptions = backgrounds;
+
+const cssVars = `
+  --ink:${tokens.ink};--ink-soft:${tokens.inkSoft};--ink-faint:${tokens.inkFaint};
+  --paper:${tokens.paper};--paper-deep:${tokens.paperDeep};
+  --seal-red:${tokens.sealRed};--accent:${tokens.accent};--rule:${tokens.rule};--scrim:${tokens.scrim};
+`;
+---
+
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content={tokens.paper} />
+    <!--
+      中文字体走分包 CDN：整包中文字体约 19MB，塞进构建产物会有 580+ 个文件、构建极慢。
+      CDN 的 CSS 用 unicode-range 只加载页面当前用到的那几十个字子集，首屏因此不受字体拖累。
+    -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/chinese-simplified-400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/chinese-simplified-700.css" />
+  </head>
+  <body style={cssVars}>
+    <a class="skip" href="#main">跳到主要内容</a>
+
+    <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <a class="brand" href="/">
+        <Seal />
+        <span class="brand-name" data-nav-override="site">{site.name}</span>
+      </a>
+      <nav aria-label="主导航">
+        <ul>
+          {
+            nav.map((n) => (
+              <li>
+                <a href={n.href} data-nav-key={n.key}>
+                  {n.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="/settings" data-nav-key="settings">设置</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="colophon">
+      <p>
+        {site.name} · {site.tagline}
+      </p>
+      <p class="fine">
+        原文取自公有领域数据；本站撰写的注释、译文、赏析与意象典故解释以
+        <strong>{site.license.content}</strong>（署名 - 非商业 - 相同方式共享）发布，
+        代码以 <strong>{site.license.code}</strong> 开放。{site.imageCredit}。
+      </p>
+      <p class="fine">
+        标注为「AI 初稿，待校对」的内容尚未经人工核对，请以每条后面的「依据」链接核对原文。
+      </p>
+    </footer>
+
+    <aside id="drawer" class="drawer" hidden aria-live="polite" aria-label="词条解释">
+      <div class="drawer-head">
+        <span class="drawer-kind" id="drawerKind"></span>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="关闭">关闭 ✕</button>
+      </div>
+      <h2 class="drawer-title" id="drawerTitle"></h2>
+      <div class="drawer-body" id="drawerBody"></div>
+      <a class="drawer-more" id="drawerMore" href="#">打开完整页面 →</a>
+    </aside>
+    <div id="drawerScrim" class="drawer-scrim" hidden></div>
+
+    <script>
+      import '../scripts/settings.js';
+      import '../scripts/drawer.js';
+    </script>
+
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        font-size: clamp(15px, 0.55vw + 13.4px, 18px);
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background-color: var(--paper);
+        font-family: 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+        line-height: 1.85;
+        text-rendering: optimizeLegibility;
+      }
+      /* 宣纸底纹：纯 CSS，不用图片，避免拖慢首屏 */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(92deg, rgba(120, 105, 80, 0.035) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(4deg, rgba(120, 105, 80, 0.028) 0 1px, transparent 1px 6px),
+          radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%);
+      }
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.34;
+        transition: opacity 0.5s ease;
+      }
+      /* iOS 上 background-attachment: fixed 失效，故用固定定位图层而不是 fixed 背景 */
+      h1,
+      h2,
+      h3 {
+        font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.4;
+        margin: 0 0 0.6em;
+      }
+      h1 {
+        font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.15rem);
+      }
+      h2 {
+        font-size: 1.18rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid var(--rule);
+        margin-top: 2.4rem;
+      }
+      h3 {
+        font-size: 1.02rem;
+        color: var(--ink-soft);
+      }
+      a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+      }
+      a:hover {
+        color: var(--seal-red);
+      }
+      :where(a, button, [tabindex]):focus-visible {
+        outline: 2px solid var(--seal-red);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+      p {
+        margin: 0 0 1em;
+      }
+      ul,
+      ol {
+        padding-left: 1.4em;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.5rem 0.9rem;
+        z-index: 50;
+      }
+      .skip:focus {
+        left: 0.6rem;
+        top: 0.6rem;
+      }
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+        background: var(--scrim);
+        backdrop-filter: blur(6px) saturate(0.9);
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .brand-name {
+        font-family: 'Noto Serif SC', serif;
+        font-weight: 700;
+        font-size: 1.12rem;
+        letter-spacing: 0.08em;
+      }
+      .masthead nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: clamp(0.6rem, 2vw, 1.4rem);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .masthead nav a {
+        text-decoration: none;
+        color: var(--ink-soft);
+        border-bottom: 1px solid transparent;
+        padding: 0.2rem 0;
+        white-space: nowrap;
+      }
+      .masthead nav a:hover,
+      .masthead nav a[aria-current='page'] {
+        color: var(--ink);
+        border-bottom-color: var(--seal-red);
+      }
+      main {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: clamp(1.4rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
+      }
+      .colophon {
+        border-top: 1px solid var(--rule);
+        margin-top: 3rem;
+        padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 2.4rem;
+        background: var(--scrim);
+        font-size: 0.86rem;
+        color: var(--ink-faint);
+      }
+      .colophon .fine {
+        max-width: 60ch;
+        margin-bottom: 0.4rem;
+      }
+      .kicker {
+        font-size: 0.8rem;
+        letter-spacing: 0.22em;
+        color: var(--ink-faint);
+        margin-bottom: 0.7rem;
+      }
+      .note-box {
+        border: 1px solid var(--rule);
+        border-left: 3px solid var(--accent);
+        background: var(--scrim);
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+      }
+      .pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        padding: 0.12rem 0.6rem;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        color: var(--ink-soft);
+        background: rgba(255, 255, 255, 0.4);
+        text-decoration: none;
+        margin: 0 0.3rem 0.3rem 0;
+      }
+      .pill:hover {
+        border-color: var(--seal-red);
+        color: var(--seal-red);
+      }
+      .pill[data-status='draft'] {
+        border-color: var(--seal-red);
+        color: var(--seal-red);
+      }
+      .fade-in {
+        animation: fade 0.5s ease both;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .fade-in,
+        .drawer {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <style>
+      /* 抽屉（D2：点词在侧边滑出，不离开当前诗） */
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 40;
+        width: min(26rem, 92vw);
+        height: 100dvh;
+        overflow-y: auto;
+        padding: 1.1rem 1.3rem 2.4rem;
+        background: var(--paper);
+        border-left: 1px solid var(--rule);
+        box-shadow: -14px 0 34px rgba(0, 0, 0, 0.13);
+        animation: slide 0.28s ease both;
+      }
+      @keyframes slide {
+        from {
+          transform: translateX(18px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .drawer-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(30, 28, 24, 0.3);
+      }
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .drawer-kind {
+        font-size: 0.76rem;
+        letter-spacing: 0.2em;
+        color: var(--seal-red);
+      }
+      .drawer-close {
+        font: inherit;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        background: none;
+        border: 1px solid var(--rule);
+        border-radius: 2px;
+        padding: 0.16rem 0.6rem;
+        cursor: pointer;
+      }
+      .drawer-close:hover {
+        border-color: var(--seal-red);
+        color: var(--seal-red);
+      }
+      .drawer-title {
+        font-size: 1.34rem;
+        margin: 0.6rem 0 0.8rem;
+        border: 0;
+        padding: 0;
+      }
+      .drawer-body :global(p) {
+        font-size: 0.95rem;
+      }
+      .drawer-more {
+        display: inline-block;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 34rem) {
+        .drawer {
+          width: 100vw;
+          height: 68dvh;
+          top: auto;
+          bottom: 0;
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+          border-radius: 10px 10px 0 0;
+          animation: rise 0.28s ease both;
+        }
+        @keyframes rise {
+          from {
+            transform: translateY(20px);
+            opacity: 0;
+          }
+          to {
+            transform: none;
+            opacity: 1;
+          }
+        }
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,354 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry } from '../lib/registry';
+
+const { poems, imagery, allusions, cipai, entries } = await buildRegistry();
+const emotions = [...new Set(imagery.flatMap((e) => e.data.emotionTags))];
+const id = Astro.url.searchParams.get('imagery') ?? '';
+const fromCipai = Astro.url.searchParams.get('cipai') ?? '';
+const payload = {
+  imagery: imagery.map((e) => ({
+    id: e.id,
+    name: e.data.name,
+    emotions: e.data.emotionTags,
+    literal: e.data.literal,
+    href: `/imagery/${e.id}`,
+    examples: e.data.examples.slice(0, 2).map((x) => ({ line: x.line, poet: x.poet })),
+  })),
+  allusions: allusions.map((e) => ({
+    id: e.id,
+    name: e.data.name,
+    meaning: e.data.meaning,
+    book: e.data.source.book,
+    href: `/allusions/${e.id}`,
+  })),
+  cipai: cipai.map((c) => ({ id: c.id, name: c.data.name, chars: c.data.totalChars, href: `/cipai/${c.id}` })),
+  rhymes: poems.map((p) => ({
+    id: p.id,
+    title: p.data.title,
+    endings: (p.data.body ?? []).map((l: any) => (l.text as string).replace(/[，。、；：？！,.?!]/g, '').slice(-1)).filter(Boolean),
+  })),
+};
+---
+
+<Layout title="写诗" description="按你要表达的情感，推荐意象与典故；帮你找押韵的替换字">
+  <script>window.__GFJ_WRITE__ = {JSON.stringify(payload)};</script>
+
+  <h1>写诗</h1>
+  <p class="lead">
+    这里不做格律警察。你完全可以不按前人的格式写，觉得顺口便写；
+    需要的时候才来问：有什么意象能帮我表达这份情感，哪个字改一改就押韵了。
+  </p>
+
+  <section class="panel">
+    <h2>你想写什么</h2>
+    <div class="row" id="emotionRow">
+      {emotions.map((e) => <button type="button" class="chip" data-emotion={e}>{e}</button>)}
+    </div>
+    <p class="meta" id="recNote">
+      选一个情感方向，下面会列出本站词表里可用的意象与典故（M5 接入你自己的 AI 后，
+      这里会改成用一句话描述意图，例如「给退休老师写首送别词，别太悲」）。
+    </p>
+    <div class="cols">
+      <div>
+        <h3>意象推荐</h3>
+        <ul class="rec" id="recImagery"></ul>
+      </div>
+      <div>
+        <h3>典故推荐</h3>
+        <ul class="rec" id="recAllusion"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>起草</h2>
+    <label for="dTitle">题目</label>
+    <input id="dTitle" type="text" placeholder="可以先空着" />
+    <label for="dBody">正文</label>
+    <textarea id="dBody" rows="8" placeholder="一句一行写。写完点保存，存在这台设备的浏览器里。"></textarea>
+    <p class="row">
+      <button type="button" class="btn" id="saveDraft">保存</button>
+      <button type="button" class="btn ghost" id="toCollection">去我的诗集</button>
+      <span class="meta" id="draftStatus" role="status"></span>
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>改字押韵</h2>
+    <p class="meta">
+      把你那句的最后一个字填进去，本站会在已有诗句的韵脚里找同韵的字给你换
+      （M4 接入《平水韵》《词林正韵》数据后，会给出完整同韵字表与该字字义，
+      并且只提不换句意的方案）。
+    </p>
+    <label for="rhymeInput">句末字</label>
+    <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
+    <button type="button" class="btn" id="rhymeBtn">找同韵字</button>
+    <ul class="rec" id="rhymeOut"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>词牌（只作参考）</h2>
+    <div class="row">
+      {cipai.map((c) => <a class="pill" href={c.href}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
+      <a class="pill" href="https://www.sou-yun.cn/" target="_blank" rel="noopener noreferrer">要逐字校验请用搜韵 ↗</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const W: any = (window as any).__GFJ_WRITE__;
+  const li = (text: string, href?: string, sub?: string) => {
+    const el = document.createElement('li');
+    if (href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      el.append(a);
+    } else {
+      const s = document.createElement('span');
+      s.textContent = text;
+      el.append(s);
+    }
+    if (sub) {
+      const m = document.createElement('span');
+      m.className = 'meta';
+      m.textContent = ' ' + sub;
+      el.append(m);
+    }
+    return el;
+  };
+
+  const recI = document.getElementById('recImagery')!;
+  const recA = document.getElementById('recAllusion')!;
+  const note = document.getElementById('recNote')!;
+
+  function recommend(emotion: string) {
+    recI.innerHTML = '';
+    recA.innerHTML = '';
+    const im = W.imagery.filter((x: any) => x.emotions.includes(emotion));
+    const al = W.allusions.filter((x: any) => (x.meaning ?? '').includes(emotion));
+    note.textContent = `「${emotion}」：本站词表里有 ${im.length} 个意象、${al.length} 个典故可用。`;
+    if (!im.length) recI.append(li('词表里暂时没有匹配项（意象库正在扩充，M4 会到 100 个）。'));
+    for (const x of im) {
+      const el = li(x.name, x.href, x.literal.slice(0, 46));
+      recI.append(el);
+      if (x.examples?.length) {
+        const q = document.createElement('li');
+        q.className = 'example';
+        q.textContent = x.examples[0].line + ' —— ' + x.examples[0].poet;
+        recI.append(q);
+      }
+    }
+    if (!al.length) recA.append(li('典故库里暂时没有匹配项。'));
+    for (const x of al) recA.append(li(x.name, x.href, x.book));
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-emotion]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.chip.on').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      recommend(b.dataset.emotion!);
+    });
+  });
+  const first = document.querySelector('[data-emotion]') as HTMLButtonElement;
+  if (W.imagery.length) recommend(first.dataset.emotion!);
+  first?.classList.add('on');
+
+  const dKey = 'gfj.drafts';
+  const save = document.getElementById('saveDraft')!;
+  const status = document.getElementById('draftStatus')!;
+  save.addEventListener('click', () => {
+    const title = (document.getElementById('dTitle') as HTMLInputElement).value.trim();
+    const text = (document.getElementById('dBody') as HTMLTextAreaElement).value.trim();
+    if (!text) {
+      status.textContent = '还没写内容，先写一句吧。';
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem(dKey) ?? '[]');
+    list.unshift({ title, text, at: Date.now() });
+    localStorage.setItem(dKey, JSON.stringify(list.slice(0, 60)));
+    status.textContent = '已保存（只在这台设备的浏览器里，去「我的诗集」导出才不会丢）。';
+  });
+  document.getElementById('toCollection')?.addEventListener('click', () => (location.href = '/collection'));
+
+  document.getElementById('rhymeBtn')?.addEventListener('click', () => {
+    const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
+    const out = document.getElementById('rhymeOut')!;
+    out.innerHTML = '';
+    if (!ch) {
+      out.append(li('先输入一个句末字。'));
+      return;
+    }
+    const seen = new Set<string>();
+    const hits: string[] = [];
+    for (const p of W.rhymes) {
+      for (const e of p.endings) {
+        if (e === ch) continue;
+        if (p.endings.includes(ch)) {
+          if (!seen.has(e)) {
+            seen.add(e);
+            hits.push(e);
+          }
+        }
+      }
+    }
+    if (!hits.length) {
+      out.append(li(`库里还没有以「${ch}」收尾的诗句，无法给出同韵参考。`));
+      return;
+    }
+    out.append(li(`与本库中同样以「${ch}」收尾的句子一起出现过的韵脚字：`));
+    const wrap = document.createElement('li');
+    for (const h of hits.slice(0, 40)) {
+      const s = document.createElement('span');
+      s.className = 'rhyme-char';
+      s.textContent = h;
+      wrap.append(s);
+    }
+    out.append(wrap);
+    const tip = document.createElement('li');
+    tip.className = 'meta';
+    tip.textContent = '这是「同字同韵」的粗略参考，不是韵部判定。精确分部与逐字平仄请用搜韵。';
+    out.append(tip);
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  .panel {
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    padding: 1rem 1.1rem;
+    margin: 1.2rem 0;
+  }
+  .panel h2 {
+    margin-top: 0;
+    border: 0;
+    padding: 0;
+    font-size: 1.02rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0.6rem 0;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.86rem;
+    cursor: pointer;
+    padding: 0.16rem 0.62rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink-soft);
+  }
+  .chip:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .chip.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+  }
+  .rec {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0;
+  }
+  .rec li {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.95rem;
+  }
+  .rec a {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .rec a:hover {
+    color: var(--seal-red);
+  }
+  .rec .example {
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+    border-bottom: 0;
+    padding-top: 0.1rem;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin: 0.8rem 0 0.3rem;
+  }
+  input[type='text'],
+  textarea {
+    width: 100%;
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+  }
+  textarea {
+    font-family: 'LXGW WenKai', 'Noto Serif SC', serif;
+    font-size: 1.05rem;
+    line-height: 2;
+    resize: vertical;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--rule);
+  }
+  .btn:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .btn:hover:global(.btn) {
+    color: var(--paper);
+  }
+  .rhyme-char {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    line-height: 2rem;
+    text-align: center;
+    margin: 0.15rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.7);
+    font-family: 'LXGW WenKai', serif;
+    font-size: 1.05rem;
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+</style>

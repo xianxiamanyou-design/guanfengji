@@ -1,0 +1,115 @@
+---
+import { resolveMarks, segment, labelOf } from '../lib/marks';
+
+type MarkIn = {
+  on: string;
+  nth?: number;
+  type: string;
+  into?: string;
+  pinyin?: string;
+  note?: string;
+  ref?: string;
+};
+type Line = { text: string; gloss?: string; marks?: MarkIn[] };
+
+interface Props {
+  lines: Line[];
+  /** ref id → { title, href, summary, kind } */
+  entries?: Record<string, { title: string; href: string; summary: string; kind: string }>;
+  showGloss?: boolean;
+}
+const { lines, entries = {}, showGloss = false } = Astro.props;
+
+const rendered = lines.map((line) => {
+  const marks = resolveMarks(line.text, (line.marks ?? []).map((m) => ({ ...m, nth: m.nth ?? 1 })) as any);
+  return { line, parts: segment(line.text, marks) };
+});
+---
+
+<div class="poem-body">
+  {
+    rendered.map(({ line, parts }) => (
+      <p class="verse">
+        {parts.map(({ text, mark }) =>
+          mark
+            ? (() => {
+                const e = mark.ref ? entries[mark.ref] : undefined;
+                const summary =
+                  mark.type === 'tongjia'
+                    ? `通「${mark.into}」，读 ${mark.pinyin ?? ''}。${mark.note ?? ''}`
+                    : (mark.note ?? e?.summary ?? '');
+                return (
+                  <button
+                    type="button"
+                    class={`mark mark-${mark.type}`}
+                    data-kind={labelOf(mark.type)}
+                    data-title={e ? e.title : line.text.slice(mark.start, mark.end)}
+                    data-summary={summary}
+                    data-href={e?.href ?? ''}
+                    aria-label={`${labelOf(mark.type)}：${line.text.slice(mark.start, mark.end)}，点击查看`}
+                  >
+                    {text}
+                  </button>
+                );
+              })()
+            : text,
+        )}
+        {showGloss && line.gloss ? <span class="verse-gloss">{line.gloss}</span> : null}
+      </p>
+    ))
+  }
+</div>
+
+<style>
+  .poem-body {
+    margin: 1.6rem 0 2rem;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem);
+    background: var(--scrim);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  .verse {
+    font-size: clamp(1.12rem, 1.02rem + 0.6vw, 1.42rem);
+    line-height: 2.3;
+    margin: 0;
+    letter-spacing: 0.04em;
+  }
+  .verse + .verse {
+    margin-top: 0.2rem;
+  }
+  .verse-gloss {
+    display: block;
+    font-size: 0.86rem;
+    line-height: 1.8;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+    border-left: 2px solid var(--rule);
+    padding-left: 0.7rem;
+    margin-top: -0.4rem;
+  }
+  .mark {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-bottom: 1px dotted var(--ink-faint);
+    text-underline-offset: 0.3em;
+    transition: color 0.16s ease, background-color 0.16s ease;
+    border-radius: 1px;
+  }
+  .mark:hover {
+    color: var(--seal-red);
+    background: rgba(168, 60, 44, 0.08);
+    border-bottom-color: var(--seal-red);
+  }
+  .mark-tongjia {
+    border-bottom-style: dashed;
+    border-bottom-color: var(--accent);
+  }
+  .mark-imagery,
+  .mark-allusion {
+    border-bottom-style: solid;
+  }
+</style>

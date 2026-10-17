@@ -1,0 +1,242 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry } from '../lib/registry';
+
+const { poems, poets, cipai } = await buildRegistry();
+const q = Astro.url.searchParams;
+const filter = {
+  dynasty: q.get('dynasty') ?? '',
+  author: q.get('author') ?? '',
+  form: q.get('form') ?? '',
+  theme: q.get('theme') ?? '',
+  cipai: q.get('cipai') ?? '',
+  syllabus: q.get('syllabus') ?? '',
+};
+
+const authorName = (entry: any) => {
+  const a: any = entry.data.author;
+  const id = typeof a === 'string' ? a : a?.id;
+  return poets.find((p) => p.id === id)?.data.name ?? '佚名';
+};
+const authorId = (entry: any) => {
+  const a: any = entry.data.author;
+  return typeof a === 'string' ? a : a?.id;
+};
+
+const filtered = poems.filter((p) => {
+  const d = p.data;
+  if (filter.dynasty && d.dynasty !== filter.dynasty) return false;
+  if (filter.author && authorId(p) !== filter.author) return false;
+  if (filter.form && d.form !== filter.form) return false;
+  if (filter.theme && !(d.themeTags ?? []).includes(filter.theme)) return false;
+  if (filter.cipai && d.cipai !== filter.cipai) return false;
+  if (filter.syllabus && d.syllabus?.stage !== filter.syllabus) return false;
+  return true;
+});
+
+/** 朝代 → 作者 → 作品：底层是扁平标签，这里只做分组渲染（N2 / 调研第十七节） */
+const tree = new Map<string, Map<string, any[]>>();
+for (const p of filtered) {
+  const dy = p.data.dynasty;
+  const au = authorName(p);
+  if (!tree.has(dy)) tree.set(dy, new Map());
+  const byAuthor = tree.get(dy)!;
+  if (!byAuthor.has(au)) byAuthor.set(au, []);
+  byAuthor.get(au)!.push(p);
+}
+
+const dynastyOrder = ['先秦', '汉', '魏晋', '唐', '宋', '元', '明', '清'];
+const dynasties = [...tree.keys()].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99));
+
+const allThemes = [...new Set(poems.flatMap((p) => p.data.themeTags ?? []))];
+const allForms = [...new Set(poems.map((p) => p.data.form))];
+const active = Object.entries(filter).filter(([, v]) => v);
+
+/** 叠加式筛选：同一个条件再点一次是取消 */
+function link(key: string, value: string) {
+  const p = new URLSearchParams(Astro.url.search);
+  if (p.get(key) === value) p.delete(key);
+  else p.set(key, value);
+  const s = p.toString();
+  return '/browse' + (s ? '?' + s : '');
+}
+---
+
+<Layout title="分类浏览" description="按朝代、作者、体裁、主题、词牌、教材浏览">
+  <h1>分类浏览</h1>
+  <p class="lead">
+    当前精编层 {poems.length} 首。选一个方向开始逛，或叠加多个条件收窄。
+  </p>
+
+  <div class="filters">
+    <fieldset>
+      <legend>朝代</legend>
+      {[...new Set(poems.map((p) => p.data.dynasty))].map(
+        (v) => <a class={`chip ${filter.dynasty === v ? 'on' : ''}`} href={link(Astro, 'dynasty', v)}>{v}</a>,
+      )}
+    </fieldset>
+    <fieldset>
+      <legend>体裁</legend>
+      {allForms.map(
+        (v) => <a class={`chip ${filter.form === v ? 'on' : ''}`} href={link(Astro, 'form', v)}>{v}</a>,
+      )}
+    </fieldset>
+    <fieldset>
+      <legend>主题</legend>
+      {allThemes.map(
+        (v) => <a class={`chip ${filter.theme === v ? 'on' : ''}`} href={link(Astro, 'theme', v)}>{v}</a>,
+      )}
+    </fieldset>
+    <fieldset>
+      <legend>词牌</legend>
+      {cipai.map(
+        (c) => <a class={`chip ${filter.cipai === c.id ? 'on' : ''}`} href={link(Astro, 'cipai', c.id)}>{c.data.name}</a>,
+      )}
+    </fieldset>
+    <fieldset>
+      <legend>教材</legend>
+      {['小学', '初中', '高中'].map(
+        (v) => <a class={`chip ${filter.syllabus === v ? 'on' : ''}`} href={link(Astro, 'syllabus', v)}>{v}必背</a>,
+      )}
+    </fieldset>
+    <fieldset>
+      <legend>作者</legend>
+      {poets.map(
+        (p) => <a class={`chip ${filter.author === p.id ? 'on' : ''}`} href={link(Astro, 'author', p.id)}>{p.data.name}</a>,
+      )}
+    </fieldset>
+  </div>
+
+  {
+    active.length > 0 && (
+      <p class="active">
+        当前条件：{active.map(([k, v]) => <span class="pill">{k} = {v}</span>)}
+        <a href="/browse">清除全部</a>
+      </p>
+    )
+  }
+
+  {
+    dynasties.length === 0 ? (
+      <p class="empty">这些条件组合下暂时没有精编内容。换一个组合试试，或去<a href="/search">检索</a>。</p>
+    ) : (
+      dynasties.map((dy) => (
+        <section class="dynasty">
+          <h2>{dy}</h2>
+          {[...tree.get(dy)!.entries()].map(([au, list]) => (
+            <div class="branch">
+              <h3>
+                <a href={`/poets/${authorId(list[0])}`}>{au}</a>
+                <span class="count">{list.length} 首</span>
+              </h3>
+              <ul>
+                {list.map((p) => (
+                  <li>
+                    <a href={`/poems/${p.id}`}>{p.data.title}</a>
+                    <span class="meta"> {p.data.form}{p.data.cipai ? ` · ${p.data.cipai}` : ''}{p.data.syllabus?.required ? ' · 教材必背' : ''}</span>
+                    {p.data.status === 'draft' && <span class="pill warn">待校对</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))
+    )
+  }
+</Layout>
+
+<script>
+  // 无客户端脚本：筛选全部走服务端渲染的链接，保证键盘与无脚本环境可用
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  .filters {
+    display: grid;
+    gap: 0.4rem;
+    margin: 1.4rem 0 1.2rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  legend {
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: var(--ink-faint);
+    width: 3.6rem;
+    float: left;
+  }
+  .chip {
+    font-size: 0.86rem;
+    padding: 0.14rem 0.62rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .chip:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .chip.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .active {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .dynasty h2 {
+    margin-bottom: 0.4rem;
+  }
+  .branch h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 1.1rem 0 0.3rem;
+  }
+  .branch a {
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .branch a:hover {
+    color: var(--seal-red);
+    border-bottom-color: var(--seal-red);
+  }
+  .count {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+  .branch ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: none;
+  }
+  .branch li {
+    margin-bottom: 0.24rem;
+  }
+  .meta,
+  .empty {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .pill.warn {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+    font-size: 0.72rem;
+    margin-left: 0.4rem;
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { buildRegistry, backlinksFor } from '../../lib/registry';
+
+export async function getStaticPaths() {
+  const items = await getCollection('allusions');
+  return items.map((e) => ({ params: { id: e.id }, props: { item: e } }));
+}
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+const { poems } = await buildRegistry();
+const usedBy = backlinksFor('allusion', item.id, poems);
+---
+
+<Layout title={`典故 · ${d.name}`} description={d.meaning}>
+  <article class="fade-in">
+    <p class="kicker">典故</p>
+    <h1>{d.name}</h1>
+    {d.variants.length > 0 && <p class="meta">又作 {d.variants.join('、')}</p>}
+    <div class="row">
+      <span class="pill">典源 · {d.source.book}</span>
+      <a class="pill" href={`/write?allusion=${item.id}`}>写诗时用这个典故</a>
+    </div>
+
+    <section>
+      <h2>含义</h2>
+      <p class="long">{d.meaning}</p>
+    </section>
+
+    {
+      d.sourceText && (
+        <section>
+          <h2>典源原文</h2>
+          <blockquote class="source">{d.sourceText}</blockquote>
+          <p class="meta">出自{d.source.book}{d.source.chapter ? `·${d.source.chapter}` : ''}。原文属公有领域。</p>
+        </section>
+      )
+    }
+
+    {d.usage && <section><h2>怎么用</h2><p class="long">{d.usage}</p></section>}
+
+    {
+      d.examples.length > 0 && (
+        <section>
+          <h2>诗句示例</h2>
+          <ul class="examples">
+            {d.examples.map((x) => (
+              <li>
+                <a href={`/poems/${x.poemId}`}>{x.line}</a>
+                <span class="meta"> —— {x.poet}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section>
+      <h2>本库中用到它的诗</h2>
+      {
+        usedBy.length > 0 ? (
+          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}</div>
+        ) : <p class="meta">暂时没有标注记录。</p>
+      }
+    </section>
+
+    <section class="hint">
+      <h2>什么时候用它</h2>
+      <Content />
+    </section>
+
+    {
+      d.evidence.length > 0 && (
+        <section id="evidence">
+          <h2>依据（可核对原文）</h2>
+          <ul>
+            {d.evidence.map((e) => (
+              <li><a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>{e.note && <span class="meta"> · {e.note}</span>}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .long {
+    font-size: 1.02rem;
+    white-space: pre-line;
+  }
+  .source {
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--accent);
+    background: rgba(255, 255, 255, 0.5);
+    font-size: 1.02rem;
+    white-space: pre-line;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0.7rem 0;
+  }
+  .examples {
+    padding-left: 1.1rem;
+  }
+  .examples a {
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.02rem;
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .hint {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.9rem;
+    background: rgba(255, 255, 255, 0.4);
+  }
+</style>

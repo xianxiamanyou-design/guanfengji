@@ -1,0 +1,60 @@
+/**
+ * 全站唯一配置项。
+ * 站名将来可能再改（D009：用户说「观风集」是暂用名）——只改这个文件，不要在任何页面里硬写站名。
+ */
+
+export const site = {
+  /** 站名。改名只动这一行。 */
+  name: '观风集',
+  /** 原名，用于"曾用名"提示与仓库对应关系 */
+  formerName: '风雅颂',
+  /** 一句话说明，用于 SEO 描述和页脚 */
+  tagline: '中国古典诗词知识库 · 读一首诗，顺藤摸瓜走十跳',
+  /** 印章文字（logo 用），四字为宜 */
+  seal: '观风集',
+  /** 浏览器标签页标题模板，{title} 会被替换 */
+  titleTemplate: '{title} · ' + '观风集',
+  /** 页脚署名与许可 */
+  license: {
+    code: 'MIT',
+    content: 'CC BY-NC-SA 4.0',
+    contentNote: '本站撰写的注释、译文、赏析、意象与典故解释',
+  },
+  /** 素材出处声明（台北故宫开放素材要求载示全衔） */
+  imageCredit: '背景画作出自台北国立故宫博物院 Open Data（政府资料开放授权条款 1.0）',
+};
+
+/**
+ * 导航标签的默认名。用户可在「设置」里自定义改名（G8/N5），
+ * 但默认必须是这些规范名，否则新用户不知道是干什么用的、不敢点。
+ */
+export const navDefaults = [
+  { key: 'browse', label: '分类浏览', href: '/browse' },
+  { key: 'search', label: '检索', href: '/search' },
+  { key: 'write', label: '写诗', href: '/write' },
+  { key: 'collection', label: '我的诗集', href: '/collection' },
+] as const;
+
+export type NavKey = (typeof navDefaults)[number]['key'];
+
+/** 内置背景：M1 先用本地素材，M3 换成台北故宫开放素材并注明出处 */
+export const backgrounds = [
+  { id: 'xishan', label: '溪山行旅 · 淡雅', src: '/backgrounds/xishan.jpg' },
+  { id: 'zaochun', label: '早春 · 空阔', src: '/backgrounds/zaochun.jpg' },
+  { id: 'fuchun', label: '富春山居 · 平远', src: '/backgrounds/fuchun.jpg' },
+  { id: 'plain', label: '素宣（无画）', src: '' },
+];
+
+/** 设计变量：水墨淡雅留白路线（G1）。配色参考 chinese-colors（MIT）的传统色 */
+export const tokens = {
+  ink: '#2b2b2b',
+  inkSoft: '#4a4a48',
+  inkFaint: '#7d7a72',
+  paper: '#f6f1e4',
+  paperDeep: '#ece3d0',
+  sealRed: '#a83c2c',
+  accent: '#8a6a3b',
+  rule: 'rgba(43, 43, 43, 0.14)',
+  /** 正文在自定义深色背景上要落到这个半透明底上，保证对比度（WCAG AA 4.5:1） */
+  scrim: 'rgba(246, 241, 228, 0.92)',
+};

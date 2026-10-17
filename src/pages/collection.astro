@@ -1,0 +1,163 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry } from '../lib/registry';
+const { poems } = await buildRegistry();
+const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id, p.data.title]));
+---
+
+<Layout title="我的诗集" description="你收藏的诗与你自己写的作品（存在本机浏览器）">
+  <script>window.__GFJ_TITLES__ = {JSON.stringify(titles)};</script>
+
+  <h1>我的诗集</h1>
+  <p class="lead">
+    这里的东西只存在你这台设备的浏览器里，不经过服务器。
+    <strong>清除浏览器数据会把它们全部删掉</strong>，所以出门前记得「导出」。
+  </p>
+
+  <section>
+    <h2>收藏的诗</h2>
+    <ul id="favs" class="list"></ul>
+    <p class="empty" id="favEmpty" hidden>还没有收藏。在任意一首诗的页面点「收藏本诗」。</p>
+  </section>
+
+  <section>
+    <h2>我写的作品</h2>
+    <ul id="drafts" class="list"></ul>
+    <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write">写诗</a>写一篇试试。</p>
+    <p>
+      <button type="button" class="btn" id="exportAll">导出全部（Markdown 文件）</button>
+    </p>
+    <p class="meta" id="exportStatus" role="status"></p>
+  </section>
+
+  <section>
+    <h2>分享这一份诗集</h2>
+    <p class="meta">
+      分享链接（单向：别人打开能看、能收藏，但没有公开列表）在 M4 接入后端后启用。
+      现在你可以用上面的「导出」把诗集带走。
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const titles: Record<string, string> = (window as any).__GFJ_TITLES__ ?? {};
+  const favKey = 'gfj.favorites';
+  const draftKey = 'gfj.drafts';
+  const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? (k === favKey ? '[]' : '[]'));
+
+  const favs = document.getElementById('favs') as HTMLUListElement;
+  const favEmpty = document.getElementById('favEmpty') as HTMLElement;
+  const list: string[] = read(favKey);
+  if (!list.length) {
+    favEmpty.hidden = false;
+  } else {
+    for (const id of list) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/poems/${id}`;
+      a.textContent = titles[id] ?? id;
+      const rm = document.createElement('button');
+      rm.className = 'rm';
+      rm.textContent = '取消收藏';
+      rm.addEventListener('click', () => {
+        localStorage.setItem(favKey, JSON.stringify(list.filter((x) => x !== id)));
+        li.remove();
+        favEmpty.hidden = false;
+      });
+      li.append(a, rm);
+      favs.append(li);
+    }
+  }
+
+  const drafts = document.getElementById('drafts') as HTMLUListElement;
+  const draftEmpty = document.getElementById('draftEmpty') as HTMLElement;
+  const dl: any[] = read(draftKey);
+  if (!dl.length) draftEmpty.hidden = false;
+  for (const d of dl) {
+    const li = document.createElement('li');
+    const strong = document.createElement('strong');
+    strong.textContent = d.title || '无题';
+    const span = document.createElement('span');
+    span.className = 'meta';
+    span.textContent = ` ${d.text.slice(0, 40)}${d.text.length > 40 ? '…' : ''} · ${new Date(d.at).toLocaleString('zh-CN')}`;
+    li.append(strong, span);
+    drafts.append(li);
+  }
+
+  document.getElementById('exportAll')?.addEventListener('click', () => {
+    const fav: string[] = read(favKey);
+    const my: any[] = read(draftKey);
+    const md = [
+      '# 我的诗集',
+      '',
+      `导出时间：${new Date().toLocaleString('zh-CN')}`,
+      '',
+      '## 我写的作品',
+      '',
+      ...(my.length
+        ? my.flatMap((d) => [`### ${d.title || '无题'}`, '', d.text, '', ...((d.rhymeHints as string[]) ?? []).map((r) => `> 押韵提示：${r}`), ''])
+        : ['（暂无）', '']),
+      '## 收藏的诗',
+      '',
+      ...(fav.length ? fav.map((id) => `- 《${id}》`) : ['（暂无）']),
+      '',
+      '---',
+      '由本站导出。诗集内容版权归你本人。',
+    ].join('\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '我的诗集.md';
+    a.click();
+    const s = document.getElementById('exportStatus');
+    if (s) s.textContent = '已生成 Markdown 文件。请保存到网盘或邮件给自己，这样换设备也不会丢。';
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+  }
+  .list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .list a {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.04rem;
+  }
+  .rm {
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-faint);
+    padding: 0.1rem 0.5rem;
+  }
+  .rm:hover {
+    color: var(--seal-red);
+    border-color: var(--seal-red);
+  }
+  .meta,
+  .empty {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .btn {
+    font: inherit;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>

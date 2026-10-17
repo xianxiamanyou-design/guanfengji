@@ -1,0 +1,170 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry, buildSearchIndex } from '../lib/registry';
+
+const { poems, poets } = await buildRegistry();
+const index = buildSearchIndex(poems, poets);
+const q = Astro.url.searchParams.get('q') ?? '';
+---
+
+<Layout title="检索" description="按诗题、作者、诗句或意象典故检索">
+  <script>window.__GFJ_INDEX__ = {JSON.stringify(index)};</script>
+
+  <h1>检索</h1>
+  <p class="lead">
+    可以搜诗题、作者，也可以只搜记得的一句。当前可搜范围是精编层 {index.length} 首；
+    37 万首长尾原文的全文检索在 M3 接入后端查询（浏览器装不下这么大的数据）。
+  </p>
+
+  <form role="search" onsubmit="return false">
+    <label for="q">输入关键词</label>
+    <input id="q" type="search" value={q} placeholder="例如：黄河、苏轼、但愿人长久" autocomplete="off" />
+  </form>
+
+  <div class="row">
+    <span class="meta" id="count" aria-live="polite"></span>
+  </div>
+
+  <ul class="results" id="results"></ul>
+
+  <p class="empty" id="empty" hidden>
+    没有匹配的精编内容。可以换个说法（比如只输入两个字），或到
+    <a href="/browse">分类浏览</a> 里逛。长尾原文的检索接通后即可查到。
+  </p>
+</Layout>
+
+<script>
+  const idx: any[] = (window as any).__GFJ_INDEX__ ?? [];
+  const input = document.getElementById('q') as HTMLInputElement;
+  const list = document.getElementById('results') as HTMLUListElement;
+  const count = document.getElementById('count') as HTMLElement;
+  const empty = document.getElementById('empty') as HTMLElement;
+
+  function norm(s: string) {
+    return (s ?? '').toLowerCase().replace(/[\s，。、；：？！「」『』（）()《》·\-—]/g, '');
+  }
+
+  function search(raw: string) {
+    const q = norm(raw);
+    if (!q) return [];
+    return idx
+      .map((p) => {
+        const hay = norm([p.title, p.author, p.dynasty, p.form, p.tags.join(''), p.lines].join(''));
+        if (!hay.includes(q)) return null;
+        let score = 0;
+        if (norm(p.title).includes(q)) score += 6;
+        if (norm(p.author).includes(q)) score += 5;
+        if (p.tags.some((t: string) => norm(t).includes(q))) score += 3;
+        if (norm(p.lines).includes(q)) score += 2;
+        return { p, score };
+      })
+      .filter(Boolean)
+      .sort((a: any, b: any) => b.score - a.score)
+      .map((x: any) => x.p);
+  }
+
+  /** 命中句：把包含关键词的那一行原文显示出来 */
+  function hitLine(p: any, q: string) {
+    const lines = (p.lines as string).split(/(?<=[。！？；])/);
+    return lines.find((l: string) => norm(l).includes(norm(q))) ?? '';
+  }
+
+  function render(raw: string) {
+    const res = search(raw);
+    list.innerHTML = '';
+    count.textContent = raw ? `找到 ${res.length} 首` : '请输入关键词';
+    empty.hidden = res.length > 0 || !raw;
+    for (const p of res) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/poems/${p.id}`;
+      a.className = 'hit';
+      const title = document.createElement('strong');
+      title.textContent = p.title;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = ` ${p.dynasty} · ${p.author} · ${p.form}${p.status === 'draft' ? ' · 待校对' : ''}`;
+      a.append(title, meta);
+      const line = hitLine(p, raw);
+      if (line) {
+        const l = document.createElement('span');
+        l.className = 'hit-line';
+        l.textContent = line.trim();
+        a.append(l);
+      }
+      li.append(a);
+      list.append(li);
+    }
+  }
+
+  input?.addEventListener('input', () => render(input.value));
+  if (input && input.value) render(input.value);
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-faint);
+    margin: 1.2rem 0 0.4rem;
+  }
+  input[type='search'] {
+    width: 100%;
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink);
+  }
+  input[type='search']:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .results {
+    list-style: none;
+    margin: 1.2rem 0 0;
+    padding: 0;
+  }
+  .hit {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 0.7rem 0.8rem;
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hit:hover {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: var(--rule);
+  }
+  .hit strong {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.06rem;
+  }
+  .hit-line {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-top: 0.15rem;
+  }
+  .meta,
+  .empty {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .empty {
+    margin-top: 1.4rem;
+    padding: 0.9rem 1rem;
+    border: 1px dashed var(--rule);
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .row {
+    margin: 1rem 0 0;
+  }
+</style>

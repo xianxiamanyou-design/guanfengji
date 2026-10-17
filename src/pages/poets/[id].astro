@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { site } from '../../site.config';
+import { buildRegistry, backlinksFor } from '../../lib/registry';
+
+export async function getStaticPaths() {
+  const poets = await getCollection('poets');
+  return poets.map((p) => ({ params: { id: p.id }, props: { poet: p } }));
+}
+const { poet } = Astro.props;
+const d = poet.data;
+const { poems, entries } = await buildRegistry();
+
+const authored = poems.filter((p) => {
+  const a: any = p.data.author;
+  return (typeof a === 'string' ? a : a?.id) === poet.id;
+});
+const selected = (d.selectedPoems ?? []).map((id) => poems.find((p) => p.id === id)).filter(Boolean);
+/** 反向链接：哪些诗在正文里点了这位作者 */
+const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
+  const a: any = p.data.author;
+  return (typeof a === 'string' ? a : a?.id) !== poet.id;
+});
+---
+
+<Layout title={d.name} description={`${d.dynasty} ${d.name} · ${site.name}`}>
+  <article class="fade-in">
+    <p class="kicker">{d.dynasty}</p>
+    <h1>{d.name}</h1>
+    <p class="meta">
+      {d.lifespan && <span>生卒 {d.lifespan}</span>}
+      {d.zi && <span> · 字{d.zi}</span>}
+      {d.hao && <span> · 号{d.hao}</span>}
+    </p>
+    <div class="row">
+      {(d.styleTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
+    </div>
+
+    <section>
+      <h2>小传</h2>
+      <p class="bio">{d.bio}</p>
+      <p class="note-box">本传为本站独立组织的文字，史实依据见下方「依据」。</p>
+    </section>
+
+    <section>
+      <h2>代表作</h2>
+      {
+        selected.length > 0 ? (
+          <div class="row">
+            {selected.map((p: any) => (
+              <a class="pill" href={`/poems/${p.id}`}>
+                {p.data.title}
+              </a>
+            ))}
+          </div>
+        ) : <p class="meta">代表作清单待补。</p>
+      }
+      <p class="meta">
+        本库收录其作品 {authored.length} 首（{authored.map((p) => p.data.title).join('、') || '—'}）。
+      </p>
+    </section>
+
+    <section>
+      <h2>哪些诗提到{d.name}</h2>
+      {
+        mentioned.length > 0 ? (
+          <ul>
+            {mentioned.map((p) => (
+              <li>
+                <a href={`/poems/${p.id}`}>{p.data.title}</a>
+                <span class="meta"> · {p.data.dynasty} {p.data.form}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="meta">暂时没有找到别人写到{d.name}的诗（此功能依赖正文标注，随内容增加而完善）。</p>
+      }
+    </section>
+
+    {
+      d.evidence.length > 0 && (
+        <section id="evidence">
+          <h2>依据</h2>
+          <ul>
+            {d.evidence.map((e) => (
+              <li>
+                <a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>
+                {e.note && <span class="meta"> · {e.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section>
+      <h2>接着走</h2>
+      <p class="meta">
+        <a href={`/browse?author=${poet.id}`}>按作者浏览 →</a>
+        {' · '}
+        <a href={`/browse?dynasty=${encodeURIComponent(d.dynasty)}`}>{d.dynasty}其他作品 →</a>
+      </p>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .bio {
+    white-space: pre-line;
+    font-size: 1.02rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0.7rem 0;
+  }
+  .meta {
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+  }
+</style>

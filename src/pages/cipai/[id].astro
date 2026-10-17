@@ -1,0 +1,134 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { buildRegistry, backlinksFor } from '../../lib/registry';
+
+export async function getStaticPaths() {
+  const items = await getCollection('cipai');
+  return items.map((e) => ({ params: { id: e.id }, props: { item: e } }));
+}
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+const { poems } = await buildRegistry();
+const usedBy = backlinksFor('cipai', item.id, poems);
+---
+
+<Layout title={`词牌 · ${d.name}`} description={d.intro}>
+  <article class="fade-in">
+    <p class="kicker">词牌</p>
+    <h1>{d.name}</h1>
+    {d.aliases.length > 0 && <p class="meta">又名 {d.aliases.join('、')}</p>}
+    <div class="row">
+      {d.totalChars && <span class="pill">{d.totalChars} 字</span>}
+      {d.stanzas && <span class="pill">{d.stanzas}</span>}
+      {d.rhyme && <span class="pill">{d.rhyme}</span>}
+      <a class="pill" href={`/write?cipai=${item.id}`}>按这个词牌写</a>
+    </div>
+
+    <section>
+      <h2>这个词牌</h2>
+      <p class="long">{d.intro}</p>
+    </section>
+
+    {
+      d.toneNotes.length > 0 && (
+        <section>
+          <h2>句式与平仄（只作参考）</h2>
+          <table>
+            <thead>
+              <tr><th>句位</th><th>体式</th></tr>
+            </thead>
+            <tbody>
+              {d.toneNotes.map((t) => (
+                <tr>
+                  <th scope="row">{t.clause}</th>
+                  <td>{t.pattern}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="meta">
+            本站不检查你是否按谱填写。需要逐字校验时用
+            <a href="https://www.sou-yun.cn/" rel="noopener noreferrer" target="_blank">搜韵</a>（免费、专业）。
+          </p>
+        </section>
+      )
+    }
+
+    {
+      d.representative.length > 0 && (
+        <section>
+          <h2>代表作</h2>
+          <ul>
+            {d.representative.map((r) => <li><a href={`/poems/${r.poemId}`}>{r.poet} 的作品</a></li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    <section>
+      <h2>本库中用这个词牌写的作品</h2>
+      {
+        usedBy.length > 0 ? (
+          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}</div>
+        ) : <p class="meta">暂时没有。</p>
+      }
+    </section>
+
+    <Content />
+
+    {
+      d.evidence.length > 0 && (
+        <section id="evidence">
+          <h2>依据</h2>
+          <ul>
+            {d.evidence.map((e) => (
+              <li><a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>{e.note && <span class="meta"> · {e.note}</span>}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .long {
+    font-size: 1.02rem;
+    white-space: pre-line;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0.7rem 0;
+  }
+  .meta {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  thead th {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+  tbody th {
+    font-weight: 400;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+</style>
