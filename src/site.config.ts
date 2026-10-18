@@ -33,6 +33,7 @@ export const navDefaults = [
   { key: 'search', label: '检索', href: '/search' },
   { key: 'write', label: '写诗', href: '/write' },
   { key: 'collection', label: '我的诗集', href: '/collection' },
+  { key: 'proofread', label: '校对台', href: '/proofread' },
 ] as const;
 
 export type NavKey = (typeof navDefaults)[number]['key'];
@@ -53,6 +54,11 @@ export const tokens = {
   paper: '#f6f1e4',
   paperDeep: '#ece3d0',
   sealRed: '#a83c2c',
+  /** 正文标注配色：意象＝石绿，典故＝赭石，通假字＝靛青，注释＝墨灰 */
+  markImagery: '#2f6b52',
+  markAllusion: '#8a4a22',
+  markTongjia: '#2c5b7a',
+  markGloss: '#55524a',
   accent: '#8a6a3b',
   rule: 'rgba(43, 43, 43, 0.14)',
   /** 正文在自定义深色背景上要落到这个半透明底上，保证对比度（WCAG AA 4.5:1） */

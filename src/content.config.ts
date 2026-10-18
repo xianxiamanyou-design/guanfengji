@@ -113,7 +113,9 @@ const imagery = defineCollection({
         z.object({
           /** 引用诗句原文 */
           line: z.string(),
-          poemId: z.string(),
+          /** 站内有该作品则填 id 可跳转；没有则只填 poemTitle 作书目引用 */
+          poemId: z.string().optional(),
+          poemTitle: z.string().optional(),
           poet: z.string(),
           /** 该句在本库中的定位 */
           note: z.string().optional(),
@@ -134,7 +136,7 @@ const allusions = defineCollection({
     source: z.object({ book: z.string(), chapter: z.string().default('') }),
     sourceText: z.string().default(''),
     usage: z.string().default(''),
-    examples: z.array(z.object({ line: z.string(), poemId: z.string(), poet: z.string() })).default([]),
+    examples: z.array(z.object({ line: z.string(), poemId: z.string().optional(), poemTitle: z.string().optional(), poet: z.string() })).default([]),
     evidence: z.array(evidenceSchema).default([]),
   }),
 });

@@ -1,0 +1,107 @@
+{
+  "$ref": "#/definitions/allusions",
+  "definitions": {
+    "allusions": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "meaning": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "string"
+            },
+            "chapter": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          "required": [
+            "book"
+          ],
+          "additionalProperties": false
+        },
+        "sourceText": {
+          "type": "string",
+          "default": ""
+        },
+        "usage": {
+          "type": "string",
+          "default": ""
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "line": {
+                "type": "string"
+              },
+              "poemId": {
+                "type": "string"
+              },
+              "poemTitle": {
+                "type": "string"
+              },
+              "poet": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "poet"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "meaning",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

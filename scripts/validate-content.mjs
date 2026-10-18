@@ -132,11 +132,11 @@ for (const e of collections.poets) {
 }
 for (const e of collections.imagery) {
   if (!e.data.name || !e.data.literal || !e.data.poetic) fail(e.file, '缺 name/literal/poetic');
-  for (const x of e.data.examples ?? []) if (!ids.poems.has(x.poemId)) fail(e.file, `例句指向不存在的诗：${x.poemId}`);
+  for (const x of e.data.examples ?? []) { if (x.poemId && !ids.poems.has(x.poemId)) fail(e.file, `例句指向不存在的诗：${x.poemId}`); if (!x.poemId && !x.poemTitle) warn(e.file, `例句「${x.line.slice(0,12)}」既无 poemId 也无 poemTitle`); }
 }
 for (const e of collections.allusions) {
   if (!e.data.name || !e.data.meaning || !e.data.source?.book) fail(e.file, '缺 name/meaning/source.book');
-  for (const x of e.data.examples ?? []) if (!ids.poems.has(x.poemId)) fail(e.file, `例句指向不存在的诗：${x.poemId}`);
+  for (const x of e.data.examples ?? []) { if (x.poemId && !ids.poems.has(x.poemId)) fail(e.file, `例句指向不存在的诗：${x.poemId}`); if (!x.poemId && !x.poemTitle) warn(e.file, `例句「${x.line.slice(0,12)}」既无 poemId 也无 poemTitle`); }
 }
 for (const e of collections.cipai) {
   if (!e.data.name || !e.data.intro) fail(e.file, '缺 name/intro');

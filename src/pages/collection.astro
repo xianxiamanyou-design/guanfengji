@@ -79,7 +79,9 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     strong.textContent = d.title || '无题';
     const span = document.createElement('span');
     span.className = 'meta';
-    span.textContent = ` ${d.text.slice(0, 40)}${d.text.length > 40 ? '…' : ''} · ${new Date(d.at).toLocaleString('zh-CN')}`;
+    var who = d.author ? d.author + ' · ' : '';
+    var when = d.date ? d.date + ' · ' : '';
+    span.textContent = ' ' + who + when + d.text.slice(0, 40) + (d.text.length > 40 ? '…' : '') + '（存于 ' + new Date(d.at).toLocaleDateString('zh-CN') + '）';
     li.append(strong, span);
     drafts.append(li);
   }
@@ -95,7 +97,12 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       '## 我写的作品',
       '',
       ...(my.length
-        ? my.flatMap((d) => [`### ${d.title || '无题'}`, '', d.text, '', ...((d.rhymeHints) ?? []).map((r) => `> 押韵提示：${r}`), ''])
+        ? my.flatMap(function (d) {
+            var lines = ['### ' + (d.title || '无题'), ''];
+            if (d.author || d.date) lines.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
+            lines.push(d.text, '');
+            return lines;
+          })
         : ['（暂无）', '']),
       '## 收藏的诗',
       '',

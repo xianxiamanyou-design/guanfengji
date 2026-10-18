@@ -48,8 +48,8 @@ const usedBy = backlinksFor('allusion', item.id, poems);
           <ul class="examples">
             {d.examples.map((x) => (
               <li>
-                <a href={`/poems/${x.poemId}`}>{x.line}</a>
-                <span class="meta"> —— {x.poet}</span>
+                {x.poemId ? <a href={`/poems/${x.poemId}`}>{x.line}</a> : <span>{x.line}</span>}
+                <span class="meta"> —— {x.poet}{x.poemTitle ? `《${x.poemTitle}》` : ''}</span>
               </li>
             ))}
           </ul>

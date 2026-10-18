@@ -1,0 +1,201 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry } from '../lib/registry';
+import syllabus from '../../data/教材必背清单.json';
+
+const { poems, poets } = await buildRegistry();
+const doneTitles = new Set(poems.map((p) => p.data.title.replace(/[·]/g, '')));
+
+const required = syllabus['篇目'].filter((x) => x.recite === 'full' || x.gaokaoNo);
+const covered = required.filter((x) => doneTitles.has(String(x.title).replace(/[·《》]/g, '')));
+const todo = required
+  .filter((x) => !doneTitles.has(String(x.title).replace(/[·《》]/g, '')))
+  .sort((a, b) => ['小学', '初中', '高中'].indexOf(a.stage) - ['小学', '初中', '高中'].indexOf(b.stage))
+  .slice(0, 30);
+
+const drafts = poems.filter((p) => p.data.status === 'draft');
+const authorName = (p) => {
+  const a = p.data.author;
+  const id = typeof a === 'string' ? a : a?.id;
+  return poets.find((x) => x.id === id)?.data.name ?? '';
+};
+const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) => m + (l.marks?.length ?? 0), 0), 0);
+---
+
+<Layout title="待校对工作台" description="逐条核对本站撰写的内容，依据链接就在旁边">
+  <script id="page-data" type="application/json" set:html={JSON.stringify({ drafts: drafts.map((p) => ({ id: p.id, title: p.data.title, marks: (p.data.body || []).reduce((n, l) => n + (l.marks?.length ?? 0), 0), evidence: p.data.evidence || [] })) })}></script>
+
+  <h1>待校对工作台</h1>
+  <p class="lead">
+    本页只给你自己用。每一条都是本站撰写的文字（非古籍原文），
+    右边就是可核对的依据链接；核对无误就勾一下，勾过的记在这台设备上。
+  </p>
+
+  <section class="stats">
+    <div><b>{poems.length}</b><span>精编作品</span></div>
+    <div><b>{markTotal}</b><span>字级标注</span></div>
+    <div><b>{drafts.length}</b><span>待校对</span></div>
+    <div><b>{covered.length} / {required.length}</b><span>课标必背已覆盖</span></div>
+  </section>
+
+  <section>
+    <h2>待校对清单</h2>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden>现在没有待校对的条目。</p>
+    <p class="meta">
+      <button type="button" class="btn" id="exportDone">导出我已勾过的记录（文本）</button>
+      <span id="doneCount" class="meta"></span>
+    </p>
+  </section>
+
+  <section>
+    <h2>接下来该做哪些</h2>
+    <p class="meta">
+      按课标必背清单排序，本站还没有精编内容的前 {todo.length} 篇。
+      清单来源：{syllabus['来源']}。篇目须再与官方附录核对。
+    </p>
+    <ol class="todo">
+      {todo.map((x) => <li><span class="stage">{x.stage}{x.grade ? ` ${x.grade} 年级` : ''}</span>《{x.title}》<span class="meta"> {x.author}·{x.dynasty}</span></li>)}
+    </ol>
+  </section>
+</Layout>
+
+<script>
+  const data = JSON.parse(document.getElementById('page-data').textContent);
+  const KEY = 'gfj.proofread';
+  const done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  const count = document.getElementById('doneCount');
+
+  function paintCount() {
+    count.textContent = `已勾过 ${done.size} 条`;
+  }
+
+  for (const d of data.drafts) {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = done.has(d.id);
+    const a = document.createElement('a');
+    a.href = `/poems/${d.id}`;
+    a.textContent = `《${d.title}》`;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = ` ${d.marks} 处标注`;
+    label.append(box, a, meta);
+    li.append(label);
+    if (d.evidence.length) {
+      const ev = document.createElement('span');
+      ev.className = 'ev';
+      for (const e of d.evidence) {
+        const link = document.createElement('a');
+        link.href = e.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = e.label;
+        ev.append(link, document.createTextNode(' '));
+      }
+      li.append(ev);
+    }
+    box.addEventListener('change', () => {
+      if (box.checked) done.add(d.id);
+      else done.delete(d.id);
+      localStorage.setItem(KEY, JSON.stringify([...done]));
+      paintCount();
+    });
+    list.append(li);
+  }
+  if (!data.drafts.length) empty.hidden = false;
+  paintCount();
+
+  document.getElementById('exportDone').addEventListener('click', () => {
+    const text = ['已校对记录', '', ...[...done].map((x) => `- ${x}  ${new Date().toLocaleDateString('zh-CN')}`)].join('\n');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '已校对记录.txt';
+    a.click();
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.6rem;
+    margin: 1.2rem 0;
+  }
+  .stats div {
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    padding: 0.7rem 0.8rem;
+  }
+  .stats b {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.4rem;
+  }
+  .stats span {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+  }
+  .list li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .list label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .list a {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.04rem;
+  }
+  .ev {
+    display: block;
+    margin: 0.3rem 0 0 1.6rem;
+    font-size: 0.84rem;
+  }
+  .ev a {
+    margin-right: 0.5rem;
+    color: var(--accent);
+  }
+  .todo {
+    padding-left: 1.2rem;
+    font-size: 0.94rem;
+  }
+  .todo li {
+    margin-bottom: 0.25rem;
+  }
+  .stage {
+    display: inline-block;
+    min-width: 5.6rem;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .meta,
+  .empty {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+</style>

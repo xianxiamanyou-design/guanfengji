@@ -35,12 +35,9 @@ const counts = {
   <script id="page-data" type="application/json" set:html={JSON.stringify(index)}></script>
 
   <section class="hero fade-in">
-    <p class="kicker">中国古典诗词知识库</p>
-    <h1>{site.name}</h1>
-    <p class="lead">
-      读一首诗，可以顺藤摸瓜走十跳：点作者、点意象、点典故，每一处都有原文可核对。
-      写一首诗，可以随手问它：该用什么意象、哪个字改一改就押韵。
-    </p>
+    <h1 class="wordmark">{site.name}</h1>
+    <p class="epigraph">观风知俗，读诗知人。</p>
+    <p class="epigraph-sub">一处注释，可核原文；一个意象，能通千年。</p>
 
     <form class="searchbar" action="/search" method="get" role="search">
       <label for="q">检索诗词</label>
@@ -77,6 +74,15 @@ const counts = {
         </a>
       ))}
     </div>
+  </section>
+
+  <section>
+    <h2>这里怎么用</h2>
+    <ul class="howto">
+      <li>读诗时，作者、意象、典故、词牌都能点，一处能跳十处；每处都附古籍原文，可核对。</li>
+      <li>写诗时，说一个情感方向，它递上意象与典故；押不上韵，它给可换的字。</li>
+      <li>你写的东西存在这台设备上，随时能导出，也可以生成一个只发给朋友的链接。</li>
+    </ul>
   </section>
 
   <section>
@@ -237,4 +243,10 @@ const counts = {
   .note-box {
     margin-top: 0.8rem;
   }
+
+  .wordmark { font-size: clamp(2.4rem, 1.4rem + 5vw, 3.6rem); letter-spacing: 0.22em; margin: 0 0 0.9rem; }
+  .epigraph { font-family: 'Noto Serif SC', serif; font-size: 1.16rem; letter-spacing: 0.1em; color: var(--ink); margin: 0 0 0.3rem; }
+  .epigraph-sub { font-size: 0.92rem; letter-spacing: 0.06em; color: var(--ink-faint); margin: 0 0 1.6rem; }
+  .howto { padding-left: 1.2rem; color: var(--ink-soft); font-size: 0.96rem; }
+  .howto li { margin-bottom: 0.4rem; }
 </style>
