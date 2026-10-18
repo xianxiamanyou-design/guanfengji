@@ -63,6 +63,11 @@ const statusLabel: Record<string, string> = {
       </div>
     </header>
 
+    <p class="legend">
+      <span class="lg lg-imagery">意象</span><span class="lg lg-allusion">典故</span><span class="lg lg-tongjia">通假字</span><span class="lg lg-gloss">注释</span>
+      <span class="lg-hint">带下划线的字都能点，点开不离开这首诗</span>
+    </p>
+
     <PoemBody lines={d.body} entries={entryMap} showGloss={false} />
 
     <div id="glossBox" hidden>
@@ -277,6 +282,19 @@ const statusLabel: Record<string, string> = {
   .head {
     margin-bottom: 1.2rem;
   }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    align-items: baseline;
+    margin: 0 0 0.5rem;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  .lg-imagery { color: var(--mark-imagery); border-bottom: 1px solid var(--mark-imagery); }
+  .lg-allusion { color: var(--mark-allusion); border-bottom: 3px double var(--mark-allusion); }
+  .lg-tongjia { color: var(--mark-tongjia); border-bottom: 1px dashed var(--mark-tongjia); }
+  .lg-gloss { color: var(--mark-gloss); border-bottom: 1px solid var(--mark-gloss); }
   .row {
     display: flex;
     flex-wrap: wrap;

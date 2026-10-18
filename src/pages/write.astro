@@ -42,6 +42,8 @@ const payload = {
 
   <section class="panel">
     <h2>你想写什么</h2>
+    <label for="lexSearch">搜词表</label>
+    <input id="lexSearch" type="search" placeholder="输入一个字或词，如「月」「别」「愁」；词条多了也不至于堆在一起" autocomplete="off" />
     <div class="row" id="emotionRow">
       {emotions.map((e) => <button type="button" class="chip" data-emotion={e}>{e}</button>)}
     </div>
@@ -65,6 +67,16 @@ const payload = {
     <h2>起草</h2>
     <label for="dTitle">题目</label>
     <input id="dTitle" type="text" placeholder="可以先空着" />
+    <div class="pair">
+      <div>
+        <label for="dAuthor">写作人（可不填）</label>
+        <input id="dAuthor" type="text" placeholder="名字或字号" />
+      </div>
+      <div>
+        <label for="dDate">写作日期（可不填）</label>
+        <input id="dDate" type="date" />
+      </div>
+    </div>
     <label for="dBody">正文</label>
     <textarea id="dBody" rows="8" placeholder="一句一行写。写完点保存，存在这台设备的浏览器里。"></textarea>
     <p class="row">
@@ -161,16 +173,45 @@ const payload = {
   save.addEventListener('click', () => {
     const title = (document.getElementById('dTitle')).value.trim();
     const text = (document.getElementById('dBody')).value.trim();
+    const author = (document.getElementById('dAuthor')).value.trim();
+    const date = (document.getElementById('dDate')).value;
     if (!text) {
       status.textContent = '还没写内容，先写一句吧。';
       return;
     }
     const list = JSON.parse(localStorage.getItem(dKey) ?? '[]');
-    list.unshift({ title, text, at: Date.now() });
+    list.unshift({ title, text, author, date, at: Date.now() });
     localStorage.setItem(dKey, JSON.stringify(list.slice(0, 60)));
     status.textContent = '已保存（只在这台设备的浏览器里，去「我的诗集」导出才不会丢）。';
   });
   document.getElementById('toCollection')?.addEventListener('click', () => (location.href = '/collection'));
+
+  /** 词表搜索：词条多起来之后，不靠翻，直接搜（用户提的） */
+  var lex = document.getElementById('lexSearch');
+  if (lex) {
+    lex.addEventListener('input', function () {
+      var q = lex.value.trim();
+      var chips = document.querySelectorAll('#emotionRow .chip');
+      for (var i = 0; i < chips.length; i++) {
+        var show = !q || chips[i].textContent.indexOf(q) >= 0;
+        chips[i].hidden = !show;
+      }
+      if (!q) { note.textContent = '选一个情感方向，或直接在上面搜词表。'; return; }
+      recI.innerHTML = '';
+      recA.innerHTML = '';
+      var im = W.imagery.filter(function (x) {
+        return (x.name + (x.aliases || []).join('') + x.emotions.join('') + x.literal).indexOf(q) >= 0;
+      });
+      var al = W.allusions.filter(function (x) {
+        return (x.name + x.meaning + (x.variants || []).join('') + x.book).indexOf(q) >= 0;
+      });
+      note.textContent = '词表里含「' + q + '」的：意象 ' + im.length + ' 个、典故 ' + al.length + ' 个。';
+      if (!im.length) recI.appendChild(li('没有匹配的意象。换一个词，或点上面的情感方向。'));
+      im.forEach(function (x) { recI.appendChild(li(x.name, x.href, x.literal.slice(0, 46))); });
+      if (!al.length) recA.appendChild(li('没有匹配的典故。'));
+      al.forEach(function (x) { recA.appendChild(li(x.name, x.href, x.book)); });
+    });
+  }
 
   document.getElementById('rhymeBtn')?.addEventListener('click', () => {
     const ch = (document.getElementById('rhymeInput')).value.trim().slice(-1);
@@ -228,6 +269,24 @@ const payload = {
     border: 0;
     padding: 0;
     font-size: 1.02rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.2rem 1rem;
+  }
+  input[type='search'] {
+    width: 100%;
+    font: inherit;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+  }
+  input[type='search']:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
   }
   .row {
     display: flex;
