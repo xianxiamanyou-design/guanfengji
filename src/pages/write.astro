@@ -3,68 +3,56 @@ import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
 import { RHYME_BOOKS } from '../scripts/rhyme';
 
-const { poems, imagery, allusions, cipai, entries } = await buildRegistry();
-const emotions = [...new Set(imagery.flatMap((e) => e.data.emotionTags))];
-const id = Astro.url.searchParams.get('imagery') ?? '';
-const fromCipai = Astro.url.searchParams.get('cipai') ?? '';
+const { poems, imagery, allusions, cipai } = await buildRegistry();
+
+/** 要求标签＝情感标签与适用场景标签的并集（场景字段下一批补，现在只有情感） */
+const requests = [
+  ...new Set(imagery.flatMap((e) => [...(e.data.emotionTags ?? []), ...((e.data as any).useTags ?? [])])),
+];
+
 const payload = {
   imagery: imagery.map((e) => ({
     id: e.id,
     name: e.data.name,
-    emotions: e.data.emotionTags,
+    aliases: e.data.aliases ?? [],
+    emotions: e.data.emotionTags ?? [],
+    useTags: (e.data as any).useTags ?? [],
     literal: e.data.literal,
+    poetic: e.data.poetic,
     href: `/imagery/${e.id}`,
     examples: e.data.examples.slice(0, 2).map((x) => ({ line: x.line, poet: x.poet })),
   })),
   allusions: allusions.map((e) => ({
     id: e.id,
     name: e.data.name,
+    variants: e.data.variants ?? [],
+    emotions: (e.data as any).emotionTags ?? [],
+    useTags: (e.data as any).useTags ?? [],
     meaning: e.data.meaning,
     book: e.data.source.book,
     href: `/allusions/${e.id}`,
   })),
   cipai: cipai.map((c) => ({ id: c.id, name: c.data.name, chars: c.data.totalChars, href: `/cipai/${c.id}` })),
-  rhymes: poems.map((p) => ({
-    id: p.id,
-    title: p.data.title,
-    endings: (p.data.body ?? []).map((l: any) => (l.text as string).replace(/[，。、；：？！,.?!]/g, '').slice(-1)).filter(Boolean),
-  })),
+  /** 诗歌页「用这里的意象写一首」带过来的关联条目 */
+  poemRelated: Object.fromEntries(
+    poems.map((p) => [
+      p.id,
+      { title: p.data.title, imagery: p.data.related?.imagery ?? [], allusions: p.data.related?.allusions ?? [] },
+    ]),
+  ),
 };
 ---
 
-<Layout title="写诗" description="按你要表达的情感，推荐意象与典故；帮你找押韵的替换字">
+<Layout title="写诗" description="边写边查：这句能用哪些意象典故，哪个字改一改就押韵">
   <script id="page-data" type="application/json" set:html={JSON.stringify(payload)}></script>
 
   <h1>写诗</h1>
   <p class="lead">
     这里不做格律警察。你完全可以不按前人的格式写，觉得顺口便写；
-    需要的时候才来问：有什么意象能帮我表达这份情感，哪个字改一改就押韵了。
+    需要的时候才来问：这句能用什么意象，哪个字改一改就押韵了。
   </p>
 
-  <section class="panel">
-    <h2>你想写什么</h2>
-    <label for="lexSearch">搜词表</label>
-    <input id="lexSearch" type="search" placeholder="输入一个字或词，如「月」「别」「愁」；词条多了也不至于堆在一起" autocomplete="off" />
-    <div class="row" id="emotionRow">
-      {emotions.map((e) => <button type="button" class="chip" data-emotion={e}>{e}</button>)}
-    </div>
-    <p class="meta" id="recNote">
-      选一个情感方向，下面会列出本站词表里可用的意象与典故（M5 接入你自己的 AI 后，
-      这里会改成用一句话描述意图，例如「给退休老师写首送别词，别太悲」）。
-    </p>
-    <div class="cols">
-      <div>
-        <h3>意象推荐</h3>
-        <ul class="rec" id="recImagery"></ul>
-      </div>
-      <div>
-        <h3>典故推荐</h3>
-        <ul class="rec" id="recAllusion"></ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
+  <section class="panel" id="draftPanel">
     <h2>起草</h2>
     <label for="dTitle">题目</label>
     <input id="dTitle" type="text" placeholder="可以先空着" />
@@ -79,7 +67,7 @@ const payload = {
       </div>
     </div>
     <label for="dBody">正文</label>
-    <textarea id="dBody" rows="8" placeholder="一句一行写。写完点保存，存在这台设备的浏览器里。"></textarea>
+    <textarea id="dBody" rows="8" placeholder="一句一行写。光标停在哪一句，下面就跟着查哪一句。"></textarea>
     <p class="row">
       <button type="button" class="btn" id="saveDraft">保存</button>
       <button type="button" class="btn ghost" id="toCollection">去我的诗集</button>
@@ -87,10 +75,16 @@ const payload = {
     </p>
   </section>
 
+  <section class="panel" id="sentencePanel">
+    <h2>当前这一句</h2>
+    <p class="meta" id="sentenceHint">把光标放进正文某一句里，这里会显示那一句；点其中的字，就查它的同韵字。</p>
+    <div class="sentence-strip" id="sentenceStrip" hidden></div>
+  </section>
+
   <section class="panel" id="rhymePanel">
     <h2>改字押韵</h2>
     <p class="meta">
-      填一个句末字，按你选的韵书找出同韵部的候选字，每个字给出平仄与字义。
+      默认查当前句的句末字。也可以点上面字条里的任意一个字——若不是句末，会提醒你换了也不影响押韵。
       本站只给候选，<strong>不判断换字是否改变句意</strong>。
     </p>
 
@@ -102,9 +96,11 @@ const payload = {
       ))}
     </div>
 
-    <label for="rhymeInput">句末字</label>
-    <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
-    <button type="button" class="btn" id="rhymeBtn">找同韵字</button>
+    <p class="row">
+      <label for="rhymeInput" class="inline-label">句末字</label>
+      <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
+      <button type="button" class="btn" id="rhymeBtn">找同韵字</button>
+    </p>
 
     <p class="meta" id="rhymeStatus" role="status"></p>
     <div id="rhymeOut"></div>
@@ -114,9 +110,35 @@ const payload = {
     </p>
   </section>
 
+  <section class="panel" id="lexPanel">
+    <h2>意象与典故</h2>
+    <div id="preselectBox"></div>
+
+    <label for="lexSearch">搜词表</label>
+    <input id="lexSearch" type="search" placeholder="输入一个字或词，如「月」「别」「愁」" autocomplete="off" />
+
+    <p class="meta">或者选一个要求：</p>
+    <div class="row" id="emotionRow">
+      {requests.map((e) => <button type="button" class="chip" data-emotion={e}>{e}</button>)}
+    </div>
+
+    <p class="meta" id="recNote">选一个要求，或者把光标放进正文，这里会跟着当前句推荐。</p>
+    <div class="cols">
+      <div>
+        <h3>意象</h3>
+        <ul class="rec" id="recImagery"></ul>
+      </div>
+      <div>
+        <h3>典故</h3>
+        <ul class="rec" id="recAllusion"></ul>
+      </div>
+    </div>
+  </section>
+
   <section class="panel">
     <h2>词牌（只作参考）</h2>
-    <div class="row">
+    <p class="meta">本站不校验格律。想写就写，顺手的时候看一眼前人怎么安排句子长短。</p>
+    <div class="row" id="cipaiRow">
       {cipai.map((c) => <a class="pill" href={c.href}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
       <a class="pill" href="https://www.sou-yun.cn/" target="_blank" rel="noopener noreferrer">要逐字校验请用搜韵 ↗</a>
     </div>
@@ -124,243 +146,9 @@ const payload = {
 </Layout>
 
 <script>
-  import { RhymeEngine, rhymeCharOf, RHYME_BOOKS } from '../scripts/rhyme';
-  import type { RhymeBookKey } from '../scripts/rhyme';
+  import { initWrite } from '../scripts/write';
 
-  const bookName = (k: RhymeBookKey) => RHYME_BOOKS.find((b) => b.key === k)?.name ?? k;
-
-  const W = JSON.parse(document.getElementById('page-data').textContent);
-  const li = (text: string, href?: string, sub?: string) => {
-    const el = document.createElement('li');
-    if (href) {
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = text;
-      el.append(a);
-    } else {
-      const s = document.createElement('span');
-      s.textContent = text;
-      el.append(s);
-    }
-    if (sub) {
-      const m = document.createElement('span');
-      m.className = 'meta';
-      m.textContent = ' ' + sub;
-      el.append(m);
-    }
-    return el;
-  };
-
-  const recI = document.getElementById('recImagery');
-  const recA = document.getElementById('recAllusion');
-  const note = document.getElementById('recNote');
-
-  function recommend(emotion: string) {
-    recI.innerHTML = '';
-    recA.innerHTML = '';
-    const im = W.imagery.filter((x: any) => x.emotions.includes(emotion));
-    const al = W.allusions.filter((x: any) => (x.meaning ?? '').includes(emotion));
-    note.textContent = `「${emotion}」：本站词表里有 ${im.length} 个意象、${al.length} 个典故可用。`;
-    if (!im.length) recI.append(li('词表里暂时没有匹配项（意象库正在扩充，M4 会到 100 个）。'));
-    for (const x of im) {
-      const el = li(x.name, x.href, x.literal.slice(0, 46));
-      recI.append(el);
-      if (x.examples?.length) {
-        const q = document.createElement('li');
-        q.className = 'example';
-        q.textContent = x.examples[0].line + ' —— ' + x.examples[0].poet;
-        recI.append(q);
-      }
-    }
-    if (!al.length) recA.append(li('典故库里暂时没有匹配项。'));
-    for (const x of al) recA.append(li(x.name, x.href, x.book));
-  }
-
-  document.querySelectorAll('[data-emotion]').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.chip.on').forEach((x) => x.classList.remove('on'));
-      b.classList.add('on');
-      recommend(b.dataset.emotion);
-    });
-  });
-  const first = document.querySelector('[data-emotion]');
-  if (W.imagery.length) recommend(first.dataset.emotion);
-  first?.classList.add('on');
-
-  const dKey = 'gfj.drafts';
-  const save = document.getElementById('saveDraft');
-  const status = document.getElementById('draftStatus');
-  save.addEventListener('click', () => {
-    const title = (document.getElementById('dTitle')).value.trim();
-    const text = (document.getElementById('dBody')).value.trim();
-    const author = (document.getElementById('dAuthor')).value.trim();
-    const date = (document.getElementById('dDate')).value;
-    if (!text) {
-      status.textContent = '还没写内容，先写一句吧。';
-      return;
-    }
-    const list = JSON.parse(localStorage.getItem(dKey) ?? '[]');
-    list.unshift({ title, text, author, date, at: Date.now() });
-    localStorage.setItem(dKey, JSON.stringify(list.slice(0, 60)));
-    status.textContent = '已保存（只在这台设备的浏览器里，去「我的诗集」导出才不会丢）。';
-  });
-  document.getElementById('toCollection')?.addEventListener('click', () => (location.href = '/collection'));
-
-  /** 词表搜索：词条多起来之后，不靠翻，直接搜（用户提的） */
-  var lex = document.getElementById('lexSearch');
-  if (lex) {
-    lex.addEventListener('input', function () {
-      var q = lex.value.trim();
-      var chips = document.querySelectorAll('#emotionRow .chip');
-      for (var i = 0; i < chips.length; i++) {
-        var show = !q || chips[i].textContent.indexOf(q) >= 0;
-        chips[i].hidden = !show;
-      }
-      if (!q) { note.textContent = '选一个情感方向，或直接在上面搜词表。'; return; }
-      recI.innerHTML = '';
-      recA.innerHTML = '';
-      var im = W.imagery.filter(function (x) {
-        return (x.name + (x.aliases || []).join('') + x.emotions.join('') + x.literal).indexOf(q) >= 0;
-      });
-      var al = W.allusions.filter(function (x) {
-        return (x.name + x.meaning + (x.variants || []).join('') + x.book).indexOf(q) >= 0;
-      });
-      note.textContent = '词表里含「' + q + '」的：意象 ' + im.length + ' 个、典故 ' + al.length + ' 个。';
-      if (!im.length) recI.appendChild(li('没有匹配的意象。换一个词，或点上面的情感方向。'));
-      im.forEach(function (x) { recI.appendChild(li(x.name, x.href, x.literal.slice(0, 46))); });
-      if (!al.length) recA.appendChild(li('没有匹配的典故。'));
-      al.forEach(function (x) { recA.appendChild(li(x.name, x.href, x.book)); });
-    });
-  }
-
-  document.getElementById('rhymeBtn')?.addEventListener('click', () => {
-    const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
-    if (!ch) {
-      setRhymeStatus('先输入一个句末字。');
-      return;
-    }
-    runRhyme(ch);
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('.chip.book').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentBook = btn.dataset.book as RhymeBookKey;
-      document.querySelectorAll<HTMLButtonElement>('.chip.book').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
-      if (ch) runRhyme(ch);
-    });
-  });
-
-  const engine = new RhymeEngine();
-  let currentBook: RhymeBookKey = 'pingshui';
-
-  function setRhymeStatus(text: string) {
-    const el = document.getElementById('rhymeStatus');
-    if (el) el.textContent = text;
-  }
-
-  /** 当前草稿里，最后一个句子是否以这个字收尾——不是的话要提醒「换了也不押韵」 */
-  function isRhymePosition(ch: string) {
-    const body = (document.getElementById('dBody') as HTMLTextAreaElement | null)?.value ?? '';
-    const lines = body.split(/[\n。！？；;]/).filter((s) => s.trim());
-    if (!lines.length) return true;
-    return rhymeCharOf(lines[lines.length - 1]) === ch;
-  }
-
-  async function runRhyme(ch: string) {
-    const out = document.getElementById('rhymeOut')!;
-    out.innerHTML = '';
-    setRhymeStatus('查韵部中…');
-
-    const body = (document.getElementById('dBody') as HTMLTextAreaElement | null)?.value ?? '';
-    if (body.trim() && !isRhymePosition(ch)) {
-      const warn = document.createElement('p');
-      warn.className = 'rhyme-warn';
-      warn.textContent = '这不是当前句的韵脚位置，换它不影响押韵。';
-      out.append(warn);
-    }
-
-    const used = new Set([...body].filter((c) => /[\u4e00-\u9fff]/.test(c)));
-
-    let groups;
-    try {
-      groups = await engine.groupsFor(ch, currentBook, used);
-    } catch (e) {
-      setRhymeStatus('韵律数据没加载成功。请刷新页面再试；若仍失败，说明 /prosody/ 下的分片没部署上。');
-      return;
-    }
-
-    if (!groups.length) {
-      setRhymeStatus(`《${bookName(currentBook)}》里没有收录「${ch}」。换一套韵书试试，或去搜韵查。`);
-      return;
-    }
-
-    setRhymeStatus(`「${ch}」在《${bookName(currentBook)}》里命中 ${groups.length} 个韵部。`);
-
-    for (const g of groups) {
-      const sec = document.createElement('section');
-      sec.className = 'rhyme-group';
-
-      const h = document.createElement('h3');
-      h.textContent = g.label;
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = ` ${g.tone}韵 · 共 ${g.total} 字`;
-      h.append(meta);
-      sec.append(h);
-
-      const list = document.createElement('ul');
-      list.className = 'rhyme-list';
-      for (const c of g.candidates) {
-        const item = document.createElement('li');
-        item.className = 'rhyme-item';
-
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'rhyme-char';
-        b.textContent = c.char;
-        b.title = '点击复制';
-        b.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(c.char);
-            setRhymeStatus(`已复制「${c.char}」。`);
-          } catch {
-            (document.getElementById('rhymeInput') as HTMLInputElement).value = c.char;
-            setRhymeStatus(`已填回输入框：「${c.char}」。`);
-          }
-        });
-
-        const tone = document.createElement('span');
-        tone.className = `tone tone-${c.tone || 'none'}`;
-        tone.textContent = c.tone || '未收录';
-
-        item.append(b, tone);
-        if (c.similar) {
-          const badge = document.createElement('span');
-          badge.className = 'badge';
-          badge.textContent = '字义相近';
-          item.append(badge);
-        }
-        if (c.gloss) {
-          const gl = document.createElement('span');
-          gl.className = 'gloss';
-          gl.textContent = c.gloss;
-          item.append(gl);
-        }
-        list.append(item);
-      }
-      sec.append(list);
-      out.append(sec);
-    }
-
-    const foot = document.createElement('p');
-    foot.className = 'meta';
-    foot.textContent =
-      '排序按字义相关度与收录情况粗略参考，不代表换字后句意不变；「字义相近」只是字面重合，不是语义判断。多音字会同时落在多个韵部，请按你的语境选用。';
-    out.append(foot);
-  }
+  initWrite();
 </script>
 
 <style>
@@ -404,6 +192,14 @@ const payload = {
     align-items: center;
     margin: 0.6rem 0;
   }
+  .inline-label {
+    margin: 0;
+    display: inline;
+  }
+  .row input {
+    width: auto;
+    flex: 1 1 8rem;
+  }
   .chip {
     font: inherit;
     font-size: 0.86rem;
@@ -418,7 +214,8 @@ const payload = {
     border-color: var(--seal-red);
     color: var(--seal-red);
   }
-  .chip.on {
+  .chip.on,
+  .chip.book[aria-pressed='true'] {
     background: var(--ink);
     color: var(--paper);
     border-color: var(--ink);
@@ -453,6 +250,11 @@ const payload = {
     color: var(--ink-faint);
     border-bottom: 0;
     padding-top: 0.1rem;
+  }
+  .rec .why {
+    font-size: 0.8rem;
+    color: var(--mark-imagery);
+    margin-left: 0.4rem;
   }
   label {
     display: block;
@@ -502,6 +304,44 @@ const payload = {
   }
   .btn:hover:global(.btn) {
     color: var(--paper);
+  }
+  .sentence-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem;
+    margin-top: 0.6rem;
+    font-family: 'LXGW WenKai', serif;
+    font-size: 1.3rem;
+  }
+  .sentence-strip .sc {
+    border: 0;
+    background: none;
+    font: inherit;
+    padding: 0 0.1rem;
+    cursor: pointer;
+    color: var(--ink);
+    border-bottom: 1px dotted transparent;
+  }
+  .sentence-strip .sc:hover,
+  .sentence-strip .sc:focus-visible {
+    color: var(--seal-red);
+    border-bottom-color: var(--seal-red);
+  }
+  .sentence-strip .sc.final {
+    border-bottom-color: var(--mark-imagery);
+  }
+  .sentence-strip .sc.sel {
+    background: rgba(168, 60, 44, 0.1);
+    color: var(--seal-red);
+  }
+  .pill.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .sentence-strip .punct {
+    color: var(--ink-faint);
+    padding: 0 0.08rem;
   }
   .rhyme-char {
     display: inline-block;
@@ -586,19 +426,15 @@ const payload = {
     font-size: 0.88rem;
     color: var(--seal-red);
   }
-  .chip.book {
-    font: inherit;
-    font-size: 0.86rem;
-    cursor: pointer;
-    background: transparent;
-  }
-  .chip.book[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
   .source a {
     color: var(--accent);
+  }
+  .preselect {
+    border-left: 3px solid var(--accent);
+    background: rgba(138, 106, 59, 0.08);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
   }
   .meta {
     font-size: 0.86rem;
