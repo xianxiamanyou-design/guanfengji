@@ -25,7 +25,12 @@ const uniq = (arr) => [...new Set(arr)];
 function glossOf(explain) {
   const first = explain?.[0]?.explains?.[0];
   if (!first) return '';
-  return String(first).replace(/\s+/g, ' ').trim().slice(0, GLOSS_MAX);
+  // 上游字义里带「<名>」「<动>」这类词性标记，界面上不需要
+  return String(first)
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, GLOSS_MAX);
 }
 
 /** 平水韵的声调分部名，以及部名里需要剥掉的前缀 */
