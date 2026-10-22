@@ -103,6 +103,8 @@ const imagery = defineCollection({
     name: z.string(),
     aliases: z.array(z.string()).default([]),
     emotionTags: z.array(z.string()).default([]),
+    /** 适用场景标签，比情感更宽（送别/边塞/咏史…），供写诗页按「要求」推荐 */
+    useTags: z.array(z.string()).default([]),
     /** 校对状态：与诗同一口径，供校对工作台统计 */
     status: z.enum(['proofread', 'draft']).default('draft'),
     /** 本义与诗意（自己组织文字） */
@@ -134,6 +136,8 @@ const allusions = defineCollection({
     name: z.string(),
     variants: z.array(z.string()).default([]),
     status: z.enum(['proofread', 'draft']).default('draft'),
+    emotionTags: z.array(z.string()).default([]),
+    useTags: z.array(z.string()).default([]),
     meaning: z.string(),
     /** 典源：书名 + 篇名 */
     source: z.object({ book: z.string(), chapter: z.string().default('') }),

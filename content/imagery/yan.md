@@ -10,9 +10,9 @@ poetic: |
   三是「有序」——雁行成列，又被用来反衬人的离散。
 origin: 《诗经·小雅·鸿雁》以「鸿雁于飞，肃肃其羽」起兴，写流民劳役，是雁入诗较早的一处。
 examples:
-  - { line: 乡书何处达？归雁洛阳边。, poemTitle: 《次北固山下》, poet: 王湾, note: 以归雁托家书，是雁传书义的典型用法 }
-  - { line: 塞下秋来风景异，衡阳雁去无留意。, poemTitle: 《渔家傲·秋思》, poet: 范仲淹, note: 雁去而人不得归，边塞词中的对照 }
-  - { line: 征蓬出汉塞，归雁入胡天。, poemTitle: 《使至塞上》, poet: 王维, note: 以雁之归反衬人之出 }
+  - { line: 乡书何处达？归雁洛阳边。, poemTitle: '次北固山下', poet: 王湾, note: 以归雁托家书，是雁传书义的典型用法 }
+  - { line: 塞下秋来风景异，衡阳雁去无留意。, poemTitle: '渔家傲·秋思', poet: 范仲淹, note: 雁去而人不得归，边塞词中的对照 }
+  - { line: 征蓬出汉塞，归雁入胡天。, poemTitle: '使至塞上', poet: 王维, note: 以雁之归反衬人之出 }
 evidence:
   - { label: 《诗经·小雅·鸿雁》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=鸿雁", note: 早期用例 }
   - { label: 《汉书·苏武传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=苏武", note: 鸿雁传书故事的出处 }

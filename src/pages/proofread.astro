@@ -42,7 +42,7 @@ const markTotal = poems.reduce(
 );
 
 const draftPoems = poems.filter((p) => p.data.status === 'draft');
-const kindOfForm = (form: string) => (form === '文言' ? '文' : form === '词' ? '词' : form === '曲' ? '曲' : '诗');
+const kindOfForm = (form: string) => (['文言', '古文'].includes(form) ? '文' : form === '词' ? '词' : form === '曲' ? '曲' : '诗');
 const draftEntries = [
   ...imagery
     .filter((e) => e.data.status === 'draft')
@@ -102,7 +102,7 @@ const payload = {
     needCheck.length > 0 && (
       <section>
         <h2>需人工核对</h2>
-        <p class="meta">这些条目能匹配上，但作者或篇名不完全一致（也可能一篇有多个同名作品）。已计入覆盖，请顺手确认。</p>
+        <p class="meta">这些条目按标题能对上，但作者或候选不唯一（也可能一篇有多个同名作品）。<strong>未计入上方覆盖数</strong>，请人工确认。</p>
         <ul class="check">
           {needCheck.map((c) => (
             <li>

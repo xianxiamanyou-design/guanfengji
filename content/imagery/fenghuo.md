@@ -10,9 +10,9 @@ poetic: |
   如「烽火扬州路」，写的是若干年后仍不能忘的那场战事。
 origin: 先秦城守已用烽燧报警，《墨子》城守诸篇有相关记载；汉代边塞烽燧制度趋于完备。
 examples:
-  - { line: 烽火连三月，家书抵万金。, poemTitle: 《春望》, poet: 杜甫, note: 烽火与家书对举，写战乱中音信之贵 }
-  - { line: 四十三年，望中犹记，烽火扬州路。, poemTitle: 《永遇乐·京口北固亭怀古》, poet: 辛弃疾, note: 以烽火回忆金兵南侵，是怀古中的现实之痛 }
-  - { line: 烽火照西京，心中自不平。, poemTitle: 《从军行》, poet: 杨炯, note: 烽火起而投笔从戎，是初唐边塞诗的起手式 }
+  - { line: 烽火连三月，家书抵万金。, poemTitle: '春望', poet: 杜甫, note: 烽火与家书对举，写战乱中音信之贵 }
+  - { line: 四十三年，望中犹记，烽火扬州路。, poemTitle: '永遇乐·京口北固亭怀古', poet: 辛弃疾, note: 以烽火回忆金兵南侵，是怀古中的现实之痛 }
+  - { line: 烽火照西京，心中自不平。, poemTitle: '从军行', poet: 杨炯, note: 烽火起而投笔从戎，是初唐边塞诗的起手式 }
 evidence:
   - { label: 《墨子·号令》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=烽火", note: 早期烽燧报警记载 }
   - { label: 《春望》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=家书抵万金", note: 烽火与家书对举的名句 }
