@@ -40,13 +40,13 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 </Layout>
 
 <script>
-  const titles = JSON.parse(document.getElementById('page-data').textContent);
+  const titles = JSON.parse(document.getElementById('page-data')!.textContent!);
   const favKey = 'gfj.favorites';
   const draftKey = 'gfj.drafts';
   const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? (k === favKey ? '[]' : '[]'));
 
-  const favs = document.getElementById('favs');
-  const favEmpty = document.getElementById('favEmpty');
+  const favs = document.getElementById('favs')!;
+  const favEmpty = document.getElementById('favEmpty')!;
   const list = read(favKey);
   if (!list.length) {
     favEmpty.hidden = false;
@@ -60,7 +60,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       rm.className = 'rm';
       rm.textContent = '取消收藏';
       rm.addEventListener('click', () => {
-        const rest = read(favKey).filter((x) => x !== id);
+        const rest = read(favKey).filter((x: string) => x !== id);
         localStorage.setItem(favKey, JSON.stringify(rest));
         li.remove();
         favEmpty.hidden = rest.length > 0;
@@ -70,8 +70,8 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     }
   }
 
-  const drafts = document.getElementById('drafts');
-  const draftEmpty = document.getElementById('draftEmpty');
+  const drafts = document.getElementById('drafts')!;
+  const draftEmpty = document.getElementById('draftEmpty')!;
   const dl = read(draftKey);
   if (!dl.length) draftEmpty.hidden = false;
   for (const d of dl) {
@@ -98,7 +98,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       '## 我写的作品',
       '',
       ...(my.length
-        ? my.flatMap(function (d) {
+        ? my.flatMap(function (d: any) {
             var lines = ['### ' + (d.title || '无题'), ''];
             if (d.author || d.date) lines.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
             lines.push(d.text, '');
@@ -107,7 +107,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
         : ['（暂无）', '']),
       '## 收藏的诗',
       '',
-      ...(fav.length ? fav.map((id) => `- 《${titles[id] ?? id}》`) : ['（暂无）']),
+      ...(fav.length ? fav.map((id: string) => `- 《${titles[id] ?? id}》`) : ['（暂无）']),
       '',
       '---',
       '由本站导出。诗集内容版权归你本人。',

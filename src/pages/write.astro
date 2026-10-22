@@ -158,7 +158,7 @@ const payload = {
     <h2>词牌（只作参考）</h2>
     <p class="meta">本站不校验格律。想写就写，顺手的时候看一眼前人怎么安排句子长短。</p>
     <div class="row" id="cipaiRow">
-      {cipai.map((c) => <a class="pill" href={c.href}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
+      {cipai.map((c) => <a class="pill" href={`/cipai/${c.id}`}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
       <a class="pill" href="https://www.sou-yun.cn/" target="_blank" rel="noopener noreferrer">要逐字校验请用搜韵 ↗</a>
     </div>
   </section>

@@ -41,7 +41,9 @@ export function backlinksFor(kind: 'poet' | 'imagery' | 'allusion' | 'cipai', id
   return poems.filter((p) => {
     if (kind === 'poet') return p.data.author?.id === id || p.data.author === id;
     if (p.data.cipai === id && kind === 'cipai') return true;
-    const inRelated = (p.data.related?.[kind === 'poet' ? 'poems' : kind + 's'] ?? []).includes(id);
+    // related 的键是 imagery / allusions / poems，不能简单加 s
+    const relKey = kind === 'imagery' ? 'imagery' : `${kind}s`;
+    const inRelated = ((p.data.related as any)?.[relKey] ?? []).includes(id);
     const inMarks = (p.data.body ?? []).some((l: any) => (l.marks ?? []).some((m: any) => m.type === kind && m.ref === id));
     return inRelated || inMarks;
   });

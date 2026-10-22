@@ -35,7 +35,7 @@
 | 云账号 | 有阿里云、腾讯云 |
 | 预算 | 未定 |
 | 使用者地区 | 大陆与海外都可能，暂按"两边都要能打开"准备 |
-| git | 已 init，主分支 `main`，远程 `origin` = **私有仓库** `https://github.com/xianxiamanyou-design/guanfengji`（gh CLI 已登录该账号，https 协议，token 有 repo + workflow 权限）。**M3 上线时转公开**，见 D008。推送时本地代理常失效，用 `git -c http.proxy= -c https.proxy= push origin main`；github.com 偶发不可达，过一会儿重试 |
+| git | 已 init，主分支 `main`，远程 `origin` = **私有仓库** `https://github.com/xianxiamanyou-design/guanfengji`（gh CLI 已登录该账号，https 协议，token 有 repo + workflow 权限）。**M3 上线时转公开**，见 D008。推送时本地代理常失效，用 `git -c http.proxy= -c https.proxy= push origin main`；若 github.com 域名解析到不通的 IP（表现为卡住 / Empty reply），指定可用 IP：`git -c http.curloptResolve=github.com:443:140.82.112.3 -c http.proxy= -c https.proxy= push origin main`（2026-10-22 实测可用） |
 
 ## 3. 目录职责
 

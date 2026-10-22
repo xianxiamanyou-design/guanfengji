@@ -110,7 +110,7 @@ const counts = {
 
 <script>
   const btn = document.getElementById('randomBtn');
-  const idx = JSON.parse(document.getElementById('page-data').textContent);
+  const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
   btn?.addEventListener('click', () => {
     if (!idx.length) return;
     location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}`;

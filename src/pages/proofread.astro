@@ -130,7 +130,7 @@ const payload = {
 </Layout>
 
 <script>
-  const data = JSON.parse(document.getElementById('page-data').textContent);
+  const data = JSON.parse(document.getElementById('page-data')!.textContent!);
   const KEY = 'gfj.proofread';
   /** 存 { 条目键: 勾选日期 }；旧版只存过诗 id 的数组，读到时按诗迁移 */
   const load = (): Record<string, string> => {
@@ -144,9 +144,9 @@ const payload = {
   };
   const done = load();
   const today = new Date().toLocaleDateString('zh-CN');
-  const list = document.getElementById('list');
-  const empty = document.getElementById('empty');
-  const count = document.getElementById('doneCount');
+  const list = document.getElementById('list')!;
+  const empty = document.getElementById('empty')!;
+  const count = document.getElementById('doneCount')!;
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(done));
   const paintCount = () => {
@@ -200,7 +200,7 @@ const payload = {
   if (!rows.length) empty.hidden = false;
   paintCount();
 
-  document.getElementById('exportDone').addEventListener('click', () => {
+  document.getElementById('exportDone')!.addEventListener('click', () => {
     const lines = Object.entries(done).map(([k, date]) => `- ${k}  ${date || '（日期未记录）'}`);
     const text = ['已校对记录', '', ...lines].join('\n');
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
