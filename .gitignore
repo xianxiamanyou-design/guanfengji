@@ -6,6 +6,9 @@ coverage/
 .cache/
 *.log
 
+# 大体积历史资料（保留在项目内备查，但不进仓库）
+docs/archive/
+
 # Python
 .venv/
 venv/

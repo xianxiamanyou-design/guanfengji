@@ -1,43 +1,92 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
+import { matchSyllabus, type SyllabusEntry } from '../lib/syllabus';
 import syllabus from '../../data/教材必背清单.json';
 
-const { poems, poets } = await buildRegistry();
-const doneTitles = new Set(poems.map((p) => p.data.title.replace(/[·]/g, '')));
+const { poems, poets, imagery, allusions } = await buildRegistry();
 
-const required = syllabus['篇目'].filter((x) => x.recite === 'full' || x.gaokaoNo);
-const covered = required.filter((x) => doneTitles.has(String(x.title).replace(/[·《》]/g, '')));
-const todo = required
-  .filter((x) => !doneTitles.has(String(x.title).replace(/[·《》]/g, '')))
-  .sort((a, b) => ['小学', '初中', '高中'].indexOf(a.stage) - ['小学', '初中', '高中'].indexOf(b.stage))
+const poetName = (id: string) => poets.find((p) => p.id === id)?.data.name ?? '佚名';
+const authorIdOf = (p: any) => {
+  const a = p.data.author;
+  return typeof a === 'string' ? a : a?.id;
+};
+const contentPoems = poems.map((p) => ({ id: p.id, title: p.data.title, author: poetName(authorIdOf(p)) }));
+
+const all = syllabus['篇目'] as unknown as SyllabusEntry[];
+const required = (x: SyllabusEntry) => x.recite === 'full' || !!x.gaokaoNo;
+const prose = (x: SyllabusEntry) => x.form === '文言';
+
+/** 分母拆开：必背诗词曲 / 教材文言 / 教材节选与名句，三者不混在一起算 */
+const bucketPoem = all.filter((x) => required(x) && !prose(x));
+const bucketProse = all.filter((x) => prose(x) && x.recite !== 'none');
+const bucketPartial = all.filter((x) => !required(x) && !prose(x) && (x.recite === 'section' || x.recite === 'line'));
+
+const rPoem = matchSyllabus(bucketPoem, contentPoems);
+const rProse = matchSyllabus(bucketProse, contentPoems);
+const rPartial = matchSyllabus(bucketPartial, contentPoems);
+
+/** 作者对不上的匹配只进「需人工核对」，不算进覆盖率 */
+const covered = (m: typeof rPoem.matches) => m.filter((x) => x.authorOk).length;
+
+const stageOrder = ['小学', '初中', '高中'];
+const todo = [...rPoem.unmatched]
+  .sort((a, b) => stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage))
   .slice(0, 30);
 
-const drafts = poems.filter((p) => p.data.status === 'draft');
-const authorName = (p) => {
-  const a = p.data.author;
-  const id = typeof a === 'string' ? a : a?.id;
-  return poets.find((x) => x.id === id)?.data.name ?? '';
+const needCheck = [...rPoem.needCheck, ...rProse.needCheck, ...rPartial.needCheck].slice(0, 40);
+
+const markTotal = poems.reduce(
+  (n, p) => n + (p.data.body || []).reduce((m: number, l: any) => m + (l.marks?.length ?? 0), 0),
+  0,
+);
+
+const draftPoems = poems.filter((p) => p.data.status === 'draft');
+const kindOfForm = (form: string) => (form === '文言' ? '文' : form === '词' ? '词' : form === '曲' ? '曲' : '诗');
+const draftEntries = [
+  ...imagery
+    .filter((e) => e.data.status === 'draft')
+    .map((e) => ({ key: `imagery:${e.id}`, kind: '意象', title: e.data.name, href: `/imagery/${e.id}`, meta: e.data.emotionTags.join('·'), evidence: e.data.evidence ?? [] })),
+  ...allusions
+    .filter((e) => e.data.status === 'draft')
+    .map((e) => ({ key: `allusion:${e.id}`, kind: '典故', title: e.data.name, href: `/allusions/${e.id}`, meta: e.data.source.book, evidence: e.data.evidence ?? [] })),
+];
+const draftTotal = draftPoems.length + draftEntries.length;
+
+const payload = {
+  poems: draftPoems.map((p) => ({
+    key: `poem:${p.id}`,
+    kind: kindOfForm(p.data.form),
+    title: p.data.title,
+    href: `/poems/${p.id}`,
+    meta: `${(p.data.body || []).reduce((n: number, l: any) => n + (l.marks?.length ?? 0), 0)} 处标注`,
+    evidence: p.data.evidence ?? [],
+  })),
+  entries: draftEntries,
 };
-const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) => m + (l.marks?.length ?? 0), 0), 0);
 ---
 
 <Layout title="待校对工作台" description="逐条核对本站撰写的内容，依据链接就在旁边">
-  <script id="page-data" type="application/json" set:html={JSON.stringify({ drafts: drafts.map((p) => ({ id: p.id, title: p.data.title, marks: (p.data.body || []).reduce((n, l) => n + (l.marks?.length ?? 0), 0), evidence: p.data.evidence || [] })) })}></script>
+  <script id="page-data" type="application/json" set:html={JSON.stringify(payload)}></script>
 
   <h1>待校对工作台</h1>
   <p class="lead">
-    本页只给你自己用。每一条都是本站撰写的文字（非古籍原文），
-    右边就是可核对的依据链接；核对无误就勾一下，勾过的记在这台设备上。
+    本页只给你自己用。每一条都是本站撰写的文字（非古籍原文），右边就是可核对的依据链接；
+    核对无误就勾一下，勾过的连同日期记在这台设备上。
   </p>
 
   <section class="stats">
     <div><b>{poems.length}</b><span>精编作品</span></div>
     <div><b>{markTotal}</b><span>字级标注</span></div>
-    <div><b>{drafts.length}</b><span>待校对</span></div>
-    <div><b>{covered.length} / {required.length}</b><span>课标必背已覆盖</span></div>
+    <div><b>{draftTotal}</b><span>待校对条目</span></div>
+    <div><b>{covered(rPoem.matches)} / {bucketPoem.length}</b><span>必背诗词曲已覆盖</span></div>
   </section>
+
+  <p class="meta">
+    口径说明：主数字只算「必背诗词曲」。另有教材文言 {bucketProse.length} 篇
+    （本站按 D010 只收短文，已收 {covered(rProse.matches)} 篇）、教材节选与名句 {bucketPartial.length} 篇
+    （已收 {covered(rPartial.matches)} 篇），不混进主数字。
+  </p>
 
   <section>
     <h2>待校对清单</h2>
@@ -49,14 +98,33 @@ const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) =
     </p>
   </section>
 
+  {
+    needCheck.length > 0 && (
+      <section>
+        <h2>需人工核对</h2>
+        <p class="meta">这些条目能匹配上，但作者或篇名不完全一致（也可能一篇有多个同名作品）。已计入覆盖，请顺手确认。</p>
+        <ul class="check">
+          {needCheck.map((c) => (
+            <li>
+              <span class="stage">{c.entry.stage}</span>
+              《{c.entry.title}》<span class="meta"> 清单写作 {c.entry.author}</span>
+              <span class="meta"> · {c.reason}</span>
+              <span class="meta"> · 站内候选：{c.candidates.map((x) => `${x.title}（${x.author}）`).join('、')}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
   <section>
     <h2>接下来该做哪些</h2>
     <p class="meta">
-      按课标必背清单排序，本站还没有精编内容的前 {todo.length} 篇。
+      按课标必背清单排序，本站还没有精编内容的前 {todo.length} 篇（只列诗词曲）。
       清单来源：{syllabus['来源']}。篇目须再与官方附录核对。
     </p>
     <ol class="todo">
-      {todo.map((x) => <li><span class="stage">{x.stage}{x.grade ? ` ${x.grade} 年级` : ''}</span>《{x.title}》<span class="meta"> {x.author}·{x.dynasty}</span></li>)}
+      {todo.map((x) => <li><span class="stage">{x.stage}{x.grade ? ` ${x.grade}` : ''}</span>《{x.title}》<span class="meta"> {x.author}·{x.dynasty}</span></li>)}
     </ol>
   </section>
 </Layout>
@@ -64,28 +132,44 @@ const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) =
 <script>
   const data = JSON.parse(document.getElementById('page-data').textContent);
   const KEY = 'gfj.proofread';
-  const done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  /** 存 { 条目键: 勾选日期 }；旧版只存过诗 id 的数组，读到时按诗迁移 */
+  const load = (): Record<string, string> => {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (Array.isArray(raw)) {
+      const migrated: Record<string, string> = {};
+      for (const id of raw) migrated[String(id).includes(':') ? String(id) : `poem:${id}`] = '';
+      return migrated;
+    }
+    return raw || {};
+  };
+  const done = load();
+  const today = new Date().toLocaleDateString('zh-CN');
   const list = document.getElementById('list');
   const empty = document.getElementById('empty');
   const count = document.getElementById('doneCount');
 
-  function paintCount() {
-    count.textContent = `已勾过 ${done.size} 条`;
-  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(done));
+  const paintCount = () => {
+    count.textContent = `已勾过 ${Object.keys(done).length} 条`;
+  };
 
-  for (const d of data.drafts) {
+  const rows = [...data.poems, ...data.entries];
+  for (const d of rows) {
     const li = document.createElement('li');
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox';
-    box.checked = done.has(d.id);
+    box.checked = d.key in done;
+    const badge = document.createElement('span');
+    badge.className = `kind kind-${d.kind === '诗' ? 'poem' : d.kind === '意象' ? 'imagery' : 'allusion'}`;
+    badge.textContent = d.kind;
     const a = document.createElement('a');
-    a.href = `/poems/${d.id}`;
-    a.textContent = `《${d.title}》`;
+    a.href = d.href;
+    a.textContent = d.kind === '诗' ? `《${d.title}》` : d.title;
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.textContent = ` ${d.marks} 处标注`;
-    label.append(box, a, meta);
+    meta.textContent = ` ${d.meta ?? ''}`;
+    label.append(box, badge, a, meta);
     li.append(label);
     if (d.evidence.length) {
       const ev = document.createElement('span');
@@ -99,20 +183,26 @@ const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) =
         ev.append(link, document.createTextNode(' '));
       }
       li.append(ev);
+    } else {
+      const ev = document.createElement('span');
+      ev.className = 'ev warn';
+      ev.textContent = '缺依据链接，请补后再勾';
+      li.append(ev);
     }
     box.addEventListener('change', () => {
-      if (box.checked) done.add(d.id);
-      else done.delete(d.id);
-      localStorage.setItem(KEY, JSON.stringify([...done]));
+      if (box.checked) done[d.key] = today;
+      else delete done[d.key];
+      save();
       paintCount();
     });
     list.append(li);
   }
-  if (!data.drafts.length) empty.hidden = false;
+  if (!rows.length) empty.hidden = false;
   paintCount();
 
   document.getElementById('exportDone').addEventListener('click', () => {
-    const text = ['已校对记录', '', ...[...done].map((x) => `- ${x}  ${new Date().toLocaleDateString('zh-CN')}`)].join('\n');
+    const lines = Object.entries(done).map(([k, date]) => `- ${k}  ${date || '（日期未记录）'}`);
+    const text = ['已校对记录', '', ...lines].join('\n');
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -157,19 +247,45 @@ const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) =
     display: flex;
     gap: 0.5rem;
     align-items: baseline;
+    flex-wrap: wrap;
   }
   .list a {
     font-family: 'Noto Serif SC', serif;
     font-size: 1.04rem;
   }
+  .kind {
+    font-size: 0.72rem;
+    padding: 0 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .kind-poem {
+    color: var(--ink-faint);
+  }
+  .kind-imagery {
+    color: var(--mark-imagery);
+  }
+  .kind-allusion {
+    color: var(--mark-allusion);
+  }
   .ev {
     display: block;
-    margin: 0.3rem 0 0 1.6rem;
+    margin: 0.3rem 0 0 2.6rem;
     font-size: 0.84rem;
   }
   .ev a {
     margin-right: 0.5rem;
     color: var(--accent);
+  }
+  .ev.warn {
+    color: var(--seal-red);
+  }
+  .check {
+    font-size: 0.92rem;
+    padding-left: 1.1rem;
+  }
+  .check li {
+    margin-bottom: 0.35rem;
   }
   .todo {
     padding-left: 1.2rem;
@@ -180,7 +296,7 @@ const markTotal = poems.reduce((n, p) => n + (p.data.body || []).reduce((m, l) =
   }
   .stage {
     display: inline-block;
-    min-width: 5.6rem;
+    min-width: 4.4rem;
     font-size: 0.8rem;
     color: var(--ink-faint);
   }

@@ -68,6 +68,7 @@ function findNth(text, needle, nth) {
   return idx;
 }
 
+// place（地名）还没有独立内容集合，只能校验 note 是否存在，不做引用校验
 const refTypeToCollection = { imagery: 'imagery', allusion: 'allusions', poet: 'poets', cipai: 'cipai' };
 
 for (const p of collections.poems) {
@@ -101,6 +102,7 @@ for (const p of collections.poems) {
       const col = refTypeToCollection[mk.type];
       if (col && mk.ref && !ids[col].has(mk.ref)) fail(p.file, `${mk.type} 引用不存在：${mk.ref}`);
       if (col && !mk.ref && !mk.note) fail(p.file, `${mk.type} 标注既没有 ref 也没有 note`);
+      if (mk.type === 'place' && !mk.note) fail(p.file, `地名标注「${mk.on}」缺 note`);
     }
   }
 
@@ -120,7 +122,7 @@ for (const p of collections.poems) {
     }
   }
 
-  const cn = [d.background, ...d.translation, ...(d.appreciation ?? []).map((a) => a.text), ...(d.notes ?? []).map((n) => n.text), ...d.body.flatMap((l) => [l.gloss ?? '', ...(l.marks ?? []).map((m) => m.note ?? '')])].join(' ');
+  const cn = [d.background ?? '', ...(d.translation ?? []), ...(d.appreciation ?? []).map((a) => a.text ?? ''), ...(d.notes ?? []).map((n) => n.text ?? ''), ...d.body.flatMap((l) => [l.gloss ?? '', ...(l.marks ?? []).map((m) => m.note ?? '')])].join(' ');
   const leaks = cn.match(/[A-Za-z]{4,}/g) ?? [];
   if (leaks.length) warn(p.file, `中文正文里疑似混入英文：${[...new Set(leaks)].join(', ')}`);
   console.log(`  ${p.file}：${d.body.length} 句，${marks} 处标注（含 ${tongjia} 处通假），状态 ${d.status}`);
@@ -128,7 +130,7 @@ for (const p of collections.poems) {
 
 for (const e of collections.poets) {
   if (!e.data.name || !e.data.bio) fail(e.file, '缺 name 或 bio');
-  if (!e.data.selectedPoems.every((id) => ids.poems.has(id))) fail(e.file, `selectedPoems 有失效 id`);
+  if (e.data.selectedPoems && !e.data.selectedPoems.every((id) => ids.poems.has(id))) fail(e.file, `selectedPoems 有失效 id`);
 }
 for (const e of collections.imagery) {
   if (!e.data.name || !e.data.literal || !e.data.poetic) fail(e.file, '缺 name/literal/poetic');
