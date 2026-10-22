@@ -21,7 +21,7 @@ const usedBy = backlinksFor('allusion', item.id, poems);
     {d.variants.length > 0 && <p class="meta">又作 {d.variants.join('、')}</p>}
     <div class="row">
       <span class="pill">典源 · {d.source.book}</span>
-      <a class="pill" href={`/write?allusion=${item.id}`}>写诗时用这个典故</a>
+      <a class="pill" href={`/write?allusion=${item.id}`}><span data-nav-key="write">写诗</span>时用这个典故</a>
     </div>
 
     <section>

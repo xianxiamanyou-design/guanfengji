@@ -21,7 +21,7 @@ const usedBy = backlinksFor('imagery', item.id, poems);
     {d.aliases.length > 0 && <p class="meta">又称 {d.aliases.join('、')}</p>}
     <div class="row">
       {d.emotionTags.map((t) => <span class="pill">{t}</span>)}
-      <a class="pill" href={`/write?imagery=${item.id}`}>写诗时用这个意象</a>
+      <a class="pill" href={`/write?imagery=${item.id}`}><span data-nav-key="write">写诗</span>时用这个意象</a>
     </div>
 
     <section>
