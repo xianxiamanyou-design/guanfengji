@@ -8,7 +8,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "content:check": "node scripts/validate-content.mjs",
+    "prosody:fetch": "node scripts/fetch-prosody.mjs",
+    "prosody:build": "node scripts/build-prosody.mjs",
+    "prosody:test": "node scripts/prosody-selftest.mjs"
   },
   "dependencies": {
     "astro": "^5.18.1"
