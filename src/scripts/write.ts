@@ -29,6 +29,7 @@ type Allusion = {
 };
 
 type Payload = {
+  groups: { label: string; tags: string[] }[];
   imagery: Imagery[];
   allusions: Allusion[];
   cipai: { id: string; name: string; chars?: number; href: string }[];
@@ -73,6 +74,7 @@ export function initWrite() {
   let selectedChar = '';
   let selectedIsFinal = true;
   let request = '';
+  let requestTags: string[] = [];
   let manualLock = false;
   let lastAuto = '';
   /** 深链带入的条目强制排第一 */
@@ -346,15 +348,15 @@ export function initWrite() {
       s += 3;
       why.push(`句子里有「${hit}」`);
     }
-    if (request && item.useTags.includes(request)) {
+    if (requestTags.length && item.useTags.some((t) => requestTags.includes(t))) {
       s += 2;
       why.push(`场景是「${request}」`);
     }
-    if (request && item.emotions.includes(request)) {
+    if (requestTags.length && item.emotions.some((t) => requestTags.includes(t))) {
       s += 1;
-      why.push(`情感是「${request}」`);
+      why.push(`情绪合「${request}」`);
     }
-    if (request && !('aliases' in item) && item.meaning.includes(request)) {
+    if (request && !('aliases' in item) && requestTags.some((t) => item.meaning.includes(t))) {
       s += 1;
       why.push('释义里提到这个要求');
     }
@@ -429,6 +431,7 @@ export function initWrite() {
     b.addEventListener('click', () => {
       const value = b.dataset.emotion!;
       request = request === value ? '' : value;
+      requestTags = request ? (data.groups.find((g) => g.label === request)?.tags ?? [request]) : [];
       document.querySelectorAll<HTMLButtonElement>('[data-emotion]').forEach((x) => {
         x.classList.toggle('on', x.dataset.emotion === request);
       });

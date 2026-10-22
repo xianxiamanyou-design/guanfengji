@@ -5,12 +5,31 @@ import { RHYME_BOOKS } from '../scripts/rhyme';
 
 const { poems, imagery, allusions, cipai } = await buildRegistry();
 
-/** 要求标签＝情感标签与适用场景标签的并集（场景字段下一批补，现在只有情感） */
-const requests = [
-  ...new Set(imagery.flatMap((e) => [...(e.data.emotionTags ?? []), ...((e.data as any).useTags ?? [])])),
+/** 情感方向：词表里的标签很细（羁旅/漂泊/远行…），归成若干组，免得几十个胶囊糊成一片 */
+const EMOTION_GROUPS = [
+  { label: '思念', tags: ['思念', '相思', '盼归'] },
+  { label: '思乡', tags: ['思乡', '思归', '音书'] },
+  { label: '离别', tags: ['离别', '离情', '惜别', '别席'] },
+  { label: '羁旅', tags: ['羁旅', '漂泊', '远行', '阻隔', '空间之远'] },
+  { label: '孤独', tags: ['孤独', '孤寂', '孤高', '孤傲', '闲寂', '清幽', '清寒'] },
+  { label: '惆怅', tags: ['怅惘', '迷离', '哀怨', '悲苦', '愁', '忧思'] },
+  { label: '壮志', tags: ['壮志', '豪气', '豪迈', '开阔'] },
+  { label: '不遇', tags: ['不平', '功业未成', '悲愤'] },
+  { label: '家国', tags: ['忧国', '战乱', '离散', '兴亡之感'] },
+  { label: '怀古', tags: ['怀古', '咏史'] },
+  { label: '隐逸', tags: ['隐逸', '归隐', '清高', '高洁', '气节', '坚贞', '虚心'] },
+  { label: '旷达', tags: ['自解', '旷达', '遣忧', '长寿', '永恒'] },
+  { label: '时间', tags: ['时间之感', '时光', '岁月', '韶华易逝', '春光易逝', '时间一去不返', '时光催人', '迟暮', '衰老', '秋思'] },
+  { label: '苍茫', tags: ['苍茫', '苍凉', '悠远', '边愁', '边塞'] },
 ];
+const allTags = (e: any) => [...(e.data.emotionTags ?? []), ...(e.data.useTags ?? [])];
+const groups = EMOTION_GROUPS.map((g) => ({
+  ...g,
+  count: [...imagery, ...allusions].filter((e) => allTags(e).some((t: string) => g.tags.includes(t))).length,
+})).filter((g) => g.count > 0);
 
 const payload = {
+  groups: groups.map(({ label, tags }) => ({ label, tags })),
   imagery: imagery.map((e) => ({
     id: e.id,
     name: e.data.name,
@@ -119,7 +138,7 @@ const payload = {
 
     <p class="meta">或者选一个要求：</p>
     <div class="row" id="emotionRow">
-      {requests.map((e) => <button type="button" class="chip" data-emotion={e}>{e}</button>)}
+      {groups.map((g) => <button type="button" class="chip" data-emotion={g.label} title={g.tags.join('、')}>{g.label}</button>)}
     </div>
 
     <p class="meta" id="recNote">选一个要求，或者把光标放进正文，这里会跟着当前句推荐。</p>
