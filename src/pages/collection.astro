@@ -24,6 +24,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     <h2>我写的作品</h2>
     <ul id="drafts" class="list"></ul>
     <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write" data-nav-key="write">写诗</a>写一篇试试。</p>
+    <p class="meta" id="draftStatus" role="status"></p>
     <p>
       <button type="button" class="btn" id="exportAll">导出全部（Markdown 文件）</button>
     </p>
@@ -33,8 +34,8 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   <section>
     <h2>分享这一份诗集</h2>
     <p class="meta">
-      分享链接（单向：别人打开能看、能收藏，但没有公开列表）在 M4 接入后端后启用。
-      现在你可以用上面的「导出」把诗集带走。
+      分享链接（单向：别人打开能看、能收藏，但没有公开列表）要等后端函数接入后才能启用，目前还没做。
+      现在可以用上面的「导出」把诗集带走。
     </p>
   </section>
 </Layout>
@@ -72,24 +73,177 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 
   const drafts = document.getElementById('drafts')!;
   const draftEmpty = document.getElementById('draftEmpty')!;
-  const dl = read(draftKey);
-  if (!dl.length) draftEmpty.hidden = false;
-  for (const d of dl) {
-    const li = document.createElement('li');
-    const strong = document.createElement('strong');
-    strong.textContent = d.title || '无题';
-    const span = document.createElement('span');
-    span.className = 'meta';
-    var who = d.author ? d.author + ' · ' : '';
-    var when = d.date ? d.date + ' · ' : '';
-    span.textContent = ' ' + who + when + d.text.slice(0, 40) + (d.text.length > 40 ? '…' : '') + '（存于 ' + new Date(d.at).toLocaleDateString('zh-CN') + '）';
-    li.append(strong, span);
-    drafts.append(li);
+  const draftStatus = document.getElementById('draftStatus')!;
+
+  const readDrafts = (): any[] => read(draftKey);
+
+  function draftToMd(d: any) {
+    var lines = ['### ' + (d.title || '无题'), ''];
+    if (d.author || d.date) lines.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
+    lines.push(d.text, '');
+    return lines;
   }
+
+  function download(name: string, text: string) {
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function removeDraft(btn: HTMLButtonElement, index: number) {
+    if (!btn.dataset.confirm) {
+      btn.dataset.confirm = '1';
+      btn.textContent = '确认删除？';
+      setTimeout(() => {
+        if (btn.isConnected) {
+          delete btn.dataset.confirm;
+          btn.textContent = '删除';
+        }
+      }, 3000);
+      return;
+    }
+    const cur = readDrafts();
+    if (!cur[index]) return;
+    cur.splice(index, 1);
+    localStorage.setItem(draftKey, JSON.stringify(cur));
+    renderDrafts();
+    draftStatus.textContent = '已删除这一篇。';
+  }
+
+  function editDraft(li: HTMLLIElement, index: number) {
+    const d = readDrafts()[index];
+    if (!d) return;
+
+    const form = document.createElement('form');
+    form.className = 'draft-edit';
+
+    const field = (labelText: string, input: HTMLInputElement | HTMLTextAreaElement) => {
+      const label = document.createElement('label');
+      label.textContent = labelText;
+      label.append(input);
+      return label;
+    };
+
+    const title = document.createElement('input');
+    title.type = 'text';
+    title.value = d.title || '';
+    title.placeholder = '可以先空着';
+
+    const author = document.createElement('input');
+    author.type = 'text';
+    author.value = d.author || '';
+    author.placeholder = '名字或字号';
+
+    const date = document.createElement('input');
+    date.type = 'date';
+    date.value = d.date || '';
+
+    const body = document.createElement('textarea');
+    body.value = d.text || '';
+    body.rows = 8;
+
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.className = 'btn';
+    save.textContent = '保存修改';
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'rm';
+    cancel.textContent = '取消';
+
+    cancel.addEventListener('click', renderDrafts);
+
+    form.append(field('题目', title), field('写作人', author), field('写作日期', date), field('正文', body));
+    const row = document.createElement('div');
+    row.className = 'row-btns';
+    row.append(save, cancel);
+    form.append(row);
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!body.value.trim()) {
+        draftStatus.textContent = '正文不能为空。';
+        return;
+      }
+      const cur = readDrafts();
+      if (!cur[index]) return;
+      cur[index] = {
+        ...cur[index],
+        title: title.value.trim(),
+        author: author.value.trim(),
+        date: date.value,
+        text: body.value.trim(),
+        updatedAt: Date.now(),
+      };
+      localStorage.setItem(draftKey, JSON.stringify(cur));
+      renderDrafts();
+      draftStatus.textContent = '已更新（仍只存在这台设备）。';
+    });
+
+    li.innerHTML = '';
+    li.append(form);
+  }
+
+  function renderDrafts() {
+    const dl = readDrafts();
+    drafts.innerHTML = '';
+    draftEmpty.hidden = dl.length > 0;
+    dl.forEach((d, index) => {
+      const li = document.createElement('li');
+
+      const strong = document.createElement('strong');
+      strong.textContent = d.title || '无题';
+
+      const span = document.createElement('span');
+      span.className = 'meta';
+      var who = d.author ? d.author + ' · ' : '';
+      var when = d.date ? d.date + ' · ' : '';
+      var at = new Date(d.at).toLocaleDateString('zh-CN');
+      var edited = d.updatedAt && d.updatedAt > d.at ? ' · 改于 ' + new Date(d.updatedAt).toLocaleDateString('zh-CN') : '';
+      span.textContent = ' ' + who + when + d.text.slice(0, 40) + (d.text.length > 40 ? '…' : '') + '（存于 ' + at + edited + '）';
+
+      const actions = document.createElement('span');
+      actions.className = 'actions';
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'rm';
+      edit.textContent = '编辑';
+      edit.addEventListener('click', () => editDraft(li, index));
+
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'rm';
+      rm.textContent = '删除';
+      rm.addEventListener('click', () => removeDraft(rm, index));
+
+      const out = document.createElement('button');
+      out.type = 'button';
+      out.className = 'rm';
+      out.textContent = '导出';
+      out.addEventListener('click', () => {
+        const text = ['# ' + (d.title || '无题'), ''];
+        if (d.author || d.date) text.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
+        text.push(d.text, '', '---', '由观风集导出。');
+        download((d.title || '无题') + '.md', text.join('\n'));
+        draftStatus.textContent = '已导出这一篇。';
+      });
+
+      actions.append(edit, rm, out);
+      li.append(strong, span, actions);
+      drafts.append(li);
+    });
+  }
+
+  renderDrafts();
 
   document.getElementById('exportAll')?.addEventListener('click', () => {
     const fav= read(favKey);
-    const my= read(draftKey);
+    const my= readDrafts();
     const md = [
       '# 我的诗集',
       '',
@@ -97,14 +251,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       '',
       '## 我写的作品',
       '',
-      ...(my.length
-        ? my.flatMap(function (d: any) {
-            var lines = ['### ' + (d.title || '无题'), ''];
-            if (d.author || d.date) lines.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
-            lines.push(d.text, '');
-            return lines;
-          })
-        : ['（暂无）', '']),
+      ...(my.length ? my.flatMap(draftToMd) : ['（暂无）', '']),
       '## 收藏的诗',
       '',
       ...(fav.length ? fav.map((id: string) => `- 《${titles[id] ?? id}》`) : ['（暂无）']),
@@ -112,11 +259,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       '---',
       '由本站导出。诗集内容版权归你本人。',
     ].join('\n');
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '我的诗集.md';
-    a.click();
+    download('我的诗集.md', md);
     const s = document.getElementById('exportStatus');
     if (s) s.textContent = '已生成 Markdown 文件。请保存到网盘或邮件给自己，这样换设备也不会丢。';
   });
@@ -167,5 +310,49 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  .draft-edit {
+    display: grid;
+    gap: 0.55rem;
+    width: 100%;
+  }
+  .draft-edit label {
+    display: block;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+  .draft-edit input,
+  .draft-edit textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    margin-top: 0.2rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
+  }
+  .draft-edit textarea {
+    min-height: 8rem;
+    line-height: 1.9;
+    font-family: 'LXGW WenKai', 'Noto Serif SC', serif;
+    resize: vertical;
+  }
+  .draft-edit input:focus,
+  .draft-edit textarea:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .row-btns {
+    display: flex;
+    gap: 0.5rem;
   }
 </style>
