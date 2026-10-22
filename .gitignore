@@ -31,3 +31,6 @@ miniprogram_npm/
 .idea/
 .vscode/
 *.swp
+
+# Astro 构建缓存（每次 build 都会重新生成）
+.astro/
