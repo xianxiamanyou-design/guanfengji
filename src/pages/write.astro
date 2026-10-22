@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
+import { RHYME_BOOKS } from '../scripts/rhyme';
 
 const { poems, imagery, allusions, cipai, entries } = await buildRegistry();
 const emotions = [...new Set(imagery.flatMap((e) => e.data.emotionTags))];
@@ -86,17 +87,31 @@ const payload = {
     </p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="rhymePanel">
     <h2>改字押韵</h2>
     <p class="meta">
-      把你那句的最后一个字填进去，本站会在已有诗句的韵脚里找同韵的字给你换
-      （M4 接入《平水韵》《词林正韵》数据后，会给出完整同韵字表与该字字义，
-      并且只提不换句意的方案）。
+      填一个句末字，按你选的韵书找出同韵部的候选字，每个字给出平仄与字义。
+      本站只给候选，<strong>不判断换字是否改变句意</strong>。
     </p>
+
+    <div class="row" role="group" aria-label="韵书">
+      {RHYME_BOOKS.map((b, i) => (
+        <button type="button" class="chip book" data-book={b.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {b.name}
+        </button>
+      ))}
+    </div>
+
     <label for="rhymeInput">句末字</label>
     <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
     <button type="button" class="btn" id="rhymeBtn">找同韵字</button>
-    <ul class="rec" id="rhymeOut"></ul>
+
+    <p class="meta" id="rhymeStatus" role="status"></p>
+    <div id="rhymeOut"></div>
+    <p class="meta source">
+      韵部数据来自 charlesix59/chinese_word_rhyme（MIT）。
+      <a href="/prosody/SOURCES.md" target="_blank" rel="noopener noreferrer">数据说明与已知缺口</a>
+    </p>
   </section>
 
   <section class="panel">
@@ -109,6 +124,11 @@ const payload = {
 </Layout>
 
 <script>
+  import { RhymeEngine, rhymeCharOf, RHYME_BOOKS } from '../scripts/rhyme';
+  import type { RhymeBookKey } from '../scripts/rhyme';
+
+  const bookName = (k: RhymeBookKey) => RHYME_BOOKS.find((b) => b.key === k)?.name ?? k;
+
   const W = JSON.parse(document.getElementById('page-data').textContent);
   const li = (text: string, href?: string, sub?: string) => {
     const el = document.createElement('li');
@@ -214,44 +234,133 @@ const payload = {
   }
 
   document.getElementById('rhymeBtn')?.addEventListener('click', () => {
-    const ch = (document.getElementById('rhymeInput')).value.trim().slice(-1);
-    const out = document.getElementById('rhymeOut');
-    out.innerHTML = '';
+    const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
     if (!ch) {
-      out.append(li('先输入一个句末字。'));
+      setRhymeStatus('先输入一个句末字。');
       return;
     }
-    const seen = new Set<string>();
-    const hits= [];
-    for (const p of W.rhymes) {
-      for (const e of p.endings) {
-        if (e === ch) continue;
-        if (p.endings.includes(ch)) {
-          if (!seen.has(e)) {
-            seen.add(e);
-            hits.push(e);
-          }
-        }
-      }
-    }
-    if (!hits.length) {
-      out.append(li(`库里还没有以「${ch}」收尾的诗句，无法给出同韵参考。`));
-      return;
-    }
-    out.append(li(`与本库中同样以「${ch}」收尾的句子一起出现过的韵脚字：`));
-    const wrap = document.createElement('li');
-    for (const h of hits.slice(0, 40)) {
-      const s = document.createElement('span');
-      s.className = 'rhyme-char';
-      s.textContent = h;
-      wrap.append(s);
-    }
-    out.append(wrap);
-    const tip = document.createElement('li');
-    tip.className = 'meta';
-    tip.textContent = '这是「同字同韵」的粗略参考，不是韵部判定。精确分部与逐字平仄请用搜韵。';
-    out.append(tip);
+    runRhyme(ch);
   });
+
+  document.querySelectorAll<HTMLButtonElement>('.chip.book').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentBook = btn.dataset.book as RhymeBookKey;
+      document.querySelectorAll<HTMLButtonElement>('.chip.book').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      const ch = (document.getElementById('rhymeInput') as HTMLInputElement).value.trim().slice(-1);
+      if (ch) runRhyme(ch);
+    });
+  });
+
+  const engine = new RhymeEngine();
+  let currentBook: RhymeBookKey = 'pingshui';
+
+  function setRhymeStatus(text: string) {
+    const el = document.getElementById('rhymeStatus');
+    if (el) el.textContent = text;
+  }
+
+  /** 当前草稿里，最后一个句子是否以这个字收尾——不是的话要提醒「换了也不押韵」 */
+  function isRhymePosition(ch: string) {
+    const body = (document.getElementById('dBody') as HTMLTextAreaElement | null)?.value ?? '';
+    const lines = body.split(/[\n。！？；;]/).filter((s) => s.trim());
+    if (!lines.length) return true;
+    return rhymeCharOf(lines[lines.length - 1]) === ch;
+  }
+
+  async function runRhyme(ch: string) {
+    const out = document.getElementById('rhymeOut')!;
+    out.innerHTML = '';
+    setRhymeStatus('查韵部中…');
+
+    const body = (document.getElementById('dBody') as HTMLTextAreaElement | null)?.value ?? '';
+    if (body.trim() && !isRhymePosition(ch)) {
+      const warn = document.createElement('p');
+      warn.className = 'rhyme-warn';
+      warn.textContent = '这不是当前句的韵脚位置，换它不影响押韵。';
+      out.append(warn);
+    }
+
+    const used = new Set([...body].filter((c) => /[\u4e00-\u9fff]/.test(c)));
+
+    let groups;
+    try {
+      groups = await engine.groupsFor(ch, currentBook, used);
+    } catch (e) {
+      setRhymeStatus('韵律数据没加载成功。请刷新页面再试；若仍失败，说明 /prosody/ 下的分片没部署上。');
+      return;
+    }
+
+    if (!groups.length) {
+      setRhymeStatus(`《${bookName(currentBook)}》里没有收录「${ch}」。换一套韵书试试，或去搜韵查。`);
+      return;
+    }
+
+    setRhymeStatus(`「${ch}」在《${bookName(currentBook)}》里命中 ${groups.length} 个韵部。`);
+
+    for (const g of groups) {
+      const sec = document.createElement('section');
+      sec.className = 'rhyme-group';
+
+      const h = document.createElement('h3');
+      h.textContent = g.label;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = ` ${g.tone}韵 · 共 ${g.total} 字`;
+      h.append(meta);
+      sec.append(h);
+
+      const list = document.createElement('ul');
+      list.className = 'rhyme-list';
+      for (const c of g.candidates) {
+        const item = document.createElement('li');
+        item.className = 'rhyme-item';
+
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rhyme-char';
+        b.textContent = c.char;
+        b.title = '点击复制';
+        b.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(c.char);
+            setRhymeStatus(`已复制「${c.char}」。`);
+          } catch {
+            (document.getElementById('rhymeInput') as HTMLInputElement).value = c.char;
+            setRhymeStatus(`已填回输入框：「${c.char}」。`);
+          }
+        });
+
+        const tone = document.createElement('span');
+        tone.className = `tone tone-${c.tone || 'none'}`;
+        tone.textContent = c.tone || '未收录';
+
+        item.append(b, tone);
+        if (c.similar) {
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = '字义相近';
+          item.append(badge);
+        }
+        if (c.gloss) {
+          const gl = document.createElement('span');
+          gl.className = 'gloss';
+          gl.textContent = c.gloss;
+          item.append(gl);
+        }
+        list.append(item);
+      }
+      sec.append(list);
+      out.append(sec);
+    }
+
+    const foot = document.createElement('p');
+    foot.className = 'meta';
+    foot.textContent =
+      '排序按字义相关度与收录情况粗略参考，不代表换字后句意不变；「字义相近」只是字面重合，不是语义判断。多音字会同时落在多个韵部，请按你的语境选用。';
+    out.append(foot);
+  }
 </script>
 
 <style>
@@ -400,11 +509,96 @@ const payload = {
     height: 2rem;
     line-height: 2rem;
     text-align: center;
-    margin: 0.15rem;
     border: 1px solid var(--rule);
     background: rgba(255, 255, 255, 0.7);
     font-family: 'LXGW WenKai', serif;
     font-size: 1.05rem;
+    cursor: pointer;
+    padding: 0;
+    color: inherit;
+  }
+  .rhyme-char:hover,
+  .rhyme-char:focus-visible {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .rhyme-group {
+    margin: 1rem 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.45);
+  }
+  .rhyme-group h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+  .rhyme-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .rhyme-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+  }
+  .tone {
+    font-size: 0.74rem;
+    min-width: 2.6rem;
+    color: var(--ink-faint);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    text-align: center;
+    padding: 0 0.2rem;
+  }
+  .tone-平 {
+    color: var(--mark-imagery);
+    border-color: var(--mark-imagery);
+  }
+  .tone-仄,
+  .tone-入,
+  .tone-上,
+  .tone-去 {
+    color: var(--mark-allusion);
+    border-color: var(--mark-allusion);
+  }
+  .badge {
+    font-size: 0.72rem;
+    color: var(--mark-tongjia);
+    border: 1px dashed var(--mark-tongjia);
+    border-radius: 2px;
+    padding: 0 0.25rem;
+  }
+  .gloss {
+    flex: 1 1 16rem;
+    font-size: 0.84rem;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+  .rhyme-warn {
+    border-left: 3px solid var(--seal-red);
+    background: rgba(168, 60, 44, 0.07);
+    padding: 0.45rem 0.7rem;
+    font-size: 0.88rem;
+    color: var(--seal-red);
+  }
+  .chip.book {
+    font: inherit;
+    font-size: 0.86rem;
+    cursor: pointer;
+    background: transparent;
+  }
+  .chip.book[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .source a {
+    color: var(--accent);
   }
   .meta {
     font-size: 0.86rem;
