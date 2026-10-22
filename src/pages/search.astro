@@ -1,19 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { buildRegistry, buildSearchIndex } from '../lib/registry';
+import { buildRegistry, buildSearchIndex, buildLexiconIndex } from '../lib/registry';
 
-const { poems, poets } = await buildRegistry();
+const { poems, poets, imagery, allusions, cipai } = await buildRegistry();
 const index = buildSearchIndex(poems, poets);
+const lexicon = buildLexiconIndex(imagery, allusions, cipai);
 const q = Astro.url.searchParams.get('q') ?? '';
 ---
 
 <Layout title="检索" description="按诗题、作者、诗句或意象典故检索">
   <script id="page-data" type="application/json" set:html={JSON.stringify(index)}></script>
+  <script id="lex-data" type="application/json" set:html={JSON.stringify(lexicon)}></script>
 
   <h1>检索</h1>
   <p class="lead">
-    可以搜诗题、作者，也可以只搜记得的一句。当前可搜范围是精编层 {index.length} 首；
-    37 万首长尾原文的全文检索在 M3 接入后端查询（浏览器装不下这么大的数据）。
+    可以搜诗题、作者、记得的一句，也可以搜意象、典故、词牌名。当前可搜精编层 {index.length} 首
+    与 {lexicon.length} 个词条；37 万首长尾原文的全文检索要等后端查询接入（浏览器装不下这么大的数据）。
   </p>
 
   <form role="search" onsubmit="return false">
@@ -28,13 +30,14 @@ const q = Astro.url.searchParams.get('q') ?? '';
   <ul class="results" id="results"></ul>
 
   <p class="empty" id="empty" hidden>
-    没有匹配的精编内容。可以换个说法（比如只输入两个字），或到
-    <a href="/browse">分类浏览</a> 里逛。长尾原文的检索接通后即可查到。
+    没有匹配的内容。可以换个说法（比如只输入两个字），或到
+    <a href="/browse">分类浏览</a>、<a href="/lexicon">词条索引</a>里逛。
   </p>
 </Layout>
 
 <script>
   const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
+  const lex = JSON.parse(document.getElementById('lex-data')!.textContent!);
   const input = document.getElementById('q') as HTMLInputElement | null;
   const list = document.getElementById('results')!;
   const count = document.getElementById('count')!;
@@ -69,31 +72,94 @@ const q = Astro.url.searchParams.get('q') ?? '';
     return lines.find((l: string) => norm(l).includes(norm(q))) ?? '';
   }
 
+  function searchLex(raw: string) {
+    const q = norm(raw);
+    if (!q) return [];
+    return lex
+      .map((x: any) => {
+        const nameHit = norm(x.name).includes(q);
+        const altHit = norm(x.alts).includes(q);
+        const tagHit = x.tags.some((t: string) => norm(t).includes(q));
+        const sumHit = norm(x.summary).includes(q);
+        if (!nameHit && !altHit && !tagHit && !sumHit) return null;
+        const score = (nameHit ? 6 : 0) + (altHit ? 3 : 0) + (tagHit ? 2 : 0) + (sumHit ? 1 : 0);
+        return { x, score };
+      })
+      .filter(Boolean)
+      .sort((a: any, b: any) => b.score - a.score)
+      .map((r: any) => r.x);
+  }
+
+  function groupHead(text: string) {
+    const li = document.createElement('li');
+    li.className = 'group-head';
+    li.textContent = text;
+    list.append(li);
+  }
+
+  function poemRow(p: any, raw: string) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `/poems/${p.id}`;
+    a.className = 'hit';
+    const title = document.createElement('strong');
+    title.textContent = p.title;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = ` ${p.dynasty} · ${p.author} · ${p.form}${p.status === 'draft' ? ' · 待校对' : ''}`;
+    a.append(title, meta);
+    const line = hitLine(p, raw);
+    if (line) {
+      const l = document.createElement('span');
+      l.className = 'hit-line';
+      l.textContent = line.trim();
+      a.append(l);
+    }
+    li.append(a);
+    return li;
+  }
+
+  function lexRow(x: any) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = x.href;
+    a.className = 'hit';
+    const title = document.createElement('strong');
+    title.textContent = x.name;
+    const kind = document.createElement('span');
+    kind.className = 'kind';
+    kind.textContent = x.kind;
+    title.append(kind);
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = ' ' + x.summary;
+    a.append(title, meta);
+    li.append(a);
+    return li;
+  }
+
   function render(raw: string) {
     const res = search(raw);
+    const lexRes = searchLex(raw);
     list.innerHTML = '';
-    count.textContent = raw ? `找到 ${res.length} 首` : '请输入关键词';
-    empty.hidden = res.length > 0 || !raw;
-    for (const p of res) {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = `/poems/${p.id}`;
-      a.className = 'hit';
-      const title = document.createElement('strong');
-      title.textContent = p.title;
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = ` ${p.dynasty} · ${p.author} · ${p.form}${p.status === 'draft' ? ' · 待校对' : ''}`;
-      a.append(title, meta);
-      const line = hitLine(p, raw);
-      if (line) {
-        const l = document.createElement('span');
-        l.className = 'hit-line';
-        l.textContent = line.trim();
-        a.append(l);
+    count.textContent = raw ? `诗 ${res.length} 首 · 词条 ${lexRes.length} 个` : '请输入关键词';
+    empty.hidden = res.length + lexRes.length > 0 || !raw;
+
+    if (res.length) {
+      groupHead(`诗 · ${res.length}`);
+      for (const p of res) list.append(poemRow(p, raw));
+    }
+    for (const kind of ['意象', '典故', '词牌']) {
+      const all = lexRes.filter((x: any) => x.kind === kind);
+      if (!all.length) continue;
+      groupHead(`${kind} · ${all.length}`);
+      for (const x of all.slice(0, 20)) list.append(lexRow(x));
+      if (all.length > 20) {
+        const note = document.createElement('li');
+        note.className = 'meta more';
+        note.textContent = `还有 ${all.length - 20} 条，收窄关键词再看。`;
+        list.append(note);
       }
-      li.append(a);
-      list.append(li);
     }
   }
 
@@ -151,6 +217,34 @@ const q = Astro.url.searchParams.get('q') ?? '';
   .hit strong {
     font-family: 'Noto Serif SC', serif;
     font-size: 1.06rem;
+  }
+  .group-head {
+    list-style: none;
+    margin: 1.5rem 0 0.35rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    color: var(--seal-red);
+  }
+  .group-head:first-child {
+    margin-top: 0.6rem;
+  }
+  .kind {
+    display: inline-block;
+    margin-left: 0.45rem;
+    padding: 0 0.3rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--ink-faint);
+    vertical-align: 0.15em;
+  }
+  .more {
+    list-style: none;
+    padding: 0.5rem 0.8rem;
   }
   .hit-line {
     display: block;

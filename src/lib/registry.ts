@@ -49,6 +49,40 @@ export function backlinksFor(kind: 'poet' | 'imagery' | 'allusion' | 'cipai', id
   });
 }
 
+/** 检索页用的词条索引：意象、典故、词牌各一条，摘要截到 40 字 */
+export function buildLexiconIndex(imagery: any[], allusions: any[], cipai: any[]) {
+  const cut = (s: string) => firstSentence(s ?? '').slice(0, 40);
+  return [
+    ...imagery.map((e) => ({
+      kind: '意象',
+      id: e.id,
+      name: e.data.name,
+      alts: (e.data.aliases ?? []).join(''),
+      tags: [...(e.data.emotionTags ?? []), ...(e.data.useTags ?? [])],
+      summary: cut(e.data.literal),
+      href: `/imagery/${e.id}`,
+    })),
+    ...allusions.map((e) => ({
+      kind: '典故',
+      id: e.id,
+      name: e.data.name,
+      alts: (e.data.variants ?? []).join(''),
+      tags: [...(e.data.emotionTags ?? []), ...(e.data.useTags ?? [])],
+      summary: cut(e.data.meaning),
+      href: `/allusions/${e.id}`,
+    })),
+    ...cipai.map((e) => ({
+      kind: '词牌',
+      id: e.id,
+      name: e.data.name,
+      alts: [...(e.data.aliases ?? []), ...(e.data.alsoKnownAs ?? [])].join(''),
+      tags: [],
+      summary: cut(e.data.intro),
+      href: `/cipai/${e.id}`,
+    })),
+  ];
+}
+
 export function firstSentence(text: string) {
   const t = (text ?? '').trim();
   const i = t.search(/[。！？]/);
