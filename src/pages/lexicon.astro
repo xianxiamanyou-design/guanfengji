@@ -1,0 +1,228 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry, firstSentence } from '../lib/registry';
+
+const { imagery, allusions, cipai } = await buildRegistry();
+const cut = (s: string) => firstSentence(s ?? '').slice(0, 48);
+
+type Item = { id: string; name: string; href: string; summary: string; emotions: string[]; search: string };
+
+const imageryItems: Item[] = imagery.map((e) => ({
+  id: e.id,
+  name: e.data.name,
+  href: `/imagery/${e.id}`,
+  summary: cut(e.data.literal),
+  emotions: e.data.emotionTags ?? [],
+  search: [e.data.name, ...(e.data.aliases ?? []), ...(e.data.emotionTags ?? []), ...((e.data as any).useTags ?? []), e.data.literal].join(''),
+}));
+
+const allusionItems: Item[] = allusions.map((e) => ({
+  id: e.id,
+  name: e.data.name,
+  href: `/allusions/${e.id}`,
+  summary: cut(e.data.meaning),
+  emotions: (e.data as any).emotionTags ?? [],
+  search: [e.data.name, ...(e.data.variants ?? []), ...((e.data as any).emotionTags ?? []), ...((e.data as any).useTags ?? []), e.data.meaning].join(''),
+}));
+
+const cipaiItems: Item[] = cipai.map((e) => ({
+  id: e.id,
+  name: e.data.name,
+  href: `/cipai/${e.id}`,
+  summary: cut(e.data.intro),
+  emotions: [],
+  search: [e.data.name, ...(e.data.aliases ?? []), ...(e.data.alsoKnownAs ?? []), e.data.intro].join(''),
+}));
+
+const tagCount = new Map<string, number>();
+for (const it of [...imageryItems, ...allusionItems]) {
+  for (const t of new Set(it.emotions)) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+}
+const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([t]) => t);
+---
+
+<Layout title="词条索引" description="浏览本站已写好的意象、典故与词牌">
+  <h1>词条索引</h1>
+  <p class="lead">
+    已写好 {imagery.length} 个意象、{allusions.length} 个典故、{cipai.length} 个词牌。
+    按名称搜，或点一个情感标签收窄；每条都能点进详情页看释义、出处与例句。
+  </p>
+
+  <label for="lexQ">搜词条</label>
+  <input id="lexQ" type="search" placeholder="例如：月、送别、折柳" autocomplete="off" />
+
+  <div class="row" id="tagRow" role="group" aria-label="按情感筛选">
+    {topTags.map((t) => <button type="button" class="chip" data-tag={t}>{t}</button>)}
+  </div>
+
+  <p class="meta" id="lexStatus" role="status"></p>
+
+  <section data-group="imagery">
+    <h2>意象 <span class="count">{imageryItems.length}</span></h2>
+    <ul class="lex-list">
+      {imageryItems.map((it) => (
+        <li class="lex-item" data-search={it.search} data-emotions={it.emotions.join(' ')}>
+          <a href={it.href}>{it.name}</a>
+          <span class="meta">{it.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section data-group="allusions">
+    <h2>典故 <span class="count">{allusionItems.length}</span></h2>
+    <ul class="lex-list">
+      {allusionItems.map((it) => (
+        <li class="lex-item" data-search={it.search} data-emotions={it.emotions.join(' ')}>
+          <a href={it.href}>{it.name}</a>
+          <span class="meta">{it.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section data-group="cipai">
+    <h2>词牌 <span class="count">{cipaiItems.length}</span></h2>
+    <ul class="lex-list">
+      {cipaiItems.map((it) => (
+        <li class="lex-item" data-search={it.search} data-emotions="">
+          <a href={it.href}>{it.name}</a>
+          <span class="meta">{it.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="empty" id="lexEmpty" hidden>没有匹配的词条，换个词或取消标签。</p>
+</Layout>
+
+<script>
+  const qEl = document.getElementById('lexQ') as HTMLInputElement;
+  const status = document.getElementById('lexStatus')!;
+  const empty = document.getElementById('lexEmpty')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  let tag = '';
+
+  function apply() {
+    const q = qEl.value.trim().toLowerCase();
+    let total = 0;
+    for (const sec of sections) {
+      let shown = 0;
+      for (const li of sec.querySelectorAll<HTMLElement>('.lex-item')) {
+        const okQ = !q || (li.dataset.search ?? '').toLowerCase().includes(q);
+        const okT = !tag || (li.dataset.emotions ?? '').split(' ').includes(tag);
+        li.hidden = !(okQ && okT);
+        if (!li.hidden) shown++;
+      }
+      sec.querySelector('.count')!.textContent = String(shown);
+      sec.hidden = shown === 0;
+      total += shown;
+    }
+    status.textContent = q || tag ? `匹配 ${total} 条` : `共 ${total} 条`;
+    empty.hidden = total > 0;
+  }
+
+  qEl.addEventListener('input', apply);
+
+  document.querySelectorAll<HTMLButtonElement>('#tagRow .chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tag = tag === btn.dataset.tag ? '' : btn.dataset.tag!;
+      document.querySelectorAll<HTMLButtonElement>('#tagRow .chip').forEach((x) => {
+        x.classList.toggle('on', x.dataset.tag === tag);
+      });
+      apply();
+    });
+  });
+
+  apply();
+</script>
+
+<style>
+  .lead {
+    color: var(--ink-soft);
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-faint);
+    margin: 1.2rem 0 0.4rem;
+  }
+  input[type='search'] {
+    width: 100%;
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+  }
+  input[type='search']:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.7rem 0;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    padding: 0.14rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink-soft);
+  }
+  .chip:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .chip.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .count {
+    margin-left: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--ink-faint);
+  }
+  .lex-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.6rem 0 1.6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 0 1.4rem;
+  }
+  .lex-item {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .lex-item a {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .lex-item a:hover {
+    color: var(--seal-red);
+    border-bottom-color: var(--seal-red);
+  }
+  .lex-item .meta {
+    display: block;
+    margin-top: 0.12rem;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-faint);
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
