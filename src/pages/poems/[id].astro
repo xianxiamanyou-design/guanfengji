@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { site } from '../../site.config';
 import PoemBody from '../../components/PoemBody.astro';
-import { buildRegistry, backlinksFor } from '../../lib/registry';
+import { buildRegistry } from '../../lib/registry';
 
 export async function getStaticPaths() {
   const poems = await getCollection('poems');
@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 
 const { poem } = Astro.props;
 const d = poem.data;
-const { poems, poets, entries } = await buildRegistry();
+const { poems, poets, imagery, allusions, entries } = await buildRegistry();
 
 const authorId: string = typeof (d as any).author === 'string' ? (d as any).author : (d as any).author?.id;
 const author = poets.find((p) => p.id === authorId);
@@ -33,8 +33,16 @@ const relatedAllusions = (d.related?.allusions ?? []).map((id) => entries[`allus
 const relatedPoems = (d.related?.poems ?? []).map((id) => poems.find((p) => p.id === id)).filter(Boolean);
 const cipaiEntry = d.cipai ? entries[`cipai:${d.cipai}`] : undefined;
 
-/** 反向链接：哪些诗把「本诗」当例句引用 */
-const citedBy = poems.filter((p) => p.id !== poem.id);
+/** 反向链接：哪些诗把「本诗」当相关作品，哪些意象/典故把本诗当例句出处 */
+const citedByPoems = poems.filter((p) => (p.data.related?.poems ?? []).includes(poem.id));
+const citedByEntries = [
+  ...imagery
+    .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
+    .map((e) => ({ href: `/imagery/${e.id}`, name: e.data.name, kind: '意象' })),
+  ...allusions
+    .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
+    .map((e) => ({ href: `/allusions/${e.id}`, name: e.data.name, kind: '典故' })),
+];
 
 const statusLabel: Record<string, string> = {
   proofread: '已人工校对',
@@ -222,6 +230,32 @@ const statusLabel: Record<string, string> = {
           <div class="row">
             {relatedPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
           </div>
+        </section>
+      )
+    }
+
+    {
+      (citedByPoems.length > 0 || citedByEntries.length > 0) && (
+        <section>
+          <h2>被引用</h2>
+          {citedByEntries.length > 0 && (
+            <>
+              <p class="meta">这些条目把本诗列为例句：</p>
+              <div class="row">
+                {citedByEntries.map((e) => (
+                  <a class="pill" href={e.href}>{e.kind} · {e.name}</a>
+                ))}
+              </div>
+            </>
+          )}
+          {citedByPoems.length > 0 && (
+            <>
+              <p class="meta">这些诗把本诗列为相关作品：</p>
+              <div class="row">
+                {citedByPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
+              </div>
+            </>
+          )}
         </section>
       )
     }

@@ -34,7 +34,7 @@ const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
       {d.hao && <span> · 号{d.hao}</span>}
     </p>
     <div class="row">
-      {(d.styleTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
+      {(d.styleTags ?? []).map((t) => <span class="pill">{t}</span>)}
     </div>
 
     <section>
@@ -114,6 +114,11 @@ const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
     flex-wrap: wrap;
     gap: 0.25rem 0;
     margin: 0.7rem 0;
+  }
+  /* 风格标签是静态说明，不是链接：去掉全局 .pill 的 hover 反馈，避免看起来可点 */
+  .row .pill:hover {
+    border-color: var(--rule);
+    color: var(--ink-soft);
   }
   .meta {
     font-size: 0.88rem;
