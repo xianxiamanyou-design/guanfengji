@@ -81,8 +81,14 @@ const q = Astro.url.searchParams.get('q') ?? '';
         const altHit = norm(x.alts).includes(q);
         const tagHit = x.tags.some((t: string) => norm(t).includes(q));
         const sumHit = norm(x.summary).includes(q);
-        if (!nameHit && !altHit && !tagHit && !sumHit) return null;
-        const score = (nameHit ? 6 : 0) + (altHit ? 3 : 0) + (tagHit ? 2 : 0) + (sumHit ? 1 : 0);
+        const kindHit = norm(x.kind).includes(q);
+        if (!nameHit && !altHit && !tagHit && !sumHit && !kindHit) return null;
+        const score =
+          (nameHit ? 6 : 0) +
+          (altHit ? 3 : 0) +
+          (tagHit ? 2 : 0) +
+          (kindHit ? 2 : 0) +
+          (sumHit ? 1 : 0);
         return { x, score };
       })
       .filter(Boolean)
