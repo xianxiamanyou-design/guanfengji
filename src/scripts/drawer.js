@@ -22,7 +22,7 @@
       p.textContent = summary;
     } else {
       p.className = 'is-empty';
-      p.textContent = '这一条还没有写内容。M3 内容阶段会补上解释与例句。';
+      p.textContent = '这一条暂时只有名称，解释与例句还在整理。';
     }
     bodyEl.appendChild(p);
     var href = el.getAttribute('data-href') || '';

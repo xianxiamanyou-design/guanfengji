@@ -3,15 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
 
 const { poems, poets, cipai } = await buildRegistry();
-const q = Astro.url.searchParams;
-const filter = {
-  dynasty: q.get('dynasty') ?? '',
-  author: q.get('author') ?? '',
-  form: q.get('form') ?? '',
-  theme: q.get('theme') ?? '',
-  cipai: q.get('cipai') ?? '',
-  syllabus: q.get('syllabus') ?? '',
-};
 
 const authorName = (entry: any) => {
   const a: any = entry.data.author;
@@ -22,21 +13,14 @@ const authorId = (entry: any) => {
   const a: any = entry.data.author;
   return typeof a === 'string' ? a : a?.id;
 };
+const cipaiName = (id: string) => cipai.find((c) => c.id === id)?.data.name ?? id;
 
-const filtered = poems.filter((p) => {
-  const d = p.data;
-  if (filter.dynasty && d.dynasty !== filter.dynasty) return false;
-  if (filter.author && authorId(p) !== filter.author) return false;
-  if (filter.form && d.form !== filter.form) return false;
-  if (filter.theme && !(d.themeTags ?? []).includes(filter.theme)) return false;
-  if (filter.cipai && d.cipai !== filter.cipai) return false;
-  if (filter.syllabus && d.syllabus?.stage !== filter.syllabus) return false;
-  return true;
-});
+const allThemes = [...new Set(poems.flatMap((p) => p.data.themeTags ?? []))];
+const allForms = [...new Set(poems.map((p) => p.data.form))];
 
 /** 朝代 → 作者 → 作品：底层是扁平标签，这里只做分组渲染（N2 / 调研第十七节） */
 const tree = new Map<string, Map<string, any[]>>();
-for (const p of filtered) {
+for (const p of poems) {
   const dy = p.data.dynasty;
   const au = authorName(p);
   if (!tree.has(dy)) tree.set(dy, new Map());
@@ -45,109 +29,207 @@ for (const p of filtered) {
   byAuthor.get(au)!.push(p);
 }
 
-const dynastyOrder = ['先秦', '汉', '魏晋', '唐', '宋', '元', '明', '清'];
+const dynastyOrder = ['先秦', '秦', '汉', '三国', '晋', '南北朝', '南朝宋', '南朝齐', '南朝梁', '南朝陈', '北魏', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'];
 const dynasties = [...tree.keys()].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99));
 
-const allThemes = [...new Set(poems.flatMap((p) => p.data.themeTags ?? []))];
-const allForms = [...new Set(poems.map((p) => p.data.form))];
-const active = Object.entries(filter).filter(([, v]) => v);
-
-/** 叠加式筛选：同一个条件再点一次是取消 */
-function link(key: string, value: string) {
-  const p = new URLSearchParams(Astro.url.search);
-  if (p.get(key) === value) p.delete(key);
-  else p.set(key, value);
-  const s = p.toString();
-  return '/browse' + (s ? '?' + s : '');
-}
+/** 六个筛选维度。数据层是扁平 facet，展示层对朝代做分组渲染 */
+const facets = [
+  { key: 'dynasty', label: '朝代', values: [...new Set(poems.map((p) => p.data.dynasty))].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99)).map((v) => ({ value: v, label: v })) },
+  { key: 'form', label: '体裁', values: allForms.map((v) => ({ value: v, label: v })) },
+  { key: 'theme', label: '主题', values: allThemes.map((v) => ({ value: v, label: v })) },
+  { key: 'cipai', label: '词牌', values: cipai.map((c) => ({ value: c.id, label: c.data.name })) },
+  { key: 'syllabus', label: '教材', values: ['小学', '初中', '高中'].map((v) => ({ value: v, label: `${v}必背` })) },
+  { key: 'author', label: '作者', values: poets.map((p) => ({ value: p.id, label: p.data.name })) },
+];
 ---
 
 <Layout title="分类浏览" description="按朝代、作者、体裁、主题、词牌、教材浏览">
   <h1>分类浏览</h1>
   <p class="lead">
-    当前精编层 {poems.length} 首。选一个方向开始逛，或叠加多个条件收窄。
+    当前精编层 <strong id="resultCount">{poems.length}</strong> 首。选一个方向开始逛，或叠加多个条件收窄。
   </p>
 
   <div class="filters">
-    <fieldset>
-      <legend>朝代</legend>
-      {[...new Set(poems.map((p) => p.data.dynasty))].map(
-        (v) => <a class={`chip ${filter.dynasty === v ? 'on' : ''}`} href={link(Astro, 'dynasty', v)}>{v}</a>,
-      )}
-    </fieldset>
-    <fieldset>
-      <legend>体裁</legend>
-      {allForms.map(
-        (v) => <a class={`chip ${filter.form === v ? 'on' : ''}`} href={link(Astro, 'form', v)}>{v}</a>,
-      )}
-    </fieldset>
-    <fieldset>
-      <legend>主题</legend>
-      {allThemes.map(
-        (v) => <a class={`chip ${filter.theme === v ? 'on' : ''}`} href={link(Astro, 'theme', v)}>{v}</a>,
-      )}
-    </fieldset>
-    <fieldset>
-      <legend>词牌</legend>
-      {cipai.map(
-        (c) => <a class={`chip ${filter.cipai === c.id ? 'on' : ''}`} href={link(Astro, 'cipai', c.id)}>{c.data.name}</a>,
-      )}
-    </fieldset>
-    <fieldset>
-      <legend>教材</legend>
-      {['小学', '初中', '高中'].map(
-        (v) => <a class={`chip ${filter.syllabus === v ? 'on' : ''}`} href={link(Astro, 'syllabus', v)}>{v}必背</a>,
-      )}
-    </fieldset>
-    <fieldset>
-      <legend>作者</legend>
-      {poets.map(
-        (p) => <a class={`chip ${filter.author === p.id ? 'on' : ''}`} href={link(Astro, 'author', p.id)}>{p.data.name}</a>,
-      )}
-    </fieldset>
+    {
+      facets.map((f) => (
+        <fieldset id={f.key}>
+          <legend>{f.label}</legend>
+          {f.values.map((v) => (
+            <a
+              class="chip"
+              href={`/browse?${f.key}=${encodeURIComponent(v.value)}`}
+              data-key={f.key}
+              data-value={v.value}
+            >
+              {v.label}
+            </a>
+          ))}
+        </fieldset>
+      ))
+    }
   </div>
 
-  {
-    active.length > 0 && (
-      <p class="active">
-        当前条件：{active.map(([k, v]) => <span class="pill">{k} = {v}</span>)}
-        <a href="/browse">清除全部</a>
-      </p>
-    )
-  }
+  <p class="active" id="activeStrip" hidden></p>
+
+  <p class="empty" id="emptyAll" hidden>
+    这些条件组合下暂时没有精编内容。换一个组合试试，或去<a href="/search">检索</a>。
+  </p>
 
   {
-    dynasties.length === 0 ? (
-      <p class="empty">这些条件组合下暂时没有精编内容。换一个组合试试，或去<a href="/search">检索</a>。</p>
-    ) : (
-      dynasties.map((dy) => (
-        <section class="dynasty">
-          <h2>{dy}</h2>
-          {[...tree.get(dy)!.entries()].map(([au, list]) => (
-            <div class="branch">
-              <h3>
-                <a href={`/poets/${authorId(list[0])}`}>{au}</a>
-                <span class="count">{list.length} 首</span>
-              </h3>
-              <ul>
-                {list.map((p) => (
-                  <li>
-                    <a href={`/poems/${p.id}`}>{p.data.title}</a>
-                    <span class="meta"> {p.data.form}{p.data.cipai ? ` · ${p.data.cipai}` : ''}{p.data.syllabus?.required ? ' · 教材必背' : ''}</span>
-                    {p.data.status === 'draft' && <span class="pill warn">待校对</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      ))
-    )
+    dynasties.map((dy) => (
+      <section class="dynasty" data-dynasty={dy}>
+        <h2>{dy}</h2>
+        {[...tree.get(dy)!.entries()].map(([au, list]) => (
+          <div class="branch" data-author={authorId(list[0])}>
+            <h3>
+              <a href={`/poets/${authorId(list[0])}`}>{au}</a>
+              <span class="count">{list.length} 首</span>
+            </h3>
+            <ul>
+              {list.map((p) => (
+                <li
+                  class="poem"
+                  data-dynasty={p.data.dynasty}
+                  data-author={authorId(p)}
+                  data-form={p.data.form}
+                  data-themes={(p.data.themeTags ?? []).join('|')}
+                  data-cipai={p.data.cipai ?? ''}
+                  data-syllabus={p.data.syllabus?.stage ?? ''}
+                >
+                  <a href={`/poems/${p.id}`}>{p.data.title}</a>
+                  <span class="meta">
+                    {' '}{p.data.form}{p.data.cipai ? ` · ${cipaiName(p.data.cipai)}` : ''}{p.data.syllabus?.required ? ' · 教材必背' : ''}
+                  </span>
+                  {p.data.status === 'draft' && <span class="pill warn">待校对</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))
   }
 </Layout>
 
 <script>
-  // 无客户端脚本：筛选全部走服务端渲染的链接，保证键盘与无脚本环境可用
+  /**
+   * 静态站没有服务端：`/browse?dynasty=唐` 的查询串在构建时不存在。
+   * 所以服务端渲染全部条目，浏览器读地址栏后再隐藏不匹配的。
+   * 这样链接可分享、可后退，无脚本时也看得到全部。
+   */
+  const KEYS = ['dynasty', 'form', 'theme', 'cipai', 'syllabus', 'author'];
+  const root = document.querySelector('.filters');
+  const state: Record<string, string> = {};
+
+  const readUrl = () => {
+    const p = new URLSearchParams(location.search);
+    for (const k of KEYS) state[k] = p.get(k) ?? '';
+  };
+
+  const buildUrl = (s: Record<string, string>) => {
+    const p = new URLSearchParams();
+    for (const k of KEYS) if (s[k]) p.set(k, s[k]);
+    const qs = p.toString();
+    return '/browse' + (qs ? '?' + qs : '');
+  };
+
+  /** 点已选中的胶囊＝取消它，所以 href 要预先算成取反后的地址 */
+  const toggleUrl = (key: string, value: string) =>
+    buildUrl({ ...state, [key]: state[key] === value ? '' : value });
+
+  const matches = (el: HTMLElement) => {
+    const d = el.dataset;
+    if (state.dynasty && d.dynasty !== state.dynasty) return false;
+    if (state.author && d.author !== state.author) return false;
+    if (state.form && d.form !== state.form) return false;
+    if (state.cipai && d.cipai !== state.cipai) return false;
+    if (state.syllabus && d.syllabus !== state.syllabus) return false;
+    if (state.theme && !(d.themes ?? '').split('|').includes(state.theme)) return false;
+    return true;
+  };
+
+  const labelOf = (key: string, value: string) => {
+    const chip = document.querySelector(`.chip[data-key="${key}"][data-value="${CSS.escape(value)}"]`);
+    return chip ? chip.textContent!.trim() : value;
+  };
+
+  const apply = () => {
+    document.querySelectorAll<HTMLAnchorElement>('.chip[data-key]').forEach((chip) => {
+      const key = chip.dataset.key!;
+      const value = chip.dataset.value!;
+      chip.classList.toggle('on', state[key] === value);
+      chip.setAttribute('href', toggleUrl(key, value));
+    });
+
+    let total = 0;
+    document.querySelectorAll<HTMLElement>('li.poem').forEach((li) => {
+      const ok = matches(li);
+      li.hidden = !ok;
+      if (ok) total += 1;
+    });
+
+    document.querySelectorAll<HTMLElement>('section.dynasty').forEach((sec) => {
+      let secCount = 0;
+      sec.querySelectorAll<HTMLElement>('.branch').forEach((br) => {
+        const n = br.querySelectorAll<HTMLElement>('li.poem:not([hidden])').length;
+        br.hidden = n === 0;
+        const count = br.querySelector('.count');
+        if (count) count.textContent = `${n} 首`;
+        secCount += n;
+      });
+      sec.hidden = secCount === 0;
+    });
+
+    const active = KEYS.filter((k) => state[k]);
+    const strip = document.getElementById('activeStrip');
+    if (strip) {
+      strip.hidden = active.length === 0;
+      strip.textContent = '';
+      if (active.length) {
+        strip.append('当前条件：');
+        for (const k of active) {
+          const pill = document.createElement('span');
+          pill.className = 'pill';
+          pill.textContent = labelOf(k, state[k]);
+          strip.append(pill);
+        }
+        const clear = document.createElement('a');
+        clear.href = '/browse';
+        clear.textContent = '清除全部';
+        clear.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          for (const k of KEYS) state[k] = '';
+          history.pushState(null, '', '/browse');
+          apply();
+        });
+        strip.append(clear);
+      }
+    }
+
+    const count = document.getElementById('resultCount');
+    if (count) count.textContent = String(total);
+    const empty = document.getElementById('emptyAll');
+    if (empty) empty.hidden = total > 0;
+  };
+
+  root?.addEventListener('click', (ev) => {
+    const chip = (ev.target as HTMLElement).closest<HTMLAnchorElement>('.chip[data-key]');
+    if (!chip) return;
+    ev.preventDefault();
+    const key = chip.dataset.key!;
+    const value = chip.dataset.value!;
+    state[key] = state[key] === value ? '' : value;
+    history.pushState(null, '', buildUrl(state));
+    apply();
+  });
+
+  window.addEventListener('popstate', () => {
+    readUrl();
+    apply();
+  });
+
+  readUrl();
+  apply();
 </script>
 
 <style>
@@ -167,6 +249,7 @@ function link(key: string, value: string) {
     flex-wrap: wrap;
     gap: 0.3rem;
     align-items: center;
+    scroll-margin-top: 4rem;
   }
   legend {
     font-size: 0.78rem;
@@ -196,6 +279,9 @@ function link(key: string, value: string) {
   .active {
     font-size: 0.86rem;
     color: var(--ink-faint);
+  }
+  .active .pill {
+    margin-right: 0.35rem;
   }
   .dynasty h2 {
     margin-bottom: 0.4rem;
