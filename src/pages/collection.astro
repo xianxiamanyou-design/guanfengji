@@ -23,7 +23,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   <section>
     <h2>我写的作品</h2>
     <ul id="drafts" class="list"></ul>
-    <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write">写诗</a>写一篇试试。</p>
+    <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write" data-nav-key="write">写诗</a>写一篇试试。</p>
     <p>
       <button type="button" class="btn" id="exportAll">导出全部（Markdown 文件）</button>
     </p>

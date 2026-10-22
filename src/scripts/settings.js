@@ -82,38 +82,42 @@
     });
   }
 
+  function applyScale(s) {
+    var n = Number(s);
+    document.documentElement.style.fontSize =
+      n !== 1 && SCALES.indexOf(n) >= 0 ? 'calc(clamp(15px, 0.55vw + 13.4px, 18px) * ' + n + ')' : '';
+  }
+
+  /** 字号与导航名只依赖同步的 localStorage，不能等背景图的 IndexedDB promise */
+  function restoreUI() {
+    applyScale(localStorage.getItem(LS.scale) || '1');
+    var names = {};
+    try {
+      names = JSON.parse(localStorage.getItem(LS.nav) || '{}');
+    } catch (e) {
+      names = {};
+    }
+    var links = document.querySelectorAll('[data-nav-key]');
+    for (var i = 0; i < links.length; i++) {
+      var k = links[i].getAttribute('data-nav-key');
+      if (k && names[k]) links[i].textContent = names[k];
+    }
+    if (names.site) {
+      var b = document.querySelector('[data-nav-override="site"]');
+      if (b) b.textContent = names.site;
+    }
+  }
+
   function restore() {
+    restoreUI();
     var choice = localStorage.getItem(LS.bg) || 'xishan';
-    var done;
     if (choice === 'custom') {
-      done = applyCustom().then(function (ok) {
+      return applyCustom().then(function (ok) {
         if (!ok) applyBuiltin('xishan');
       });
-    } else {
-      applyBuiltin(choice);
-      done = Promise.resolve();
     }
-    return done.then(function () {
-      var s = Number(localStorage.getItem(LS.scale) || '1');
-      if (s !== 1 && SCALES.indexOf(s) >= 0) {
-        document.documentElement.style.fontSize = 'calc(clamp(15px, 0.55vw + 13.4px, 18px) * ' + s + ')';
-      }
-      var names = {};
-      try {
-        names = JSON.parse(localStorage.getItem(LS.nav) || '{}');
-      } catch (e) {
-        names = {};
-      }
-      var links = document.querySelectorAll('[data-nav-key]');
-      for (var i = 0; i < links.length; i++) {
-        var k = links[i].getAttribute('data-nav-key');
-        if (k && names[k]) links[i].textContent = names[k];
-      }
-      if (names.site) {
-        var b = document.querySelector('[data-nav-override="site"]');
-        if (b) b.textContent = names.site;
-      }
-    });
+    applyBuiltin(choice);
+    return Promise.resolve();
   }
 
   function setStatus(msg, bad) {
@@ -220,7 +224,7 @@
       scaleSel.value = String(SCALES.indexOf(cur) >= 0 ? cur : 1);
       scaleSel.addEventListener('change', function () {
         localStorage.setItem(LS.scale, scaleSel.value);
-        location.reload();
+        applyScale(scaleSel.value);
       });
     }
   }
@@ -230,4 +234,9 @@
   } else {
     wire();
   }
+
+  // 从往返缓存（bfcache）恢复时，内联字号可能被还原，重贴一次
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) restoreUI();
+  });
 })();
