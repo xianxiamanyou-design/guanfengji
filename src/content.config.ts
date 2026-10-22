@@ -45,7 +45,7 @@ const poems = defineCollection({
   schema: z.object({
     title: z.string(),
     dynasty: z.string(),
-    author: reference({ collection: 'poets' }),
+    author: reference('poets'),
     /** 体裁：诗 / 词 / 曲 / 乐府 / 诗经 / 楚辞 */
     form: z.string(),
     cipai: z.string().optional(),

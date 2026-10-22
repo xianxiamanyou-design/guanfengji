@@ -34,11 +34,11 @@ const q = Astro.url.searchParams.get('q') ?? '';
 </Layout>
 
 <script>
-  const idx = JSON.parse(document.getElementById('page-data').textContent);
-  const input = document.getElementById('q');
-  const list = document.getElementById('results');
-  const count = document.getElementById('count');
-  const empty = document.getElementById('empty');
+  const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
+  const input = document.getElementById('q') as HTMLInputElement | null;
+  const list = document.getElementById('results')!;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
 
   function norm(s: string) {
     return (s ?? '').toLowerCase().replace(/[\s，。、；：？！「」『』（）()《》·\-—]/g, '');
@@ -48,7 +48,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
     const q = norm(raw);
     if (!q) return [];
     return idx
-      .map((p) => {
+      .map((p: any) => {
         const hay = norm([p.title, p.author, p.dynasty, p.form, p.tags.join(''), p.lines].join(''));
         if (!hay.includes(q)) return null;
         let score = 0;

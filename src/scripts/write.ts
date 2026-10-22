@@ -72,7 +72,6 @@ export function initWrite() {
   let book: RhymeBookKey = 'pingshui';
   let sentence = '';
   let selectedChar = '';
-  let selectedIsFinal = true;
   let request = '';
   let requestTags: string[] = [];
   let manualLock = false;
@@ -170,7 +169,6 @@ export function initWrite() {
 
   function selectChar(ch: string, isFinal: boolean) {
     selectedChar = ch;
-    selectedIsFinal = isFinal;
     manualLock = true;
     rhymeInput.value = ch;
     renderStrip();
@@ -188,7 +186,6 @@ export function initWrite() {
     }
     if (!selectedChar && finalChar) {
       selectedChar = finalChar;
-      selectedIsFinal = true;
       rhymeInput.value = finalChar;
     }
     renderStrip();
@@ -335,6 +332,8 @@ export function initWrite() {
 
   type Scored<T> = { item: T; score: number; why: string[] };
 
+  const isImagery = (x: Imagery | Allusion): x is Imagery => 'aliases' in x;
+
   function score(item: Imagery | Allusion) {
     const why: string[] = [];
     let s = 0;
@@ -405,9 +404,8 @@ export function initWrite() {
       return;
     }
     for (const r of rows) {
-      const isImagery = 'aliases' in r.item;
-      const sub = isImagery ? r.item.literal.slice(0, 40) : r.item.book;
-      const example = isImagery && r.item.examples.length ? `${r.item.examples[0].line} —— ${r.item.examples[0].poet}` : undefined;
+      const sub = isImagery(r.item) ? r.item.literal.slice(0, 40) : r.item.book;
+      const example = isImagery(r.item) && r.item.examples.length ? `${r.item.examples[0].line} —— ${r.item.examples[0].poet}` : undefined;
       host.append(recRow(r.item.name, r.item.href, sub, r.why, example));
     }
   }

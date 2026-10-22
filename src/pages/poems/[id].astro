@@ -278,12 +278,12 @@ const statusLabel: Record<string, string> = {
 <script>
   document.getElementById('glossToggle')?.addEventListener('change', (e) => {
     const box = document.getElementById('glossBox');
-    if (box) box.hidden = !(e.target).checked;
+    if (box) box.hidden = !(e.target as HTMLInputElement).checked;
   });
 
   const fav = document.getElementById('favBtn');
   if (fav) {
-    const id = fav.dataset.fav;
+    const id = fav.dataset.fav ?? '';
     const key = 'gfj.favorites';
     const load = () => JSON.parse(localStorage.getItem(key) ?? '[]');
     const paint = (list: string[]) => {
@@ -294,7 +294,7 @@ const statusLabel: Record<string, string> = {
     paint(load());
     fav.addEventListener('click', () => {
       const list = load();
-      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      const next = list.includes(id) ? list.filter((x: string) => x !== id) : [...list, id];
       localStorage.setItem(key, JSON.stringify(next));
       paint(next);
     });
@@ -303,7 +303,7 @@ const statusLabel: Record<string, string> = {
   document.querySelectorAll('.embed-cover').forEach((btn) => {
     btn.addEventListener('click', () => {
       const wrap = document.createElement('iframe');
-      wrap.src = `https://player.bilibili.com/player.html?bvid=${btn.dataset.bvid}&autoplay=0&danmaku=0`;
+      wrap.src = `https://player.bilibili.com/player.html?bvid=${(btn as HTMLElement).dataset.bvid}&autoplay=0&danmaku=0`;
       wrap.allowFullscreen = true;
       wrap.loading = 'lazy';
       wrap.className = 'embed-frame';

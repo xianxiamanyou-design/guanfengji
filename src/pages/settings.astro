@@ -76,15 +76,15 @@ import { site, backgrounds, navDefaults } from '../site.config';
 <script>
   const KEY = 'gfj.nav';
   const load = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
-  document.querySelectorAll('[data-nav-input]').forEach((el) => {
-    const k = el.getAttribute('data-nav-input');
+  document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
+    const k = el.getAttribute('data-nav-input') ?? '';
     const saved = load()[k];
     if (saved) el.value = saved;
   });
   document.getElementById('saveNav')?.addEventListener('click', () => {
-    const out= {};
-    document.querySelectorAll('[data-nav-input]').forEach((el) => {
-      const k = el.getAttribute('data-nav-input');
+    const out: Record<string, string> = {};
+    document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
+      const k = el.getAttribute('data-nav-input') ?? '';
       const v = el.value.trim();
       if (v) out[k] = v;
     });
