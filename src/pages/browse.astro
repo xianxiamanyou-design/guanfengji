@@ -38,7 +38,7 @@ const facets = [
   { key: 'form', label: '体裁', values: allForms.map((v) => ({ value: v, label: v })) },
   { key: 'theme', label: '主题', values: allThemes.map((v) => ({ value: v, label: v })) },
   { key: 'cipai', label: '词牌', values: cipai.map((c) => ({ value: c.id, label: c.data.name })) },
-  { key: 'syllabus', label: '教材', values: ['小学', '初中', '高中'].map((v) => ({ value: v, label: `${v}必背` })) },
+  { key: 'syllabus', label: '教材', values: ['高中', '初中', '小学'].map((v) => ({ value: v, label: `${v}必背` })) },
   { key: 'author', label: '作者', values: poets.map((p) => ({ value: p.id, label: p.data.name })) },
 ];
 ---
