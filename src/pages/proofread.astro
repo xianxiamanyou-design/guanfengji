@@ -29,7 +29,7 @@ const rPartial = matchSyllabus(bucketPartial, contentPoems);
 /** 作者对不上的匹配只进「需人工核对」，不算进覆盖率 */
 const covered = (m: typeof rPoem.matches) => m.filter((x) => x.authorOk).length;
 
-const stageOrder = ['小学', '初中', '高中'];
+const stageOrder = ['高中', '初中', '小学'];
 const todo = [...rPoem.unmatched]
   .sort((a, b) => stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage))
   .slice(0, 30);
