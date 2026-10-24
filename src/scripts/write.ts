@@ -1047,23 +1047,43 @@ export function initWrite() {
 
     const chips = document.createElement('div');
     chips.className = 'inspire-chips';
-    const addChip = (href: string, name: string, kind: string) => {
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = name;
+    const addChip = (href: string, name: string, kind: string, detailText: string) => {
+      const box = document.createElement('div');
+      box.className = 'inspire-item';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'inspire-chip';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = name;
       const span = document.createElement('span');
       span.className = 'kind';
       span.textContent = kind;
-      a.append(span);
-      chips.append(a);
+      btn.append(span);
+
+      const detail = document.createElement('p');
+      detail.className = 'inspire-detail';
+      detail.hidden = true;
+      detail.append(document.createTextNode(detailText.slice(0, 96) + (detailText.length > 96 ? '…' : ' ')));
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = '看完整词条 →';
+      detail.append(link);
+
+      btn.addEventListener('click', () => {
+        const open = detail.hidden;
+        detail.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      box.append(btn, detail);
+      chips.append(box);
     };
-    for (const x of imagery) addChip(x.href, x.name, '意象');
-    if (allusion) addChip(allusion.href, allusion.name, '典故');
+    for (const x of imagery) addChip(x.href, x.name, '意象', x.poetic);
+    if (allusion) addChip(allusion.href, allusion.name, '典故', allusion.meaning);
     inspireOut.append(chips);
 
     const note = document.createElement('p');
     note.className = 'meta';
-    note.textContent = '只是引子：点开词条看例句和依据，用不用、怎么用都由你定。';
+    note.textContent = '只是引子：点词看一句释义，用不用、怎么用都由你定。';
     inspireOut.append(note);
   }
 
@@ -1167,13 +1187,18 @@ export function initWrite() {
     ctx.fillStyle = 'rgba(168, 60, 44, 0.6)';
     ctx.fillRect(W / 2 - 26, byline ? 336 : 312, 52, 2);
 
-    const bodySize = lines.length > 12 ? Math.max(30, Math.floor((46 * 12) / lines.length)) : 46;
+    const truncated = lines.length > 20;
+    const shown = truncated ? [...lines.slice(0, 19), '……'] : lines;
+    const bodySize = Math.min(46, Math.max(20, Math.floor(860 / (shown.length * 1.72))));
     const lineH = Math.round(bodySize * 1.72);
-    const totalH = lines.length * lineH;
-    const startY = Math.max(430, 660 - totalH / 2 + bodySize);
+    const totalH = shown.length * lineH;
+    const startY = Math.max(
+      410 + bodySize,
+      Math.min(660 - totalH / 2 + bodySize, 1290 - totalH),
+    );
     ctx.fillStyle = '#26221c';
     ctx.font = `400 ${bodySize}px ${kai}`;
-    lines.forEach((line, i) => {
+    shown.forEach((line, i) => {
       ctx.fillText(line, W / 2, startY + i * lineH);
     });
 
@@ -1196,6 +1221,8 @@ export function initWrite() {
     ctx.fillStyle = 'rgba(70, 60, 46, 0.5)';
     ctx.font = `400 20px ${serif}`;
     ctx.fillText('写于本地 · 未上传', sealX - 26, sealY + 84);
+
+    return { truncated };
   }
 
   $('shareCard')!.addEventListener('click', async () => {
@@ -1206,8 +1233,10 @@ export function initWrite() {
     }
     if (!cardDialog.open) cardDialog.showModal();
     cardNote.textContent = '正在生成…';
-    await drawCard();
-    cardNote.textContent = '图片在你这台设备上生成，不会上传。';
+    const result = await drawCard();
+    cardNote.textContent = result?.truncated
+      ? '这首诗较长，诗笺只排了前 19 句；完整作品仍在正文与导出里。图片在本机生成，不会上传。'
+      : '图片在你这台设备上生成，不会上传。';
   });
 
   $('cardClose')!.addEventListener('click', () => cardDialog.close());

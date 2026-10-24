@@ -64,6 +64,11 @@ const counts = {
     )
   }
 
+  <section class="note-box resume" id="resumeWrite" hidden>
+    <p class="kicker">接着上次写</p>
+    <p><a id="resumeLink" href="/write" data-nav-key="write">继续写</a></p>
+  </section>
+
   <section>
     <h2>从哪儿进去</h2>
     <div class="facets">
@@ -153,6 +158,20 @@ const counts = {
     if (!idx.length) return;
     location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}`;
   });
+
+  const resume = document.getElementById('resumeWrite');
+  const resumeLink = document.getElementById('resumeLink');
+  try {
+    const work = JSON.parse(localStorage.getItem('gfj.workbench') || 'null');
+    if (work && String(work.text || '').trim()) {
+      const title = work.title ? '《' + work.title + '》' : '一篇未命名的草稿';
+      const first = String(work.text).split(/\n|。|！|？|；/).find((s: string) => s.trim());
+      resumeLink!.textContent = `继续写 ${title}${first ? ' · ' + first.trim().slice(0, 14) : ''} →`;
+      resume!.hidden = false;
+    }
+  } catch {
+    /* 浏览器不给读存储时，不显示这张卡片 */
+  }
 </script>
 
 <style>
@@ -280,6 +299,22 @@ const counts = {
   }
   .note-box {
     margin-top: 0.8rem;
+  }
+  .resume {
+    margin: 0 0 2rem;
+    padding: 0.8rem 1rem;
+  }
+  .resume .kicker {
+    margin: 0 0 0.15rem;
+    color: var(--seal-red);
+  }
+  .resume p {
+    margin: 0;
+  }
+  .resume a {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    text-decoration: none;
   }
   .lex-groups {
     display: grid;
