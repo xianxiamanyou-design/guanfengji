@@ -13,6 +13,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     这里的东西只存在你这台设备的浏览器里，不经过服务器。
     <strong>清除浏览器数据会把它们全部删掉</strong>，所以出门前记得「导出」。
   </p>
+  <p class="meta" id="collectionStats"></p>
 
   <section>
     <h2>收藏的诗</h2>
@@ -65,6 +66,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
         localStorage.setItem(favKey, JSON.stringify(rest));
         li.remove();
         favEmpty.hidden = rest.length > 0;
+        updateStats();
       });
       li.append(a, rm);
       favs.append(li);
@@ -74,8 +76,41 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   const drafts = document.getElementById('drafts')!;
   const draftEmpty = document.getElementById('draftEmpty')!;
   const draftStatus = document.getElementById('draftStatus')!;
+  const collectionStats = document.getElementById('collectionStats')!;
 
   const readDrafts = (): any[] => read(draftKey);
+
+  function updateStats() {
+    const favN = read(favKey).length;
+    const dl = readDrafts();
+    const chars = dl.reduce(
+      (n: number, d: any) => n + (((d.text || '').match(/[\u4e00-\u9fff]/g) || []).length),
+      0,
+    );
+    collectionStats.textContent = `收藏 ${favN} 首 · 自作 ${dl.length} 篇 · 共 ${chars} 字`;
+  }
+
+  function continueDraft(d: any) {
+    try {
+      const cur = JSON.parse(localStorage.getItem('gfj.workbench') || 'null');
+      if (cur && String(cur.text || '').trim() && cur.text !== d.text) {
+        if (!window.confirm('写作台里还有一篇没保存的草稿，载入这篇会覆盖它。继续？')) return;
+      }
+      localStorage.setItem(
+        'gfj.workbench',
+        JSON.stringify({
+          title: d.title || '',
+          text: d.text || '',
+          author: d.author || '',
+          date: d.date || '',
+          at: Date.now(),
+        }),
+      );
+      location.href = '/write';
+    } catch {
+      draftStatus.textContent = '载入写作台失败，请重试。';
+    }
+  }
 
   function draftToMd(d: any) {
     var lines = ['### ' + (d.title || '无题'), ''];
@@ -204,10 +239,22 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       var when = d.date ? d.date + ' · ' : '';
       var at = new Date(d.at).toLocaleDateString('zh-CN');
       var edited = d.updatedAt && d.updatedAt > d.at ? ' · 改于 ' + new Date(d.updatedAt).toLocaleDateString('zh-CN') : '';
-      span.textContent = ' ' + who + when + d.text.slice(0, 40) + (d.text.length > 40 ? '…' : '') + '（存于 ' + at + edited + '）';
+      var chars = ((d.text || '').match(/[\u4e00-\u9fff]/g) || []).length;
+      var clauses = (d.text || '').split(/[\n。！？；!?;，,、：:]+/).filter((s: string) => /[\u4e00-\u9fff]/.test(s)).length;
+      var snippet = d.text.slice(0, 36).replace(/\s+/g, ' ');
+      span.textContent =
+        ' ' + who + when + clauses + ' 句 · ' + chars + ' 字 · ' + snippet +
+        (d.text.length > 36 ? '…' : '') + '（存于 ' + at + edited + '）';
 
       const actions = document.createElement('span');
       actions.className = 'actions';
+
+      const cont = document.createElement('button');
+      cont.type = 'button';
+      cont.className = 'rm';
+      cont.textContent = '继续写';
+      cont.title = '带到写诗工作台，接着用韵脚和词表';
+      cont.addEventListener('click', () => continueDraft(d));
 
       const edit = document.createElement('button');
       edit.type = 'button';
@@ -233,10 +280,11 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
         draftStatus.textContent = '已导出这一篇。';
       });
 
-      actions.append(edit, rm, out);
+      actions.append(cont, edit, rm, out);
       li.append(strong, span, actions);
       drafts.append(li);
     });
+    updateStats();
   }
 
   renderDrafts();
