@@ -115,6 +115,11 @@ export function initWrite() {
   const clock = (ts: number) =>
     new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
 
+  const todayValue = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
   function setStatus(text: string, kind?: 'saving' | 'saved') {
     draftStatus.textContent = text;
     draftStatus.classList.toggle('is-saving', kind === 'saving');
@@ -134,7 +139,8 @@ export function initWrite() {
   function restoreWorkbench() {
     try {
       const saved = JSON.parse(localStorage.getItem(WORK_KEY) || 'null');
-      if (!saved || !String(saved.text ?? '').trim()) return false;
+      const hasContent = String(saved?.text ?? '').trim() || String(saved?.title ?? '').trim();
+      if (!saved || !hasContent) return false;
       titleInput.value = saved.title ?? '';
       bodyInput.value = saved.text ?? '';
       authorInput.value = saved.author ?? '';
@@ -202,7 +208,7 @@ export function initWrite() {
     titleInput.value = '';
     bodyInput.value = '';
     authorInput.value = '';
-    dateInput.value = '';
+    dateInput.value = todayValue();
     localStorage.removeItem(WORK_KEY);
     sentence = '';
     sentenceStart = 0;
@@ -216,6 +222,7 @@ export function initWrite() {
     rhymeStatus.textContent = '';
     clauses = [];
     renderStats();
+    renderUsedLex();
     renderStrip();
     renderRhymeMap();
     recommend();
@@ -1300,10 +1307,7 @@ export function initWrite() {
 
   if (!restored) {
     setStatus('写完会自动存在这台设备上');
-    if (!dateInput.value) {
-      const d = new Date();
-      dateInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
+    if (!dateInput.value) dateInput.value = todayValue();
   }
   refreshAll(true);
   recommend();
