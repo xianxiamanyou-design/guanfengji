@@ -1,6 +1,7 @@
 /**
  * 写诗工作台的全部客户端逻辑。
- * 页面只负责结构与样式，这里负责：当前句跟随、改字押韵、意象典故推荐、草稿保存、深链带入。
+ * 页面只负责结构与样式，这里负责：自动保存与恢复、当前句跟随、全篇韵脚、
+ * 改字押韵、意象典故推荐、起兴、诗笺导出、深链带入。
  */
 import { RhymeEngine, rhymeCharOf, RHYME_BOOKS } from './rhyme';
 import type { RhymeBookKey } from './rhyme';
@@ -36,8 +37,12 @@ type Payload = {
   poemRelated: Record<string, { title: string; imagery: string[]; allusions: string[] }>;
 };
 
+type RhymeUnit = { id: string; label: string; tone: string; chars: string };
+type Clause = { text: string; start: number; end: number; final: string; chars: number };
+
 const CJK = /[\u4e00-\u9fff]/;
-const BREAK = /[\n。！？；;]/;
+const BREAK = /[\n。！？；;!?]/;
+const WORK_KEY = 'gfj.workbench';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
@@ -60,6 +65,7 @@ export function initWrite() {
   const draftStatus = $('draftStatus')!;
   const strip = $('sentenceStrip')!;
   const hint = $('sentenceHint')!;
+  const sentenceActions = $('sentenceActions')!;
   const rhymeInput = $<HTMLInputElement>('rhymeInput')!;
   const rhymeOut = $('rhymeOut')!;
   const rhymeStatus = $('rhymeStatus')!;
@@ -67,6 +73,20 @@ export function initWrite() {
   const recAllusion = $<HTMLUListElement>('recAllusion')!;
   const recNote = $('recNote')!;
   const preselectBox = $('preselectBox')!;
+  const assistant = $('assistant')!;
+  const statLines = $('statLines')!;
+  const statChars = $('statChars')!;
+  const statForm = $('statForm')!;
+  const lineMap = $('lineMap')!;
+  const rhymeMapList = $<HTMLOListElement>('rhymeMapList')!;
+  const rhymeMapNote = $('rhymeMapNote')!;
+  const rhymeMapSummary = $('rhymeMapSummary')!;
+  const inspireOut = $('inspireOut')!;
+  const cardDialog = $<HTMLDialogElement>('cardDialog')!;
+  const cardCanvas = $<HTMLCanvasElement>('cardCanvas')!;
+  const cardNote = $('cardNote')!;
+  const focusBtn = $<HTMLButtonElement>('focusBtn')!;
+  const newDraftBtn = $<HTMLButtonElement>('newDraft')!;
 
   const engine = new RhymeEngine();
   let book: RhymeBookKey = 'pingshui';
@@ -79,26 +99,231 @@ export function initWrite() {
   /** 深链带入的条目强制排第一 */
   const boost = { imagery: '', allusion: '' };
 
-  /* ---------- 草稿 ---------- */
+  let clauses: Clause[] = [];
+  let rhymeMapToken = 0;
+  let rhymeMapTimer = 0;
+  let autoTimer = 0;
+  let newDraftTimer = 0;
+  let confirmNew = false;
+
+  /* ---------- 自动保存 ---------- */
+
+  const clock = (ts: number) =>
+    new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+
+  function setStatus(text: string, kind?: 'saving' | 'saved') {
+    draftStatus.textContent = text;
+    draftStatus.classList.toggle('is-saving', kind === 'saving');
+    draftStatus.classList.toggle('is-saved', kind === 'saved');
+  }
+
+  function snapshot() {
+    return {
+      title: titleInput.value,
+      text: bodyInput.value,
+      author: authorInput.value,
+      date: dateInput.value,
+      at: Date.now(),
+    };
+  }
+
+  function restoreWorkbench() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(WORK_KEY) || 'null');
+      if (!saved || !String(saved.text ?? '').trim()) return false;
+      titleInput.value = saved.title ?? '';
+      bodyInput.value = saved.text ?? '';
+      authorInput.value = saved.author ?? '';
+      dateInput.value = saved.date ?? '';
+      setStatus(`已恢复 ${clock(Number(saved.at) || Date.now())} 的草稿，接着写就行`, 'saved');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function scheduleAutosave() {
+    setStatus('正在保存…', 'saving');
+    window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(() => {
+      const snap = snapshot();
+      if (!snap.text.trim() && !snap.title.trim()) {
+        localStorage.removeItem(WORK_KEY);
+        setStatus('尚无草稿');
+        return;
+      }
+      try {
+        localStorage.setItem(WORK_KEY, JSON.stringify(snap));
+        setStatus(`已自动保存 ${clock(snap.at)}`, 'saved');
+      } catch {
+        setStatus('这台设备的浏览器不允许保存，请用「保存到诗集」或导出。');
+      }
+    }, 650);
+  }
 
   $('saveDraft')!.addEventListener('click', () => {
-    const title = titleInput.value.trim();
     const text = bodyInput.value.trim();
-    const author = authorInput.value.trim();
-    const date = dateInput.value;
     if (!text) {
-      draftStatus.textContent = '还没写内容，先写一句吧。';
+      setStatus('还没写内容，先写一句吧。');
       return;
     }
-    const list = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
-    list.unshift({ title, text, author, date, at: Date.now() });
-    localStorage.setItem('gfj.drafts', JSON.stringify(list.slice(0, 60)));
-    draftStatus.textContent = '已保存（只在这台设备的浏览器里，去「我的诗集」导出才不会丢）。';
+    const draft = {
+      title: titleInput.value.trim(),
+      text,
+      author: authorInput.value.trim(),
+      date: dateInput.value,
+      at: Date.now(),
+    };
+    try {
+      const list = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
+      list.unshift(draft);
+      localStorage.setItem('gfj.drafts', JSON.stringify(list.slice(0, 60)));
+      setStatus('已保存到诗集（仍只在这台设备里）', 'saved');
+    } catch {
+      setStatus('保存失败：浏览器存储空间可能满了，先去诗集页导出再试。');
+    }
   });
 
   $('toCollection')!.addEventListener('click', () => {
     location.href = '/collection';
   });
+
+  function clearDraft() {
+    titleInput.value = '';
+    bodyInput.value = '';
+    authorInput.value = '';
+    dateInput.value = '';
+    localStorage.removeItem(WORK_KEY);
+    sentence = '';
+    selectedChar = '';
+    manualLock = false;
+    lastAuto = '';
+    rhymeInput.value = '';
+    rhymeOut.innerHTML = '';
+    rhymeStatus.textContent = '';
+    clauses = [];
+    renderStats();
+    renderStrip();
+    renderRhymeMap();
+    recommend();
+    activateTab('sentence');
+    setStatus('已清空，写新的吧。');
+    bodyInput.focus();
+  }
+
+  newDraftBtn.addEventListener('click', () => {
+    const hasText = bodyInput.value.trim() || titleInput.value.trim() || authorInput.value.trim();
+    if (!hasText) {
+      clearDraft();
+      return;
+    }
+    if (!confirmNew) {
+      confirmNew = true;
+      newDraftBtn.textContent = '确认清空？';
+      window.clearTimeout(newDraftTimer);
+      newDraftTimer = window.setTimeout(() => {
+        confirmNew = false;
+        newDraftBtn.textContent = '新写一首';
+      }, 3000);
+      return;
+    }
+    confirmNew = false;
+    newDraftBtn.textContent = '新写一首';
+    clearDraft();
+  });
+
+  /* ---------- 分句与统计 ---------- */
+
+  function splitClauses(value: string): Clause[] {
+    const out: Clause[] = [];
+    const re = /[^\n。！？；!?;，,、：:]+/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(value))) {
+      const raw = m[0];
+      const text = raw.trim();
+      if (!CJK.test(text)) continue;
+      const lead = raw.length - raw.trimStart().length;
+      const start = m.index + lead;
+      out.push({
+        text,
+        start,
+        end: start + text.length,
+        final: rhymeCharOf(text),
+        chars: [...text].filter((c) => CJK.test(c)).length,
+      });
+    }
+    return out;
+  }
+
+  function renderStats() {
+    clauses = splitClauses(bodyInput.value);
+    const total = clauses.reduce((n, c) => n + c.chars, 0);
+    const lengths = clauses.map((c) => c.chars).filter((n) => n > 0);
+    const even = lengths.length > 0 && lengths.every((n) => n === lengths[0]);
+    const unit = lengths[0] ?? 0;
+
+    statLines.textContent = `${clauses.length} 句`;
+    statChars.textContent = `${total} 字`;
+    statForm.textContent = !lengths.length
+      ? '尚未落笔'
+      : even
+        ? unit === 5
+          ? '五言'
+          : unit === 7
+            ? '七言'
+            : `${unit} 言`
+        : '杂言';
+
+    lineMap.innerHTML = '';
+    lineMap.hidden = !clauses.length;
+    clauses.slice(0, 32).forEach((c, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'line-chip';
+      if (even) chip.classList.add('even');
+      chip.textContent = String(c.chars);
+      chip.title = `第 ${i + 1} 句：${c.text}`;
+      lineMap.append(chip);
+    });
+    if (clauses.length > 32) {
+      const more = document.createElement('span');
+      more.className = 'line-chip';
+      more.textContent = `+${clauses.length - 32}`;
+      lineMap.append(more);
+    }
+  }
+
+  /* ---------- 标签页 ---------- */
+
+  const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role="tab"]')];
+  const tabPanels: Record<string, string> = { sentence: 'tabSentence', rhyme: 'tabRhyme', lex: 'tabLex' };
+
+  function activateTab(name: 'sentence' | 'rhyme' | 'lex', focus = false) {
+    for (const btn of tabButtons) {
+      const on = btn.dataset.tab === name;
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focus) btn.focus();
+    }
+    for (const [key, id] of Object.entries(tabPanels)) {
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = key !== name;
+    }
+  }
+
+  for (const btn of tabButtons) {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab as 'sentence' | 'rhyme' | 'lex'));
+    btn.addEventListener('keydown', (e) => {
+      const i = tabButtons.indexOf(btn);
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabButtons.length;
+      if (e.key === 'ArrowLeft') next = (i - 1 + tabButtons.length) % tabButtons.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = tabButtons.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      activateTab(tabButtons[next].dataset.tab as 'sentence' | 'rhyme' | 'lex', true);
+    });
+  }
 
   /* ---------- 当前句 ---------- */
 
@@ -136,10 +361,12 @@ export function initWrite() {
     if (!sentence.trim()) {
       strip.hidden = true;
       hint.hidden = false;
+      sentenceActions.hidden = true;
       return;
     }
     strip.hidden = false;
     hint.hidden = true;
+    sentenceActions.hidden = false;
 
     const chars = [...sentence];
     const cjkIndexes = chars.map((c, i) => (CJK.test(c) ? i : -1)).filter((i) => i >= 0);
@@ -172,12 +399,13 @@ export function initWrite() {
     manualLock = true;
     rhymeInput.value = ch;
     renderStrip();
+    activateTab('rhyme');
     runRhyme(ch, isFinal);
   }
 
-  const refreshSentence = () => {
+  function refreshSentence(force = false) {
     const next = locateSentence().text;
-    if (next === sentence) return;
+    if (!force && next === sentence) return;
     sentence = next;
     const finalChar = rhymeCharOf(sentence);
     if (selectedChar && !sentence.includes(selectedChar)) {
@@ -197,16 +425,143 @@ export function initWrite() {
         runRhyme(finalChar, true);
       }
     }
-  };
+  }
 
   let sentenceTimer = 0;
-  const scheduleSentence = () => {
-    window.clearTimeout(sentenceTimer);
-    sentenceTimer = window.setTimeout(refreshSentence, 160);
-  };
+  function refreshAll(force = false) {
+    renderStats();
+    refreshSentence(force);
+    scheduleRhymeMap();
+  }
 
-  for (const ev of ['input', 'keyup', 'click', 'select', 'focus'] as const) {
-    bodyInput.addEventListener(ev, scheduleSentence);
+  function scheduleSentence() {
+    window.clearTimeout(sentenceTimer);
+    sentenceTimer = window.setTimeout(() => refreshAll(), 160);
+  }
+
+  /* ---------- 全篇韵脚 ---------- */
+
+  function scheduleRhymeMap() {
+    window.clearTimeout(rhymeMapTimer);
+    rhymeMapTimer = window.setTimeout(renderRhymeMap, 420);
+  }
+
+  async function renderRhymeMap() {
+    const token = ++rhymeMapToken;
+    rhymeMapList.innerHTML = '';
+    rhymeMapSummary.hidden = true;
+
+    if (clauses.length < 2) {
+      rhymeMapNote.textContent = '写两句以上，这里会按韵书列出每句末字的韵部，方便看哪几句押在一起。';
+      return;
+    }
+
+    const name = RHYME_BOOKS.find((b) => b.key === book)?.name ?? book;
+    rhymeMapNote.textContent = `正在按《${name}》对照每句末字…`;
+
+    try {
+      const finals = [...new Set(clauses.map((c) => c.final).filter(Boolean))];
+      const unitMap = new Map<string, RhymeUnit[]>();
+      await Promise.all(
+        finals.map(async (ch) => {
+          unitMap.set(ch, (await engine.unitsOf(ch, book)) as RhymeUnit[]);
+        }),
+      );
+      if (token !== rhymeMapToken) return;
+
+      const entries = clauses
+        .map((clause, index) => ({ clause, index, units: unitMap.get(clause.final) ?? [] }))
+        .filter((e) => e.clause.final);
+
+      const counts = new Map<string, number>();
+      for (const e of entries) {
+        for (const u of e.units) counts.set(u.id, (counts.get(u.id) ?? 0) + 1);
+      }
+      let anchorId = '';
+      let anchorCount = 0;
+      for (const [id, n] of counts) {
+        if (n > anchorCount) {
+          anchorId = id;
+          anchorCount = n;
+        }
+      }
+      if (anchorCount < 2) anchorId = '';
+      const anchorUnit = anchorId
+        ? entries.flatMap((e) => e.units).find((u) => u.id === anchorId)
+        : undefined;
+
+      const charCounts = new Map<string, number>();
+      for (const e of entries) charCounts.set(e.clause.final, (charCounts.get(e.clause.final) ?? 0) + 1);
+      const repeats = [...charCounts].filter(([, n]) => n > 1);
+
+      rhymeMapSummary.hidden = false;
+      rhymeMapSummary.classList.toggle('warn', repeats.length > 0);
+      const bits: string[] = [];
+      if (anchorUnit && anchorCount >= 2) {
+        bits.push(`同韵最多：《${name}》${anchorUnit.label}（${anchorUnit.tone}韵），共 ${anchorCount} 处`);
+      } else {
+        bits.push('还没有两句落在同一韵部');
+      }
+      if (repeats.length) {
+        bits.push(`韵脚重复：${repeats.map(([ch, n]) => `「${ch}」${n} 次`).join('、')}`);
+      }
+      rhymeMapSummary.textContent = bits.join(' · ');
+
+      for (const e of entries) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rm-row';
+        const same = !!anchorId && e.units.some((u) => u.id === anchorId);
+        if (same) btn.classList.add('same');
+        else if (anchorId && e.units.length) btn.classList.add('other');
+        btn.title = '跳到这一句，并查它的韵脚';
+
+        const no = document.createElement('span');
+        no.className = 'rm-no';
+        no.textContent = `第 ${e.index + 1} 句`;
+
+        const text = document.createElement('span');
+        text.className = 'rm-text';
+        text.textContent = e.clause.text;
+
+        const tail = document.createElement('span');
+        tail.className = 'rm-tail';
+        const dot = document.createElement('span');
+        dot.className = 'rm-dot';
+        const ch = document.createElement('span');
+        ch.className = 'rm-char';
+        ch.textContent = e.clause.final;
+        const label = document.createElement('span');
+        label.textContent = e.units.length ? e.units.map((u) => u.label).join(' / ') : '韵书未收';
+        tail.append(dot, ch, label);
+
+        btn.append(no, text, tail);
+        btn.addEventListener('click', () => focusClause(e.clause));
+        li.append(btn);
+        rhymeMapList.append(li);
+      }
+
+      rhymeMapNote.textContent = `每句末字按《${name}》对照。同一圆点颜色表示落在同一韵部；不判断该不该押，词曲韵位另论。`;
+    } catch {
+      if (token !== rhymeMapToken) return;
+      rhymeMapNote.textContent = '韵书数据没有加载成功。刷新页面再试；若仍失败，检查 /prosody/ 下的分片是否部署完整。';
+    }
+  }
+
+  function focusClause(c: Clause) {
+    bodyInput.focus();
+    bodyInput.setSelectionRange(c.start, c.end);
+    refreshAll(true);
+    activateTab('rhyme');
+    selectedChar = c.final;
+    manualLock = true;
+    rhymeInput.value = c.final;
+    renderStrip();
+    runRhyme(c.final, true);
+    if (matchMedia('(max-width: 62rem)').matches) {
+      assistant.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
   }
 
   /* ---------- 改字押韵 ---------- */
@@ -311,9 +666,19 @@ export function initWrite() {
     const ch = rhymeInput.value.trim().slice(-1);
     if (!ch) {
       setRhymeStatus('先输入一个句末字。');
+      activateTab('rhyme');
       return;
     }
     selectChar(ch, ch === rhymeCharOf(sentence));
+  });
+
+  $('rhymeThisBtn')!.addEventListener('click', () => {
+    const ch = rhymeCharOf(sentence);
+    if (!ch) {
+      setRhymeStatus('当前句还没有汉字。');
+      return;
+    }
+    selectChar(ch, true);
   });
 
   document.querySelectorAll<HTMLButtonElement>('.chip.book').forEach((btn) => {
@@ -323,6 +688,7 @@ export function initWrite() {
         b.setAttribute('aria-pressed', String(b === btn));
       });
       lastAuto = '';
+      scheduleRhymeMap();
       const ch = rhymeInput.value.trim().slice(-1) || rhymeCharOf(sentence);
       if (ch) runRhyme(ch, ch === rhymeCharOf(sentence));
     });
@@ -405,7 +771,10 @@ export function initWrite() {
     }
     for (const r of rows) {
       const sub = isImagery(r.item) ? r.item.literal.slice(0, 40) : r.item.book;
-      const example = isImagery(r.item) && r.item.examples.length ? `${r.item.examples[0].line} —— ${r.item.examples[0].poet}` : undefined;
+      const example =
+        isImagery(r.item) && r.item.examples.length
+          ? `${r.item.examples[0].line} —— ${r.item.examples[0].poet}`
+          : undefined;
       host.append(recRow(r.item.name, r.item.href, sub, r.why, example));
     }
   }
@@ -455,7 +824,9 @@ export function initWrite() {
       ),
     );
     const al = rank(
-      data.allusions.filter((x) => [x.name, ...x.variants, ...x.emotions, ...x.useTags, x.meaning, x.book].join('').includes(q)),
+      data.allusions.filter((x) =>
+        [x.name, ...x.variants, ...x.emotions, ...x.useTags, x.meaning, x.book].join('').includes(q),
+      ),
     );
     recNote.textContent = `词表里含「${q}」的：意象 ${im.length} 个、典故 ${al.length} 个。`;
     renderList(recImagery, im, '没有匹配的意象。换一个词，或点上面的要求。');
@@ -496,7 +867,9 @@ export function initWrite() {
 
     const cp = data.cipai.find((x) => x.id === preselect.cipai);
     if (cp) {
-      const pill = [...document.querySelectorAll<HTMLAnchorElement>('#cipaiRow .pill')].find((a) => a.textContent!.includes(cp.name));
+      const pill = [...document.querySelectorAll<HTMLAnchorElement>('#cipaiRow .pill')].find((a) =>
+        a.textContent!.includes(cp.name),
+      );
       pill?.classList.add('on');
       lines.push(`已带入词牌「${cp.name}」：本站只作参考，不校验格律。`);
     }
@@ -512,23 +885,293 @@ export function initWrite() {
     }
     preselectBox.append(box);
 
-    if (preselect.imagery || preselect.allusion) {
-      $('lexPanel')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (preselect.imagery || preselect.allusion || preselect.from) {
+      activateTab('lex');
+      if (matchMedia('(max-width: 62rem)').matches) {
+        assistant.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
     }
   }
 
+  /* ---------- 起兴 ---------- */
+
+  const CONSTRAINTS = ['五言四句', '七言四句', '写两句就够', '长短句，句数不限'];
+  let lastInspire = '';
+
+  function pick<T>(arr: T[]): T | undefined {
+    return arr.length ? arr[Math.floor(Math.random() * arr.length)] : undefined;
+  }
+
+  function shuffle<T>(arr: T[]): T[] {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function inspire() {
+    const pools = data.groups
+      .map((g) => ({
+        g,
+        im: data.imagery.filter((x) => [...x.emotions, ...x.useTags].some((t) => g.tags.includes(t))),
+        al: data.allusions.filter((x) => [...x.emotions, ...x.useTags].some((t) => g.tags.includes(t))),
+      }))
+      .filter((p) => p.im.length || p.al.length);
+
+    if (!pools.length) {
+      inspireOut.textContent = '词表还没有可用条目。';
+      return;
+    }
+
+    let pool = pick(pools)!;
+    for (let i = 0; i < 4 && pool.g.label === lastInspire; i++) pool = pick(pools)!;
+    lastInspire = pool.g.label;
+
+    const imagery = shuffle([...pool.im]).slice(0, 2);
+    const allusion = pick(pool.al);
+    const constraint = pick(CONSTRAINTS)!;
+
+    inspireOut.innerHTML = '';
+    const line = document.createElement('p');
+    line.className = 'inspire-line';
+    line.append(document.createTextNode('写「'));
+    const strong = document.createElement('strong');
+    strong.textContent = pool.g.label;
+    line.append(strong, document.createTextNode('」'));
+    const tag = document.createElement('span');
+    tag.className = 'constraint';
+    tag.textContent = constraint;
+    line.append(tag);
+    inspireOut.append(line);
+
+    const chips = document.createElement('div');
+    chips.className = 'inspire-chips';
+    const addChip = (href: string, name: string, kind: string) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = name;
+      const span = document.createElement('span');
+      span.className = 'kind';
+      span.textContent = kind;
+      a.append(span);
+      chips.append(a);
+    };
+    for (const x of imagery) addChip(x.href, x.name, '意象');
+    if (allusion) addChip(allusion.href, allusion.name, '典故');
+    inspireOut.append(chips);
+
+    const note = document.createElement('p');
+    note.className = 'meta';
+    note.textContent = '只是引子：点开词条看例句和依据，用不用、怎么用都由你定。';
+    inspireOut.append(note);
+  }
+
+  $('inspireBtn')!.addEventListener('click', inspire);
+
+  /* ---------- 诗笺 ---------- */
+
+  function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, start: number, family: string, weight = '700') {
+    let size = start;
+    do {
+      ctx.font = `${weight} ${size}px ${family}`;
+      if (ctx.measureText(text).width <= maxWidth || size <= 24) break;
+      size -= 2;
+    } while (size > 24);
+    return size;
+  }
+
+  function drawPaper(ctx: CanvasRenderingContext2D, W: number, H: number) {
+    ctx.fillStyle = '#f6f1e4';
+    ctx.fillRect(0, 0, W, H);
+
+    let seed = 20261025;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 1100; i++) {
+      const x = rand() * W;
+      const y = rand() * H;
+      const len = 2 + rand() * 10;
+      ctx.strokeStyle = `rgba(120, 105, 80, ${0.015 + rand() * 0.03})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len, y + (rand() - 0.5) * 2);
+      ctx.stroke();
+    }
+
+    const glow = ctx.createRadialGradient(W / 2, H * 0.32, 80, W / 2, H * 0.32, H * 0.8);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(150, 125, 90, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(52, 52, W - 104, H - 104);
+    ctx.strokeStyle = 'rgba(150, 125, 90, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(66, 66, W - 132, H - 132);
+  }
+
+  async function drawCard() {
+    const ctx = cardCanvas.getContext('2d');
+    if (!ctx) return;
+    const W = cardCanvas.width;
+    const H = cardCanvas.height;
+    const serif = '"Noto Serif SC", "Songti SC", serif';
+    const kai = '"LXGW WenKai", "Noto Serif SC", "Songti SC", serif';
+
+    try {
+      await Promise.all([
+        document.fonts.load('700 58px "Noto Serif SC"'),
+        document.fonts.load('400 30px "Noto Serif SC"'),
+        document.fonts.load('400 46px "LXGW WenKai"'),
+      ]);
+    } catch {
+      /* 字体没加载上就退回系统宋体，不影响出图 */
+    }
+
+    drawPaper(ctx, W, H);
+
+    const title = titleInput.value.trim() || '无题';
+    const author = authorInput.value.trim();
+    const date = dateInput.value ? dateInput.value.replaceAll('-', ' · ') : '';
+    const lines = splitClauses(bodyInput.value)
+      .map((c) => c.text)
+      .flatMap((line) => {
+        const chars = [...line];
+        if (chars.length <= 16) return [line];
+        const out: string[] = [];
+        for (let i = 0; i < chars.length; i += 16) out.push(chars.slice(i, i + 16).join(''));
+        return out;
+      });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    const titleSize = fitFont(ctx, title, W - 260, 58, serif);
+    ctx.fillStyle = '#2f2a23';
+    ctx.font = `700 ${titleSize}px ${serif}`;
+    ctx.fillText(title, W / 2, 236);
+
+    const byline = [author, date].filter(Boolean).join(' · ');
+    if (byline) {
+      ctx.fillStyle = 'rgba(70, 60, 46, 0.72)';
+      ctx.font = `400 30px ${serif}`;
+      ctx.fillText(byline, W / 2, 304);
+    }
+
+    ctx.fillStyle = 'rgba(168, 60, 44, 0.6)';
+    ctx.fillRect(W / 2 - 26, byline ? 336 : 312, 52, 2);
+
+    const bodySize = lines.length > 12 ? Math.max(30, Math.floor((46 * 12) / lines.length)) : 46;
+    const lineH = Math.round(bodySize * 1.72);
+    const totalH = lines.length * lineH;
+    const startY = Math.max(430, 660 - totalH / 2 + bodySize);
+    ctx.fillStyle = '#26221c';
+    ctx.font = `400 ${bodySize}px ${kai}`;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, startY + i * lineH);
+    });
+
+    const sealX = W - 196;
+    const sealY = H - 214;
+    const sealSize = 104;
+    ctx.fillStyle = '#a83c2c';
+    ctx.fillRect(sealX, sealY, sealSize, sealSize);
+    ctx.strokeStyle = 'rgba(255, 246, 232, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sealX + 7, sealY + 7, sealSize - 14, sealSize - 14);
+    ctx.fillStyle = 'rgba(255, 248, 238, 0.95)';
+    ctx.font = `700 58px ${serif}`;
+    ctx.fillText('观', sealX + sealSize / 2, sealY + 72);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(70, 60, 46, 0.78)';
+    ctx.font = `700 30px ${serif}`;
+    ctx.fillText('观风集', sealX - 26, sealY + 52);
+    ctx.fillStyle = 'rgba(70, 60, 46, 0.5)';
+    ctx.font = `400 20px ${serif}`;
+    ctx.fillText('写于本地 · 未上传', sealX - 26, sealY + 84);
+  }
+
+  $('shareCard')!.addEventListener('click', async () => {
+    if (!bodyInput.value.trim()) {
+      setStatus('先写几句，再生成诗笺。');
+      bodyInput.focus();
+      return;
+    }
+    if (!cardDialog.open) cardDialog.showModal();
+    cardNote.textContent = '正在生成…';
+    await drawCard();
+    cardNote.textContent = '图片在你这台设备上生成，不会上传。';
+  });
+
+  $('cardClose')!.addEventListener('click', () => cardDialog.close());
+  cardDialog.addEventListener('click', (e) => {
+    if (e.target === cardDialog) cardDialog.close();
+  });
+
+  $('cardDownload')!.addEventListener('click', () => {
+    const name = (titleInput.value.trim() || '无题').replace(/[\\/:*?"<>|]/g, '');
+    cardCanvas.toBlob((blob) => {
+      if (!blob) {
+        cardNote.textContent = '生成图片失败，换一个浏览器再试。';
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${name}-诗笺.png`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      cardNote.textContent = '已生成 PNG。浏览器会问你存到哪里。';
+    }, 'image/png');
+  });
+
+  /* ---------- 专注模式与快捷键 ---------- */
+
+  function setFocus(on: boolean) {
+    document.body.classList.toggle('writing-focus', on);
+    focusBtn.setAttribute('aria-pressed', String(on));
+    focusBtn.textContent = on ? '退出专注' : '专注';
+    if (on) {
+      bodyInput.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  focusBtn.addEventListener('click', () => setFocus(!document.body.classList.contains('writing-focus')));
+
+  document.addEventListener('keydown', (e) => {
+    if (cardDialog.open) return;
+    if (e.key === 'Escape' && document.body.classList.contains('writing-focus')) {
+      setFocus(false);
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      ($('saveDraft') as HTMLButtonElement).click();
+    }
+  });
+
   /* ---------- 启动 ---------- */
 
-  const initial = locateSentence().text;
-  sentence = initial;
-  const finalChar = rhymeCharOf(sentence);
-  if (finalChar) {
-    selectedChar = finalChar;
-    rhymeInput.value = finalChar;
-    lastAuto = `${book}|${finalChar}`;
-    runRhyme(finalChar, true);
+  const restored = restoreWorkbench();
+
+  for (const el of [titleInput, authorInput, dateInput, bodyInput]) {
+    el.addEventListener('input', scheduleAutosave);
   }
-  renderStrip();
+  bodyInput.addEventListener('input', scheduleSentence);
+  for (const ev of ['keyup', 'click', 'select', 'focus'] as const) {
+    bodyInput.addEventListener(ev, scheduleSentence);
+  }
+
+  if (!restored) setStatus('写完会自动存在这台设备上');
+  refreshAll(true);
   recommend();
   applyPreselect();
+  inspire();
 }

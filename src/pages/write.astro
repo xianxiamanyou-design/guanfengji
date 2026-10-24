@@ -71,90 +71,136 @@ const payload = {
     需要的时候才来问：这句能用什么意象，哪个字改一改就押韵了。
   </p>
 
-  <section class="panel" id="draftPanel">
-    <h2>起草</h2>
-    <label for="dTitle">题目</label>
-    <input id="dTitle" type="text" placeholder="可以先空着" />
-    <div class="pair">
-      <div>
-        <label for="dAuthor">写作人（可不填）</label>
-        <input id="dAuthor" type="text" placeholder="名字或字号" />
+  <div class="desk" id="desk">
+    <section class="panel compose" id="composePanel" aria-labelledby="composeTitle">
+      <div class="compose-head">
+        <h2 id="composeTitle">起草</h2>
+        <p class="save-state" id="draftStatus" role="status" aria-live="polite">写完会自动存在这台设备上</p>
       </div>
-      <div>
-        <label for="dDate">写作日期（可不填）</label>
-        <input id="dDate" type="date" />
+
+      <label class="sr-only" for="dTitle">题目</label>
+      <input id="dTitle" class="title-input" type="text" placeholder="题目（可空着）" autocomplete="off" />
+      <div class="pair">
+        <div>
+          <label for="dAuthor">写作人</label>
+          <input id="dAuthor" type="text" placeholder="名字或字号，可不填" autocomplete="off" />
+        </div>
+        <div>
+          <label for="dDate">写作日期</label>
+          <input id="dDate" type="date" />
+        </div>
       </div>
+
+      <label for="dBody">正文</label>
+      <textarea id="dBody" rows="10" placeholder="一句一行写。光标停在哪一句，右边就跟着查哪一句。"></textarea>
+
+      <div class="compose-stats" aria-live="polite">
+        <span id="statLines">0 句</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="statChars">0 字</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="statForm">尚未落笔</span>
+        <span class="line-map" id="lineMap" hidden aria-hidden="true"></span>
+      </div>
+
+      <div class="compose-actions">
+        <button type="button" class="btn" id="saveDraft">保存到诗集</button>
+        <button type="button" class="btn ghost" id="newDraft">新写一首</button>
+        <button type="button" class="btn ghost" id="shareCard">生成诗笺</button>
+        <button type="button" class="btn ghost" id="focusBtn" aria-pressed="false">专注</button>
+        <a href="/collection" class="btn ghost link-btn" id="toCollection">去我的诗集</a>
+      </div>
+      <p class="meta auto-note">
+        写字时自动存在这台设备的浏览器里；“保存到诗集”才会收进你的作品列表。
+        <span class="focus-hint">按 Esc 退出专注。</span>
+      </p>
+    </section>
+
+    <aside class="assistant" id="assistant" aria-label="写作助手">
+      <div class="tabs" role="tablist" aria-label="写作助手">
+        <button type="button" role="tab" id="tabBtnSentence" aria-controls="tabSentence" aria-selected="true" data-tab="sentence">当前句</button>
+        <button type="button" role="tab" id="tabBtnRhyme" aria-controls="tabRhyme" aria-selected="false" tabindex="-1" data-tab="rhyme">韵脚</button>
+        <button type="button" role="tab" id="tabBtnLex" aria-controls="tabLex" aria-selected="false" tabindex="-1" data-tab="lex">词表</button>
+      </div>
+
+      <section class="tab-panel" id="tabSentence" role="tabpanel" aria-labelledby="tabBtnSentence">
+        <p class="meta" id="sentenceHint">把光标放进正文某一句里，这里会显示那一句；点其中的字，就查它的同韵字。</p>
+        <div class="sentence-strip" id="sentenceStrip" hidden></div>
+        <p class="row sentence-actions" id="sentenceActions" hidden>
+          <button type="button" class="btn ghost small" id="rhymeThisBtn">查这句的韵脚</button>
+          <span class="meta">或点句中任意一个字</span>
+        </p>
+      </section>
+
+      <section class="tab-panel" id="tabRhyme" role="tabpanel" aria-labelledby="tabBtnRhyme" hidden>
+        <h2 class="sub-h">全篇韵脚</h2>
+        <p class="meta" id="rhymeMapNote">写两句以上，这里会按韵书列出每句末字的韵部，方便看哪几句押在一起。</p>
+        <p class="rhyme-map-summary" id="rhymeMapSummary" hidden></p>
+        <ol class="rhyme-map-list" id="rhymeMapList"></ol>
+
+        <h2 class="sub-h">改字押韵</h2>
+        <p class="meta">
+          默认查当前句的句末字，也可以点句子里任意一个字。本站只给候选，<strong>不判断换字是否改变句意</strong>。
+        </p>
+
+        <div class="row" role="group" aria-label="韵书">
+          {RHYME_BOOKS.map((b, i) => (
+            <button type="button" class="chip book" data-book={b.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {b.name}
+            </button>
+          ))}
+        </div>
+
+        <p class="row">
+          <label for="rhymeInput" class="inline-label">句末字</label>
+          <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
+          <button type="button" class="btn small" id="rhymeBtn">找同韵字</button>
+        </p>
+
+        <p class="meta" id="rhymeStatus" role="status" aria-live="polite"></p>
+        <div id="rhymeOut"></div>
+        <p class="meta source">
+          韵部数据来自 charlesix59/chinese_word_rhyme（MIT）。
+          <a href="/prosody/SOURCES.md" target="_blank" rel="noopener noreferrer">数据说明与已知缺口</a>
+        </p>
+      </section>
+
+      <section class="tab-panel" id="tabLex" role="tabpanel" aria-labelledby="tabBtnLex" hidden>
+        <div id="preselectBox"></div>
+
+        <label for="lexSearch">搜词表</label>
+        <input id="lexSearch" type="search" placeholder="输入一个字或词，如「月」「别」「愁」" autocomplete="off" />
+
+        <p class="meta">或者选一个要求：</p>
+        <div class="row" id="emotionRow">
+          {groups.map((g) => <button type="button" class="chip" data-emotion={g.label} title={g.tags.join('、')}>{g.label}</button>)}
+        </div>
+
+        <p class="meta" id="recNote">选一个要求，或者把光标放进正文，这里会跟着当前句推荐。</p>
+        <div class="cols">
+          <div>
+            <h3>意象</h3>
+            <ul class="rec" id="recImagery"></ul>
+          </div>
+          <div>
+            <h3>典故</h3>
+            <ul class="rec" id="recAllusion"></ul>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel inspiration" id="inspirationPanel" aria-labelledby="inspireTitle">
+    <div class="compose-head">
+      <h2 id="inspireTitle">起兴</h2>
+      <button type="button" class="btn ghost small" id="inspireBtn">换一组</button>
     </div>
-    <label for="dBody">正文</label>
-    <textarea id="dBody" rows="8" placeholder="一句一行写。光标停在哪一句，下面就跟着查哪一句。"></textarea>
-    <p class="row">
-      <button type="button" class="btn" id="saveDraft">保存</button>
-      <button type="button" class="btn ghost" id="toCollection">去我的诗集</button>
-      <span class="meta" id="draftStatus" role="status"></span>
-    </p>
+    <p class="meta">不知从哪写起时，抽一组情绪、意象、典故当引子。它不给评分，也不替你写。</p>
+    <div id="inspireOut" class="inspire-out" aria-live="polite"></div>
   </section>
 
-  <section class="panel" id="sentencePanel">
-    <h2>当前这一句</h2>
-    <p class="meta" id="sentenceHint">把光标放进正文某一句里，这里会显示那一句；点其中的字，就查它的同韵字。</p>
-    <div class="sentence-strip" id="sentenceStrip" hidden></div>
-  </section>
-
-  <section class="panel" id="rhymePanel">
-    <h2>改字押韵</h2>
-    <p class="meta">
-      默认查当前句的句末字。也可以点上面字条里的任意一个字——若不是句末，会提醒你换了也不影响押韵。
-      本站只给候选，<strong>不判断换字是否改变句意</strong>。
-    </p>
-
-    <div class="row" role="group" aria-label="韵书">
-      {RHYME_BOOKS.map((b, i) => (
-        <button type="button" class="chip book" data-book={b.key} aria-pressed={i === 0 ? 'true' : 'false'}>
-          {b.name}
-        </button>
-      ))}
-    </div>
-
-    <p class="row">
-      <label for="rhymeInput" class="inline-label">句末字</label>
-      <input id="rhymeInput" type="text" maxlength="4" placeholder="例如：愁" />
-      <button type="button" class="btn" id="rhymeBtn">找同韵字</button>
-    </p>
-
-    <p class="meta" id="rhymeStatus" role="status"></p>
-    <div id="rhymeOut"></div>
-    <p class="meta source">
-      韵部数据来自 charlesix59/chinese_word_rhyme（MIT）。
-      <a href="/prosody/SOURCES.md" target="_blank" rel="noopener noreferrer">数据说明与已知缺口</a>
-    </p>
-  </section>
-
-  <section class="panel" id="lexPanel">
-    <h2>意象与典故</h2>
-    <div id="preselectBox"></div>
-
-    <label for="lexSearch">搜词表</label>
-    <input id="lexSearch" type="search" placeholder="输入一个字或词，如「月」「别」「愁」" autocomplete="off" />
-
-    <p class="meta">或者选一个要求：</p>
-    <div class="row" id="emotionRow">
-      {groups.map((g) => <button type="button" class="chip" data-emotion={g.label} title={g.tags.join('、')}>{g.label}</button>)}
-    </div>
-
-    <p class="meta" id="recNote">选一个要求，或者把光标放进正文，这里会跟着当前句推荐。</p>
-    <div class="cols">
-      <div>
-        <h3>意象</h3>
-        <ul class="rec" id="recImagery"></ul>
-      </div>
-      <div>
-        <h3>典故</h3>
-        <ul class="rec" id="recAllusion"></ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
+  <section class="panel cipai-panel">
     <h2>词牌（只作参考）</h2>
     <p class="meta">本站不校验格律。想写就写，顺手的时候看一眼前人怎么安排句子长短。</p>
     <div class="row" id="cipaiRow">
@@ -162,6 +208,19 @@ const payload = {
       <a class="pill" href="https://www.sou-yun.cn/" target="_blank" rel="noopener noreferrer">要逐字校验请用搜韵 ↗</a>
     </div>
   </section>
+
+  <dialog id="cardDialog" class="card-dialog" aria-labelledby="cardTitle">
+    <div class="compose-head">
+      <h2 id="cardTitle">诗笺</h2>
+      <button type="button" class="btn ghost small" id="cardClose">关闭 ✕</button>
+    </div>
+    <div class="card-preview"><canvas id="cardCanvas" width="1080" height="1440" aria-label="诗笺预览"></canvas></div>
+    <p class="meta" id="cardNote">图片在你这台设备上生成，不会上传。</p>
+    <p class="row">
+      <button type="button" class="btn" id="cardDownload">下载图片</button>
+      <span class="meta">1080 × 1440 · PNG</span>
+    </p>
+  </dialog>
 </Layout>
 
 <script>
@@ -174,22 +233,155 @@ const payload = {
   .lead {
     color: var(--ink-soft);
   }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(19rem, 0.94fr);
+    gap: 1.1rem;
+    align-items: start;
+    margin: 1.2rem 0;
+  }
   .panel {
     border: 1px solid var(--rule);
     background: rgba(255, 255, 255, 0.5);
     padding: 1rem 1.1rem;
     margin: 1.2rem 0;
   }
-  .panel h2 {
+  .compose {
+    margin: 0;
+    background: rgba(255, 255, 255, 0.66);
+    box-shadow: 0 14px 36px rgba(92, 72, 40, 0.06);
+  }
+  .assistant {
+    position: sticky;
+    top: 5.2rem;
+    margin: 0;
+    padding: 0.2rem 1rem 1rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(3px);
+  }
+  .compose-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .panel h2,
+  .assistant .sub-h {
     margin-top: 0;
     border: 0;
     padding: 0;
     font-size: 1.02rem;
   }
+  .assistant .sub-h {
+    margin: 1.1rem 0 0.5rem;
+    font-size: 0.98rem;
+  }
+  .assistant .tab-panel .sub-h:first-child {
+    margin-top: 0.3rem;
+  }
+  .save-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.02em;
+  }
+  .save-state::before {
+    content: '';
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--mark-gloss);
+    opacity: 0.55;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  .save-state.is-saving::before {
+    background: var(--accent);
+    animation: blink 0.9s ease infinite;
+  }
+  .save-state.is-saved::before {
+    background: var(--mark-imagery);
+    opacity: 1;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  .title-input {
+    width: 100%;
+    margin: 0.7rem 0 0.2rem;
+    padding: 0.15rem 0 0.35rem;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.45rem;
+    letter-spacing: 0.04em;
+  }
+  .title-input:focus {
+    outline: none;
+    border-bottom-color: var(--seal-red);
+  }
   .pair {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: 0.2rem 1rem;
+  }
+  .tabs {
+    display: flex;
+    gap: 0.2rem;
+    border-bottom: 1px solid var(--rule);
+    margin: 0 -1rem 0.9rem;
+    padding: 0 0.6rem;
+  }
+  .tabs button {
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ink-faint);
+    padding: 0.65rem 0.65rem 0.5rem;
+    margin-bottom: -1px;
+  }
+  .tabs button:hover {
+    color: var(--ink);
+  }
+  .tabs button[aria-selected='true'] {
+    color: var(--seal-red);
+    border-bottom-color: var(--seal-red);
+    font-weight: 700;
+  }
+  .tab-panel {
+    animation: tabIn 0.18s ease both;
+  }
+  @keyframes tabIn {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   input[type='search'] {
     width: 100%;
@@ -217,7 +409,7 @@ const payload = {
   }
   .row input {
     width: auto;
-    flex: 1 1 8rem;
+    flex: 1 1 7rem;
   }
   .chip {
     font: inherit;
@@ -241,7 +433,7 @@ const payload = {
   }
   .cols {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 1rem;
   }
   .rec {
@@ -283,6 +475,7 @@ const payload = {
     margin: 0.8rem 0 0.3rem;
   }
   input[type='text'],
+  input[type='date'],
   textarea {
     width: 100%;
     font: inherit;
@@ -292,9 +485,10 @@ const payload = {
     color: var(--ink);
   }
   textarea {
+    min-height: clamp(16rem, 44vh, 27rem);
     font-family: 'LXGW WenKai', 'Noto Serif SC', serif;
-    font-size: 1.05rem;
-    line-height: 2;
+    font-size: 1.12rem;
+    line-height: 2.1;
     resize: vertical;
   }
   input:focus,
@@ -302,6 +496,47 @@ const payload = {
     border-color: var(--seal-red);
     outline: none;
     box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .compose-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  .compose-stats .sep {
+    color: var(--rule);
+  }
+  .line-map {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.16rem;
+    margin-left: 0.35rem;
+  }
+  .line-chip {
+    display: inline-block;
+    min-width: 1.35rem;
+    padding: 0 0.22rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--ink-faint);
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .line-chip.even {
+    color: var(--mark-imagery);
+    border-color: color-mix(in srgb, var(--mark-imagery) 45%, var(--rule));
+  }
+  .compose-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin-top: 0.8rem;
   }
   .btn {
     font: inherit;
@@ -311,6 +546,11 @@ const payload = {
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
+    text-decoration: none;
+  }
+  .btn.small {
+    font-size: 0.84rem;
+    padding: 0.28rem 0.7rem;
   }
   .btn.ghost {
     background: transparent;
@@ -321,8 +561,21 @@ const payload = {
     border-color: var(--seal-red);
     color: var(--seal-red);
   }
-  .btn:hover:global(.btn) {
+  .btn:not(.ghost):hover {
     color: var(--paper);
+    background: var(--seal-red);
+    border-color: var(--seal-red);
+  }
+  .link-btn {
+    line-height: 1.6;
+  }
+  .auto-note {
+    margin: 0.55rem 0 0;
+    font-size: 0.78rem;
+  }
+  .focus-hint {
+    display: none;
+    color: var(--seal-red);
   }
   .sentence-strip {
     display: flex;
@@ -353,14 +606,90 @@ const payload = {
     background: rgba(168, 60, 44, 0.1);
     color: var(--seal-red);
   }
-  .pill.on {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
   .sentence-strip .punct {
     color: var(--ink-faint);
     padding: 0 0.08rem;
+  }
+  .sentence-actions {
+    margin-top: 0.8rem;
+  }
+  .rhyme-map-summary {
+    margin: 0.2rem 0 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border-left: 3px solid var(--mark-imagery);
+    background: rgba(138, 106, 59, 0.07);
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .rhyme-map-summary.warn {
+    border-left-color: var(--seal-red);
+    background: rgba(168, 60, 44, 0.06);
+    color: var(--seal-red);
+  }
+  .rhyme-map-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.8rem;
+  }
+  .rm-row {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: baseline;
+    width: 100%;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    padding: 0.38rem 0.35rem;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    color: var(--ink);
+  }
+  .rm-row:hover,
+  .rm-row:focus-visible {
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .rm-no {
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+  .rm-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'LXGW WenKai', serif;
+  }
+  .rm-tail {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+  .rm-char {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .rm-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--rule);
+    align-self: center;
+  }
+  .rm-row.same .rm-dot {
+    background: var(--mark-imagery);
+  }
+  .rm-row.other .rm-dot {
+    background: var(--accent);
+  }
+  .rm-row.same .rm-char {
+    color: var(--mark-imagery);
   }
   .rhyme-char {
     display: inline-block;
@@ -433,7 +762,7 @@ const payload = {
     padding: 0 0.25rem;
   }
   .gloss {
-    flex: 1 1 16rem;
+    flex: 1 1 12rem;
     font-size: 0.84rem;
     color: var(--ink-faint);
     line-height: 1.6;
@@ -455,8 +784,117 @@ const payload = {
     font-size: 0.9rem;
     margin-bottom: 0.6rem;
   }
+  .inspiration {
+    background: rgba(255, 255, 255, 0.44);
+  }
+  .inspire-out {
+    margin-top: 0.6rem;
+  }
+  .inspire-line {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.08rem;
+    margin: 0 0 0.5rem;
+  }
+  .inspire-line .constraint {
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--seal-red);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.08rem 0.55rem;
+    margin-left: 0.4rem;
+    vertical-align: 0.12em;
+  }
+  .inspire-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .inspire-chips a {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .inspire-chips a:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .inspire-chips .kind {
+    font-family: inherit;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    margin-left: 0.25rem;
+  }
+  .card-dialog {
+    width: min(92vw, 32rem);
+    max-height: 92vh;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0.9rem 1rem 1rem;
+    box-shadow: 0 24px 70px rgba(30, 24, 16, 0.3);
+  }
+  .card-dialog::backdrop {
+    background: rgba(30, 28, 24, 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .card-preview {
+    max-height: 58vh;
+    overflow: auto;
+    border: 1px solid var(--rule);
+    background: #f6f1e4;
+    margin: 0.4rem 0 0.6rem;
+  }
+  .card-preview canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
   .meta {
     font-size: 0.86rem;
     color: var(--ink-faint);
+  }
+  @media (max-width: 62rem) {
+    .desk {
+      grid-template-columns: 1fr;
+    }
+    .assistant {
+      position: static;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-panel,
+    .save-state.is-saving::before {
+      animation: none;
+    }
+  }
+  :global(body.writing-focus .masthead),
+  :global(body.writing-focus .colophon),
+  :global(body.writing-focus .inspiration),
+  :global(body.writing-focus .cipai-panel),
+  :global(body.writing-focus .assistant) {
+    display: none !important;
+  }
+  :global(body.writing-focus main) {
+    max-width: 58rem;
+  }
+  :global(body.writing-focus .desk) {
+    display: block;
+  }
+  :global(body.writing-focus .compose) {
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+  :global(body.writing-focus .compose textarea) {
+    min-height: 64vh;
+    font-size: 1.24rem;
+  }
+  :global(body.writing-focus .focus-hint) {
+    display: inline;
   }
 </style>
