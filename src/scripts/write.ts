@@ -78,6 +78,7 @@ export function initWrite() {
   const statChars = $('statChars')!;
   const statForm = $('statForm')!;
   const lineMap = $('lineMap')!;
+  const usedLex = $('usedLex')!;
   const rhymeMapList = $<HTMLOListElement>('rhymeMapList')!;
   const rhymeMapNote = $('rhymeMapNote')!;
   const rhymeMapSummary = $('rhymeMapSummary')!;
@@ -100,11 +101,14 @@ export function initWrite() {
   const boost = { imagery: '', allusion: '' };
 
   let clauses: Clause[] = [];
+  let sentenceStart = 0;
+  let replaceTarget: { start: number; end: number; char: string } | null = null;
   let rhymeMapToken = 0;
   let rhymeMapTimer = 0;
   let autoTimer = 0;
   let newDraftTimer = 0;
   let confirmNew = false;
+  let lastSavedSig = '';
 
   /* ---------- 自动保存 ---------- */
 
@@ -174,10 +178,16 @@ export function initWrite() {
       date: dateInput.value,
       at: Date.now(),
     };
+    const sig = [draft.title, draft.text, draft.author, draft.date].join('\u0000');
+    if (sig === lastSavedSig) {
+      setStatus('这篇刚保存过，不用重复保存。');
+      return;
+    }
     try {
       const list = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
       list.unshift(draft);
       localStorage.setItem('gfj.drafts', JSON.stringify(list.slice(0, 60)));
+      lastSavedSig = sig;
       setStatus('已保存到诗集（仍只在这台设备里）', 'saved');
     } catch {
       setStatus('保存失败：浏览器存储空间可能满了，先去诗集页导出再试。');
@@ -195,9 +205,12 @@ export function initWrite() {
     dateInput.value = '';
     localStorage.removeItem(WORK_KEY);
     sentence = '';
+    sentenceStart = 0;
     selectedChar = '';
+    replaceTarget = null;
     manualLock = false;
     lastAuto = '';
+    lastSavedSig = '';
     rhymeInput.value = '';
     rhymeOut.innerHTML = '';
     rhymeStatus.textContent = '';
@@ -253,6 +266,56 @@ export function initWrite() {
       });
     }
     return out;
+  }
+
+  function renderUsedLex() {
+    if (!clauses.length) {
+      usedLex.hidden = true;
+      usedLex.textContent = '';
+      return;
+    }
+    const text = bodyInput.value;
+    const hits: { name: string; href: string; kind: string }[] = [];
+    const seen = new Set<string>();
+    for (const x of data.imagery) {
+      if (seen.has(x.href)) continue;
+      if ([x.name, ...x.aliases].filter(Boolean).some((n) => text.includes(n))) {
+        hits.push({ name: x.name, href: x.href, kind: '意象' });
+        seen.add(x.href);
+      }
+    }
+    for (const x of data.allusions) {
+      if (seen.has(x.href)) continue;
+      if ([x.name, ...x.variants].filter(Boolean).some((n) => text.includes(n))) {
+        hits.push({ name: x.name, href: x.href, kind: '典故' });
+        seen.add(x.href);
+      }
+    }
+    usedLex.innerHTML = '';
+    if (!hits.length) {
+      usedLex.hidden = false;
+      usedLex.textContent = '本篇暂未出现词表里的意象或典故。';
+      return;
+    }
+    const label = document.createElement('span');
+    label.textContent = '本篇用到：';
+    usedLex.append(label);
+    for (const hit of hits.slice(0, 10)) {
+      const a = document.createElement('a');
+      a.href = hit.href;
+      a.textContent = hit.name;
+      const kind = document.createElement('span');
+      kind.className = 'kind';
+      kind.textContent = hit.kind;
+      a.append(kind);
+      usedLex.append(a);
+    }
+    if (hits.length > 10) {
+      const more = document.createElement('span');
+      more.textContent = `等 ${hits.length} 条`;
+      usedLex.append(more);
+    }
+    usedLex.hidden = false;
   }
 
   function renderStats() {
@@ -388,25 +451,41 @@ export function initWrite() {
       b.textContent = ch;
       b.title = i === lastCjk ? '这是本句韵脚，点击查同韵字' : '点击查这个字的同韵字（非韵脚位置）';
       b.addEventListener('click', () => {
-        selectChar(ch, i === lastCjk);
+        selectChar(ch, i === lastCjk, sentenceStart + i);
       });
       strip.append(b);
     });
   }
 
-  function selectChar(ch: string, isFinal: boolean) {
+  function selectChar(ch: string, isFinal: boolean, pos?: number) {
     selectedChar = ch;
     manualLock = true;
     rhymeInput.value = ch;
+    replaceTarget =
+      pos != null && bodyInput.value[pos] === ch
+        ? { start: pos, end: pos + 1, char: ch }
+        : replacementSpan(ch);
     renderStrip();
     activateTab('rhyme');
     runRhyme(ch, isFinal);
   }
 
+  function replacementSpan(ch: string) {
+    const loc = locateSentence();
+    const idx = bodyInput.value.lastIndexOf(ch, Math.max(loc.start, loc.end - 1));
+    if (idx >= loc.start && idx < loc.end) return { start: idx, end: idx + 1, char: ch };
+    return null;
+  }
+
   function refreshSentence(force = false) {
-    const next = locateSentence().text;
-    if (!force && next === sentence) return;
+    const loc = locateSentence();
+    const next = loc.text;
+    if (!force && next === sentence) {
+      replaceTarget = selectedChar ? replacementSpan(selectedChar) : null;
+      return;
+    }
     sentence = next;
+    sentenceStart = loc.start;
     const finalChar = rhymeCharOf(sentence);
     if (selectedChar && !sentence.includes(selectedChar)) {
       selectedChar = '';
@@ -416,6 +495,7 @@ export function initWrite() {
       selectedChar = finalChar;
       rhymeInput.value = finalChar;
     }
+    replaceTarget = selectedChar ? replacementSpan(selectedChar) : null;
     renderStrip();
     recommend();
     if (!manualLock && finalChar) {
@@ -430,6 +510,7 @@ export function initWrite() {
   let sentenceTimer = 0;
   function refreshAll(force = false) {
     renderStats();
+    renderUsedLex();
     refreshSentence(force);
     scheduleRhymeMap();
   }
@@ -550,13 +631,14 @@ export function initWrite() {
   }
 
   function focusClause(c: Clause) {
+    selectedChar = c.final;
+    manualLock = true;
+    rhymeInput.value = c.final;
+    replaceTarget = { start: c.end - 1, end: c.end, char: c.final };
     bodyInput.focus();
     bodyInput.setSelectionRange(c.start, c.end);
     refreshAll(true);
     activateTab('rhyme');
-    selectedChar = c.final;
-    manualLock = true;
-    rhymeInput.value = c.final;
     renderStrip();
     runRhyme(c.final, true);
     if (matchMedia('(max-width: 62rem)').matches) {
@@ -621,16 +703,8 @@ export function initWrite() {
         btn.type = 'button';
         btn.className = 'rhyme-char';
         btn.textContent = c.char;
-        btn.title = '点击复制';
-        btn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(c.char);
-            setRhymeStatus(`已复制「${c.char}」。`);
-          } catch {
-            rhymeInput.value = c.char;
-            setRhymeStatus(`已填回输入框：「${c.char}」。`);
-          }
-        });
+        btn.title = '点击替换句中的字；没有选中位置时只复制';
+        btn.addEventListener('click', () => applyCandidate(c.char));
 
         const tone = document.createElement('span');
         tone.className = `tone tone-${c.tone || 'none'}`;
@@ -660,6 +734,32 @@ export function initWrite() {
     foot.textContent =
       '排序按字义相关度与收录情况粗略参考，不代表换字后句意不变；「字义相近」只是字面重合，不是语义判断。多音字会同时落在多个韵部，请按你的语境选用。';
     rhymeOut.append(foot);
+  }
+
+  async function applyCandidate(ch: string) {
+    const span = replaceTarget;
+    if (span && bodyInput.value.slice(span.start, span.end) === span.char) {
+      const old = span.char;
+      bodyInput.focus();
+      bodyInput.setRangeText(ch, span.start, span.end, 'end');
+      selectedChar = ch;
+      rhymeInput.value = ch;
+      manualLock = true;
+      replaceTarget = { start: span.start, end: span.start + 1, char: ch };
+      bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
+      renderStrip();
+      runRhyme(ch, ch === rhymeCharOf(locateSentence().text)).then(() => {
+        setRhymeStatus(`已把「${old}」换成「${ch}」。想改回，点候选里的原字即可。`);
+      });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(ch);
+      setRhymeStatus(`已复制「${ch}」。要替换，先点句中那个字。`);
+    } catch {
+      rhymeInput.value = ch;
+      setRhymeStatus(`已填回输入框：「${ch}」。要替换，先点句中那个字。`);
+    }
   }
 
   $('rhymeBtn')!.addEventListener('click', () => {
@@ -1169,7 +1269,13 @@ export function initWrite() {
     bodyInput.addEventListener(ev, scheduleSentence);
   }
 
-  if (!restored) setStatus('写完会自动存在这台设备上');
+  if (!restored) {
+    setStatus('写完会自动存在这台设备上');
+    if (!dateInput.value) {
+      const d = new Date();
+      dateInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+  }
   refreshAll(true);
   recommend();
   applyPreselect();

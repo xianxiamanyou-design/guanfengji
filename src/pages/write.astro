@@ -103,8 +103,10 @@ const payload = {
         <span class="line-map" id="lineMap" hidden aria-hidden="true"></span>
       </div>
 
+      <p class="used-lex" id="usedLex" hidden></p>
+
       <div class="compose-actions">
-        <button type="button" class="btn" id="saveDraft">保存到诗集</button>
+        <button type="button" class="btn" id="saveDraft" title="快捷键：⌘/Ctrl + Enter">保存到诗集</button>
         <button type="button" class="btn ghost" id="newDraft">新写一首</button>
         <button type="button" class="btn ghost" id="shareCard">生成诗笺</button>
         <button type="button" class="btn ghost" id="focusBtn" aria-pressed="false">专注</button>
@@ -140,7 +142,8 @@ const payload = {
 
         <h2 class="sub-h">改字押韵</h2>
         <p class="meta">
-          默认查当前句的句末字，也可以点句子里任意一个字。本站只给候选，<strong>不判断换字是否改变句意</strong>。
+          默认查当前句的句末字，也可以点句子里任意一个字。点候选字会直接替换句中选中的那个字；
+          没有可替换的位置时只复制。本站只给候选，<strong>不判断换字是否改变句意</strong>。
         </p>
 
         <div class="row" role="group" aria-label="韵书">
@@ -530,6 +533,31 @@ const payload = {
   .line-chip.even {
     color: var(--mark-imagery);
     border-color: color-mix(in srgb, var(--mark-imagery) 45%, var(--rule));
+  }
+  .used-lex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  .used-lex a {
+    font-family: 'Noto Serif SC', serif;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .used-lex a:hover {
+    color: var(--seal-red);
+    border-bottom-color: var(--seal-red);
+  }
+  .used-lex .kind {
+    font-family: inherit;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    margin-left: 0.2rem;
   }
   .compose-actions {
     display: flex;
