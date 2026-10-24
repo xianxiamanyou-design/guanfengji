@@ -834,29 +834,46 @@ const payload = {
     vertical-align: 0.12em;
   }
   .inspire-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.35rem 0.9rem;
+    align-items: start;
   }
-  .inspire-chips a {
+  .inspire-item {
+    min-width: 0;
+  }
+  .inspire-chip {
     font-family: 'Noto Serif SC', serif;
     font-size: 0.9rem;
-    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
     color: var(--ink);
     padding: 0.2rem 0.7rem;
     border: 1px solid var(--rule);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.55);
   }
-  .inspire-chips a:hover {
+  .inspire-chip:hover,
+  .inspire-chip[aria-expanded='true'] {
     border-color: var(--seal-red);
     color: var(--seal-red);
   }
-  .inspire-chips .kind {
+  .inspire-chip .kind {
     font-family: inherit;
     font-size: 0.7rem;
     color: var(--ink-faint);
     margin-left: 0.25rem;
+  }
+  .inspire-detail {
+    margin: 0.35rem 0 0.2rem 0.4rem;
+    padding-left: 0.55rem;
+    border-left: 2px solid var(--rule);
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--ink-faint);
+  }
+  .inspire-detail a {
+    color: var(--accent);
   }
   .card-dialog {
     width: min(92vw, 32rem);
