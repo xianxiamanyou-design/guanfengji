@@ -1219,13 +1219,14 @@ export function initWrite() {
     }
     const pick = pool[Math.floor(Math.random() * pool.length)];
     feihuaHints.add(pick.text);
-    if (feihuaScore > 0) feihuaScore -= 1;
+    const deducted = feihuaScore > 0;
+    if (deducted) feihuaScore -= 1;
     paintFeihuaClock();
     feihuaHintOut.hidden = false;
     feihuaHintOut.textContent = `${pick.text}　——　《${pick.title}》`;
     const note = document.createElement('span');
     note.className = 'meta';
-    note.textContent = feihuaScore > 0 ? '提示扣 1 分；这一句对令再得分。' : '本次提示不扣分（分数已为 0）。';
+    note.textContent = deducted ? '提示扣 1 分；这一句对令再得分。' : '本次提示不扣分（分数已为 0）。';
     feihuaHintOut.append(note);
   });
 
