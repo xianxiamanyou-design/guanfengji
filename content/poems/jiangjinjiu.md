@@ -4,6 +4,10 @@ dynasty: 唐
 author: libai
 form: 乐府
 themeTags: [饮酒, 生命短促, 怀才不遇, 送别友人]
+syllabus:
+  stage: 高中
+  required: true
+  gaokaoNo: 12
 status: draft
 source:
   dataset: chinese-poetry（原文属公有领域）

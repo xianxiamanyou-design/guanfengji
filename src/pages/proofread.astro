@@ -41,7 +41,15 @@ const markTotal = poems.reduce(
   0,
 );
 
-const draftPoems = poems.filter((p) => p.data.status === 'draft');
+/** 只列已经有本站撰写的注释、译文或赏析的篇目；纯原文待补的篇目不算「待校对」 */
+const draftPoems = poems.filter(
+  (p) =>
+    p.data.status === 'draft' &&
+    ((p.data.body || []).some((l: any) => (l.marks?.length ?? 0) > 0) ||
+      (p.data.translation?.length ?? 0) > 0 ||
+      (p.data.appreciation?.length ?? 0) > 0 ||
+      !!p.data.background),
+);
 const kindOfForm = (form: string) => (['文言', '古文'].includes(form) ? '文' : form === '词' ? '词' : form === '曲' ? '曲' : '诗');
 const draftEntries = [
   ...imagery
@@ -90,6 +98,10 @@ const payload = {
 
   <section>
     <h2>待校对清单</h2>
+    <p class="meta">
+      只列已经写了本站注释、译文或赏析的条目。新入库的公版原文若还没有这些内容，不在这里充数，
+      会以「原文待补」留在各篇页面上。
+    </p>
     <ul class="list" id="list"></ul>
     <p class="empty" id="empty" hidden>现在没有待校对的条目。</p>
     <p class="meta">

@@ -52,6 +52,8 @@ const payload = {
     href: `/allusions/${e.id}`,
   })),
   cipai: cipai.map((c) => ({ id: c.id, name: c.data.name, chars: c.data.totalChars, href: `/cipai/${c.id}` })),
+  /** 飞花令：用站内韵文原文判断「这句库里有」；文言长段不算诗句 */
+  lines: poems.filter((p) => p.data.form !== '文言').flatMap((p) => p.data.body.map((l) => ({ text: l.text, title: p.data.title }))),
   /** 诗歌页「用这里的意象写一首」带过来的关联条目 */
   poemRelated: Object.fromEntries(
     poems.map((p) => [
@@ -123,6 +125,7 @@ const payload = {
         <button type="button" role="tab" id="tabBtnSentence" aria-controls="tabSentence" aria-selected="true" data-tab="sentence">当前句</button>
         <button type="button" role="tab" id="tabBtnRhyme" aria-controls="tabRhyme" aria-selected="false" tabindex="-1" data-tab="rhyme">韵脚</button>
         <button type="button" role="tab" id="tabBtnLex" aria-controls="tabLex" aria-selected="false" tabindex="-1" data-tab="lex">词表</button>
+        <button type="button" role="tab" id="tabBtnGame" aria-controls="tabGame" aria-selected="false" tabindex="-1" data-tab="game">诗令</button>
       </div>
 
       <section class="tab-panel" id="tabSentence" role="tabpanel" aria-labelledby="tabBtnSentence">
@@ -162,6 +165,18 @@ const payload = {
 
         <p class="meta" id="rhymeStatus" role="status" aria-live="polite"></p>
         <div id="rhymeOut"></div>
+
+        <h2 class="sub-h">限韵小挑战</h2>
+        <p class="meta">
+          抽一个韵部，四句都往它上面押。只检查每句末字在不在这个韵部，
+          <strong>不评诗的好坏</strong>，也不管平仄与格律。
+        </p>
+        <p class="row">
+          <button type="button" class="btn ghost small" id="limitBtn">抽一个韵部</button>
+          <button type="button" class="btn ghost small" id="limitCheck">检查我的韵</button>
+        </p>
+        <p class="limit-out" id="limitOut" role="status" aria-live="polite">还没有抽韵。</p>
+
         <p class="meta source">
           韵部数据来自 charlesix59/chinese_word_rhyme（MIT）。
           <a href="/prosody/SOURCES.md" target="_blank" rel="noopener noreferrer">数据说明与已知缺口</a>
@@ -191,6 +206,36 @@ const payload = {
           </div>
         </div>
       </section>
+
+      <section class="tab-panel" id="tabGame" role="tabpanel" aria-labelledby="tabBtnGame" hidden>
+        <h2 class="sub-h">飞花令</h2>
+        <p class="meta">
+          给你一个字，从记忆里找一句含这个字的诗。站内查得到的句子加 2 分，
+          库外的好句也加 1 分——本站只有百来篇精编，接不住全部唐诗宋词。
+        </p>
+
+        <div class="feihua-head">
+          <span class="feihua-char" id="feihuaChar" aria-label="本令用字">春</span>
+          <div class="feihua-stats">
+            <strong id="feihuaScore">0 分</strong>
+            <span id="feihuaTime">60 秒</span>
+          </div>
+        </div>
+
+        <form id="feihuaForm" class="feihua-form">
+          <label class="sr-only" for="feihuaInput">含令字的诗句</label>
+          <input id="feihuaInput" type="text" autocomplete="off" placeholder="输入一句含「春」的诗" />
+          <button type="submit" class="btn small">对句</button>
+        </form>
+
+        <p class="feihua-status" id="feihuaStatus" role="status" aria-live="polite">按「开始计时」，六十秒内能对几句？</p>
+        <p class="row">
+          <button type="button" class="btn ghost small" id="feihuaStart">开始计时</button>
+          <button type="button" class="btn ghost small" id="feihuaHint">求一句提示（−1 分）</button>
+          <button type="button" class="btn ghost small" id="feihuaNext">换一个字</button>
+        </p>
+        <p class="feihua-hint" id="feihuaHintOut" hidden></p>
+      </section>
     </aside>
   </div>
 
@@ -219,6 +264,11 @@ const payload = {
     </div>
     <div class="card-preview"><canvas id="cardCanvas" width="1080" height="1440" aria-label="诗笺预览"></canvas></div>
     <p class="meta" id="cardNote">图片在你这台设备上生成，不会上传。</p>
+    <div class="row card-themes" role="group" aria-label="诗笺底色">
+      <button type="button" class="chip" data-theme="paper" aria-pressed="true">宣纸</button>
+      <button type="button" class="chip" data-theme="moon" aria-pressed="false">月夜</button>
+      <button type="button" class="chip" data-theme="vermilion" aria-pressed="false">朱栏</button>
+    </div>
     <p class="row">
       <button type="button" class="btn" id="cardDownload">下载图片</button>
       <span class="meta">1080 × 1440 · PNG</span>
@@ -941,5 +991,96 @@ const payload = {
   }
   :global(body.writing-focus .focus-hint) {
     display: inline;
+  }
+
+  .feihua-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.6rem 0 0.9rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.42);
+  }
+  .feihua-char {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 3.1rem;
+    line-height: 1;
+    color: var(--seal-red);
+    letter-spacing: 0.08em;
+  }
+  .feihua-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .feihua-stats strong {
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .feihua-form {
+    display: flex;
+    gap: 0.4rem;
+    align-items: stretch;
+  }
+  .feihua-form input {
+    flex: 1 1 10rem;
+    min-width: 0;
+    font: inherit;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+  }
+  .feihua-form input:focus {
+    border-color: var(--seal-red);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
+  }
+  .feihua-status {
+    min-height: 3.2em;
+    margin: 0.7rem 0 0.3rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .feihua-status.is-good {
+    color: #2f6b45;
+  }
+  .feihua-status.is-miss {
+    color: var(--seal-red);
+  }
+  .feihua-hint {
+    margin: 0.2rem 0 0;
+    padding: 0.6rem 0.75rem;
+    border-left: 2px solid var(--seal-red);
+    background: rgba(168, 60, 44, 0.06);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .feihua-hint .meta {
+    display: block;
+    margin-top: 0.25rem;
+  }
+  .limit-out {
+    margin: 0.4rem 0 0.8rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px dashed var(--rule);
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .limit-out .limit-chars {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+  }
+  .card-themes {
+    margin: 0.6rem 0;
   }
 </style>
