@@ -13,6 +13,7 @@ examples:
   - { line: 疏影横斜水清浅，暗香浮动月黄昏。, poemTitle: '山园小梅·其一', poet: 林逋 }
 evidence:
   - { label: 《宋史·隐逸传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=林逋", note: 本传记载 }
+status: proofread
 ---
 
 写孤高隐居、与梅鹤为伴可用；写世俗热闹或功名，用它便是反衬，语气要清楚。

@@ -18,6 +18,7 @@ const usedBy = backlinksFor('imagery', item.id, poems);
   <article class="fade-in">
     <p class="kicker">意象</p>
     <h1>{d.name}</h1>
+    {d.status === 'proofread' && <p class="meta">已校对 · 依据见文末</p>}
     {d.aliases.length > 0 && <p class="meta">又称 {d.aliases.join('、')}</p>}
     <div class="row">
       {d.emotionTags.map((t) => <span class="pill">{t}</span>)}

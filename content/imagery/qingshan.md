@@ -1,6 +1,6 @@
 ---
 name: 青山
-aliases: [山青, 青峰, 远山]
+aliases: [青峰, 远山, 翠微]
 emotionTags: [永恒, 归隐, 离别]
 useTags: [山水, 送别, 怀古, 隐逸, 登高]
 literal: 青翠的山，与人事相对，长久不动。
@@ -13,7 +13,9 @@ examples:
   - { line: 青山依旧在，几度夕阳红。, poet: 杨慎, poemTitle: 临江仙, note: 青山与夕阳对举，写人事代谢 }
   - { line: 两岸青山相对出，孤帆一片日边来。, poet: 李白, poemTitle: 望天门山, note: 青山写行舟所见的动态 }
 evidence:
-  - { label: 李白《送友人》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=送友人", note: 名句出处 }
+  - { label: 李白《送友人》, url: "https://zh.wikisource.org/wiki/送友人_(李白)", note: 「青山横北郭，白水绕东城」 }
+  - { label: 杨慎《临江仙》, url: "https://zh.wikisource.org/wiki/臨江仙_(楊慎)", note: 「青山依旧在，几度夕阳红」 }
+status: proofread
 ---
 
 写送别、怀古、归隐可用；写短暂欢会不宜。

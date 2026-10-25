@@ -14,6 +14,7 @@ examples:
   - { line: 不向东山久，蔷薇几度花。, poemTitle: '忆东山二首·其一', poet: 李白 }
 evidence:
   - { label: 《晋书·谢安传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=谢安", note: 典源 }
+status: proofread
 ---
 
 写复出、重振可用；「东山高卧」则偏写隐居，两者情绪相反，看你要哪一头。

@@ -47,7 +47,7 @@ const facets = [
   <h1>分类浏览</h1>
   <p class="lead">
     当前精编层 <strong id="resultCount">{poems.length}</strong> 首。选一个方向开始逛，或叠加多个条件收窄。
-    想看意象、典故、词牌，去<a href="/lexicon">词条索引</a>。
+    想看意象、典故、词牌，去<a href="/lexicon">词条索引</a>；想按高一上到高三下顺着读，去<a href="/syllabus">教材顺序</a>。
   </p>
 
   <div class="filters">
@@ -99,7 +99,7 @@ const facets = [
                 >
                   <a href={`/poems/${p.id}`}>{p.data.title}</a>
                   <span class="meta">
-                    {' '}{p.data.form}{p.data.cipai ? ` · ${cipaiName(p.data.cipai)}` : ''}{p.data.syllabus?.required ? ' · 教材必背' : ''}
+                    {' '}{p.data.form}{p.data.cipai ? ` · ${cipaiName(p.data.cipai)}` : ''}{p.data.syllabus?.term ? ` · ${p.data.syllabus.term}` : p.data.syllabus?.required ? ' · 教材必背' : ''}
                   </span>
                   {p.data.status === 'draft' && <span class="pill warn">待校对</span>}
                 </li>

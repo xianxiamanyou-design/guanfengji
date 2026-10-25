@@ -12,6 +12,7 @@ examples:
   - { line: 万里桥西一草堂，百花潭水即沧浪。, poemTitle: '狂夫', poet: 杜甫 }
 evidence:
   - { label: 《楚辞·渔父》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=沧浪", note: 典源 }
+status: proofread
 ---
 
 写退隐、自守、随遇而安可用；若写激烈的抗争，它偏软，不如用「采薇」。

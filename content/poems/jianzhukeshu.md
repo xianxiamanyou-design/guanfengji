@@ -6,6 +6,8 @@ form: 文言
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高一下
+  order: 2027
   required: true
   gaokaoNo: 27
 status: draft

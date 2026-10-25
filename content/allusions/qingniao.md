@@ -14,6 +14,7 @@ examples:
 evidence:
   - { label: 《山海经·西山经》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=青鸟", note: 典源 }
   - { label: 《汉武故事》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=三青鸟", note: 青鸟传信义的来源 }
+status: proofread
 ---
 
 写寄信、盼信、音讯断绝可用；若写已经收到信，用青鸟反而隔了一层。

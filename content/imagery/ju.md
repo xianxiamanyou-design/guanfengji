@@ -13,7 +13,9 @@ examples:
   - { line: 不是花中偏爱菊，此花开尽更无花。, poet: 元稹, poemTitle: 菊花, note: 写菊之「最后」，即晚节 }
   - { line: 莫道不销魂，帘卷西风，人比黄花瘦。, poet: 李清照, poemTitle: 醉花阴, note: 黄花比人，菊转为相思之瘦 }
 evidence:
-  - { label: 陶渊明《饮酒·其五》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=饮酒", note: 东篱采菊的出处 }
+  - { label: 屈原《离骚》, url: "https://zh.wikisource.org/wiki/離騷", note: 「夕餐秋菊之落英」，以菊写洁之始 }
+  - { label: 陶渊明《饮酒·其五》, url: "https://zh.wikisource.org/wiki/飲酒二十首", note: 「采菊东篱下，悠然见南山」 }
+status: proofread
 ---
 
 写隐逸、晚节、重阳可用；写少年得意或春景不宜。

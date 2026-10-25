@@ -55,6 +55,10 @@ const poems = defineCollection({
       .object({
         stage: z.enum(['小学', '初中', '高中']).optional(),
         grade: z.string().optional(),
+        /** 统编人教版册次对应的学期，如「高一上」「选择性必修中册」→「高二下」 */
+        term: z.string().optional(),
+        /** 学期顺序键：高一上 1000、高一下 2000……同册内按课标序号 */
+        order: z.number().optional(),
         required: z.boolean().default(false),
         gaokaoNo: z.number().int().optional(),
       })

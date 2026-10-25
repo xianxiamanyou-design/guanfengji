@@ -14,8 +14,9 @@ examples:
   - { line: 醉里挑灯看剑，梦回吹角连营。, poemTitle: '破阵子·为陈同甫赋壮词以寄之', poet: 辛弃疾, note: 看剑是闲居中的不甘 }
   - { line: 十年磨一剑，霜刃未曾试。, poemTitle: '剑客', poet: 贾岛, note: 以磨剑自喻，写待时而动 }
 evidence:
-  - { label: 《吴越春秋·阖闾内传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=干将", note: 干将莫邪铸剑传说 }
-  - { label: 《史记·刺客列传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=剑", note: 剑与侠的早期记载 }
+  - { label: 《吴越春秋·阖闾内传》, url: "https://zh.wikisource.org/wiki/吳越春秋/闔閭內傳", note: 干将莫邪铸剑传说 }
+  - { label: 辛弃疾《破阵子·为陈同甫赋壮词以寄之》, url: "https://zh.wikisource.org/wiki/破陣子_(辛棄疾)", note: 「醉里挑灯看剑」 }
+status: proofread
 ---
 
 写抱负、不平、豪气时可用剑；写闲适、田园则不宜，剑一出现，气氛就紧了。

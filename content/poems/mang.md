@@ -6,6 +6,8 @@ form: 诗经
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高三上
+  order: 5940
   required: true
 status: draft
 source:

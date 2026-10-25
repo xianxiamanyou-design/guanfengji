@@ -15,6 +15,7 @@ examples:
 evidence:
   - { label: 《三辅黄图·桥》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=折柳", note: 灞桥折柳送别的早期记载 }
   - { label: 《诗经·小雅·采薇》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=杨柳依依", note: 柳与离别相连的远源 }
+status: proofread
 ---
 
 写送别、思乡可用；柳是「留」的谐音，不写离别而单写柳色，容易失去落点。

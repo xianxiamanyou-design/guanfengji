@@ -6,6 +6,8 @@ form: 文言
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高二上
+  order: 3910
   required: true
 status: draft
 source:

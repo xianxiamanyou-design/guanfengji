@@ -86,6 +86,33 @@ const POETS = {
 
 const FORM = { 文言: '文言', 词: '词', 曲: '曲', 乐府: '乐府', 诗经: '诗经', 骚体: '楚辞', 古诗: '诗', 五言: '诗', 七言: '诗', 七言绝句: '诗', 杂言: '诗' };
 
+/** 统编人教版册次 → 学期。选修册按高三下处理，这是学习顺序而非官方教学进度。 */
+const TERM_BY_VOLUME = {
+  必修上册: '高一上',
+  必修下册: '高一下',
+  选择性必修上册: '高二上',
+  选择性必修中册: '高二下',
+  选择性必修下册: '高三上',
+  '选修（2026起默写）': '高三下',
+};
+const TERM_INDEX = { 高一上: 1, 高一下: 2, 高二上: 3, 高二下: 4, 高三上: 5, 高三下: 6 };
+/** 数据集未收的 13 篇，按统编教材实际所在册次补 */
+const TERM_BY_TITLE = {
+  与妻书: '高一下',
+  人皆有不忍人之心: '高二上',
+  兼爱: '高二上',
+  孔雀东南飞: '高三上',
+  庖丁解牛: '高一下',
+  插秧歌: '高一上',
+  氓: '高三上',
+  游园: '高一下',
+  烛之武退秦师: '高一下',
+  芣苢: '高一上',
+  苏武传: '高二下',
+  鸿门宴: '高一下',
+  齐桓晋文之事: '高一下',
+};
+
 const yamlStr = (s) => dump(s, { lineWidth: -1 }).trim();
 
 /** 把数据集里的半角引号换成中文引号，避免正文混排 */
@@ -172,13 +199,22 @@ for (const it of list) {
 
   const title = manual?.subtitle ? `${it.title}·${manual.subtitle}` : it.title;
   const body = lines.map((text) => ({ text }));
+  const ds = byTitle.get(norm(it.title));
+  const term = TERM_BY_TITLE[it.title] ?? TERM_BY_VOLUME[ds?.volume] ?? '高三下';
+  const order = TERM_INDEX[term] * 1000 + (it.gaokaoNo ?? 900 + list.indexOf(it) + 1);
   const data = {
     title,
     dynasty: it.dynasty,
     author: authorId,
     form,
     themeTags: [],
-    syllabus: { stage: '高中', required: true, ...(it.gaokaoNo ? { gaokaoNo: it.gaokaoNo } : {}) },
+    syllabus: {
+      stage: '高中',
+      term,
+      order,
+      required: true,
+      ...(it.gaokaoNo ? { gaokaoNo: it.gaokaoNo } : {}),
+    },
     status: 'draft',
     source: { dataset: sourceLabel, url: sourceUrl },
     body,

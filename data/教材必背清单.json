@@ -4,7 +4,7 @@
  "统计": {
   "初中": 121,
   "小学": 109,
-  "高中": 83
+  "高中": 85
  },
  "篇目": [
   {
@@ -2547,7 +2547,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 25,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6025
   },
   {
    "id": "laozi8",
@@ -2559,7 +2561,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收了一部分（课标要求更多）",
    "gaokaoNo": 21,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高二上",
+   "order": 3021
   },
   {
    "id": "lunyu12",
@@ -2571,7 +2575,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 1,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高二上",
+   "order": 3001
   },
   {
    "id": "shangshumihan",
@@ -2583,7 +2589,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 31,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6031
   },
   {
    "id": "yuqishu",
@@ -2593,7 +2601,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2901
   },
   {
    "id": "zhongyong",
@@ -2605,7 +2615,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 24,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6024
   },
   {
    "id": "linanchunyu",
@@ -2617,7 +2629,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 32,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5032
   },
   {
    "id": "shufen",
@@ -2629,7 +2643,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 31,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二下",
+   "order": 4031
   },
   {
    "id": "wudailingguan",
@@ -2641,7 +2657,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 18,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高二下",
+   "order": 4018
   },
   {
    "id": "renjieburenrenzhixin",
@@ -2651,7 +2669,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高二上",
+   "order": 3902
   },
   {
    "id": "liuguolun",
@@ -2663,7 +2683,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 7,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一下",
+   "order": 2007
   },
   {
    "id": "lantingjixu",
@@ -2675,7 +2697,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 28,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三上",
+   "order": 5028
   },
   {
    "id": "jianai",
@@ -2685,7 +2709,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高二上",
+   "order": 3903
   },
   {
    "id": "quanxue",
@@ -2697,7 +2723,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 2,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一上",
+   "order": 1002
   },
   {
    "id": "gudaishilun",
@@ -2709,7 +2737,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 32,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6032
   },
   {
    "id": "shengshenman",
@@ -2721,7 +2751,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 30,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1030
   },
   {
    "id": "daxue",
@@ -2733,7 +2765,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收在别的课里",
    "gaokaoNo": 23,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高二上",
+   "order": 3023
   },
   {
    "id": "zilu-shizhe",
@@ -2745,7 +2779,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 11,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高一下",
+   "order": 2011
   },
   {
    "id": "kongque",
@@ -2755,7 +2791,9 @@
    "stage": "高中",
    "form": "乐府",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高三上",
+   "order": 5904
   },
   {
    "id": "jishi-jiangfanjueyu",
@@ -2767,7 +2805,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 22,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6022
   },
   {
    "id": "kezhi",
@@ -2779,7 +2819,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 15,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5015
   },
   {
    "id": "jiangjinjiu",
@@ -2791,7 +2833,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 12,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二上",
+   "order": 3012
   },
   {
    "id": "quyuanliezhuan",
@@ -2803,7 +2847,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 3,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高二下",
+   "order": 4003
   },
   {
    "id": "shishuo",
@@ -2815,7 +2861,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 5,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一上",
+   "order": 1005
   },
   {
    "id": "paodingjienu",
@@ -2825,7 +2873,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2905
   },
   {
    "id": "guiqulaixici",
@@ -2837,7 +2887,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 16,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高三上",
+   "order": 5016
   },
   {
    "id": "guiyuantianju",
@@ -2849,7 +2901,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 6,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1006
   },
   {
    "id": "niannujiao-chibi",
@@ -2861,7 +2915,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 26,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1026
   },
   {
    "id": "niannujiao-gudong",
@@ -2873,7 +2929,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 33,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一下",
+   "order": 2033
   },
   {
    "id": "yangzhousman",
@@ -2885,7 +2943,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 38,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5038
   },
   {
    "id": "baoranan",
@@ -2897,7 +2957,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 12,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高二下",
+   "order": 4012
   },
   {
    "id": "niluonan",
@@ -2909,7 +2971,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 7,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5007
   },
   {
    "id": "chayangge",
@@ -2919,7 +2983,9 @@
    "stage": "高中",
    "form": "七言绝句",
    "recite": "full",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一上",
+   "order": 1906
   },
   {
    "id": "wuyi",
@@ -2931,7 +2997,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 2,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二上",
+   "order": 3002
   },
   {
    "id": "chunjianghuayue",
@@ -2943,7 +3011,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 8,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二上",
+   "order": 3008
   },
   {
    "id": "wanghaichao",
@@ -2955,7 +3025,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 23,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5023
   },
   {
    "id": "lipeng",
@@ -2967,7 +3039,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 19,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二下",
+   "order": 4019
   },
   {
    "id": "guizhixiang",
@@ -2979,7 +3053,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 24,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一下",
+   "order": 2024
   },
   {
    "id": "mengyoutianmu",
@@ -2991,7 +3067,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 11,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1011
   },
   {
    "id": "mang",
@@ -3001,7 +3079,9 @@
    "stage": "高中",
    "form": "诗经",
    "recite": "full",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高三上",
+   "order": 5907
   },
   {
    "id": "yongyule",
@@ -3013,7 +3093,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 34,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1034
   },
   {
    "id": "jiangchengzi-yimao",
@@ -3025,7 +3107,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 25,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二上",
+   "order": 3025
   },
   {
    "id": "shejiang",
@@ -3037,7 +3121,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 4,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1004
   },
   {
    "id": "youyuan",
@@ -3047,7 +3133,9 @@
    "stage": "高中",
    "form": "曲",
    "recite": "full",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2908
   },
   {
    "id": "tengwanggexu",
@@ -3059,7 +3147,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 29,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6029
   },
   {
    "id": "zhihuwutuiqinshi",
@@ -3069,7 +3159,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2909
   },
   {
    "id": "yange-xing",
@@ -3081,7 +3173,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 13,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二下",
+   "order": 4013
   },
   {
    "id": "pipaxing",
@@ -3093,7 +3187,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 18,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1018
   },
   {
    "id": "dengyueyanglou",
@@ -3105,7 +3201,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 17,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一下",
+   "order": 2017
   },
   {
    "id": "dengkuai-ge",
@@ -3117,7 +3215,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 27,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5027
   },
   {
    "id": "dengtaishan",
@@ -3129,7 +3229,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 20,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高一上",
+   "order": 1020
   },
   {
    "id": "denggao",
@@ -3141,7 +3243,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 16,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1016
   },
   {
    "id": "duange",
@@ -3153,7 +3257,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 5,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1005
   },
   {
    "id": "shizhongshan",
@@ -3165,7 +3271,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 19,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高三上",
+   "order": 5019
   },
   {
    "id": "liyun",
@@ -3177,7 +3285,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 14,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高二上",
+   "order": 3014
   },
   {
    "id": "lisao",
@@ -3189,7 +3299,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收在别的课里",
    "gaokaoNo": 3,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5003
   },
   {
    "id": "zhongshu-guotuotuo",
@@ -3201,7 +3313,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 17,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高三上",
+   "order": 5017
   },
   {
    "id": "dasijianyishu",
@@ -3213,7 +3327,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 8,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一下",
+   "order": 2008
   },
   {
    "id": "fuyi",
@@ -3223,7 +3339,9 @@
    "stage": "高中",
    "form": "诗经",
    "recite": "full",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一上",
+   "order": 1910
   },
   {
    "id": "sumuzhe",
@@ -3235,7 +3353,9 @@
    "recite": "full",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 29,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5029
   },
   {
    "id": "suwuzhuan",
@@ -3245,7 +3365,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高二下",
+   "order": 4911
   },
   {
    "id": "pusaman-wentingyun",
@@ -3257,7 +3379,9 @@
    "recite": "full",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 20,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5020
   },
   {
    "id": "pusaman-zaoxiang",
@@ -3269,7 +3393,9 @@
    "recite": "full",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 35,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1035
   },
   {
    "id": "yumeiren",
@@ -3281,7 +3407,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 22,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1022
   },
   {
    "id": "shuxiang",
@@ -3293,7 +3421,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 14,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5014
   },
   {
    "id": "shudaonan",
@@ -3305,7 +3435,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 10,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5010
   },
   {
    "id": "jiantaishisi",
@@ -3317,7 +3449,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 4,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一下",
+   "order": 2004
   },
   {
    "id": "jianzhukeshu",
@@ -3329,7 +3463,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 27,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高一下",
+   "order": 2027
   },
   {
    "id": "hexinlao",
@@ -3341,7 +3477,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 37,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5037
   },
   {
    "id": "chibifu",
@@ -3353,7 +3491,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 9,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一上",
+   "order": 1009
   },
   {
    "id": "guoqinlun",
@@ -3365,7 +3505,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 13,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高二下",
+   "order": 4013
   },
   {
    "id": "xiaoyaoyou",
@@ -3377,7 +3519,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 26,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6026
   },
   {
    "id": "jinse",
@@ -3389,7 +3533,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 21,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高二下",
+   "order": 4021
   },
   {
    "id": "changting-songbei",
@@ -3401,7 +3547,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 39,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高三上",
+   "order": 5039
   },
   {
    "id": "epenggongfu",
@@ -3413,7 +3561,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 6,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高一下",
+   "order": 2006
   },
   {
    "id": "chenqingbiao",
@@ -3425,7 +3575,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 15,
-   "gaokaoGroup": "选择性必修"
+   "gaokaoGroup": "选择性必修",
+   "term": "高三上",
+   "order": 5015
   },
   {
    "id": "qingyu-an",
@@ -3437,7 +3589,9 @@
    "recite": "full",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 36,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1036
   },
   {
    "id": "jingnv",
@@ -3449,7 +3603,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 1,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1001
   },
   {
    "id": "xiangjixuanzhi",
@@ -3461,7 +3617,9 @@
    "recite": "section",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 10,
-   "gaokaoGroup": "必修"
+   "gaokaoGroup": "必修",
+   "term": "高三上",
+   "order": 5010
   },
   {
    "id": "hongmenyan",
@@ -3471,7 +3629,9 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2912
   },
   {
    "id": "qiqiaoxian",
@@ -3483,7 +3643,9 @@
    "recite": "full",
    "textbookStatus": "统编教材收录",
    "gaokaoNo": 28,
-   "gaokaoGroup": "诗词曲"
+   "gaokaoGroup": "诗词曲",
+   "term": "高一上",
+   "order": 1028
   },
   {
    "id": "huanggangzhulouji",
@@ -3495,7 +3657,9 @@
    "recite": "section",
    "textbookStatus": "统编教材未收（课标要求）",
    "gaokaoNo": 30,
-   "gaokaoGroup": "选修"
+   "gaokaoGroup": "选修",
+   "term": "高三下",
+   "order": 6030
   },
   {
    "id": "qihuanjinwen",
@@ -3505,7 +3669,37 @@
    "stage": "高中",
    "form": "文言",
    "recite": "section",
-   "textbookStatus": "统编教材收录"
+   "textbookStatus": "统编教材收录",
+   "term": "高一下",
+   "order": 2913
+  },
+  {
+   "id": "shanjuqiuming-hs",
+   "title": "山居秋暝",
+   "author": "王维",
+   "dynasty": "唐",
+   "stage": "高中",
+   "form": "五言",
+   "recite": "full",
+   "textbookStatus": "统编教材未单列（课标要求）",
+   "gaokaoNo": 9,
+   "gaokaoGroup": "诗词曲",
+   "term": "高三下",
+   "order": 6009
+  },
+  {
+   "id": "chaotianzi-yong-laba",
+   "title": "朝天子·咏喇叭",
+   "author": "王磐",
+   "dynasty": "明",
+   "stage": "高中",
+   "form": "曲",
+   "recite": "full",
+   "textbookStatus": "统编教材未单列（课标要求）",
+   "gaokaoNo": 40,
+   "gaokaoGroup": "诗词曲",
+   "term": "高三下",
+   "order": 6040
   }
  ]
 }

@@ -15,6 +15,7 @@ examples:
 evidence:
   - { label: 《诗经·小雅·大东》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=织女", note: 最早星象记载 }
   - { label: 《古诗十九首·迢迢牵牛星》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=迢迢牵牛星", note: 故事化的关键一环 }
+status: proofread
 ---
 
 写七夕、远别、一年一会可用；写朝夕相守不宜，它天生带着银河。

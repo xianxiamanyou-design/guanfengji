@@ -14,6 +14,7 @@ examples:
   - { line: 持节云中，何日遣冯唐？, poemTitle: '江城子·密州出猎', poet: 苏轼 }
 evidence:
   - { label: 《史记·张释之冯唐列传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=冯唐", note: 典源 }
+status: proofread
 ---
 
 写年老不遇可用；苏轼用此典是盼被起用，王勃用此典是自伤，方向不同。

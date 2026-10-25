@@ -13,7 +13,9 @@ examples:
   - { line: 烟笼寒水月笼沙，夜泊秦淮近酒家。, poet: 杜牧, poemTitle: 泊秦淮, note: 烟月双笼，写秦淮夜色之迷离 }
   - { line: 念去去，千里烟波，暮霭沉沉楚天阔。, poet: 柳永, poemTitle: 雨霖铃, note: 烟波写别后路远 }
 evidence:
-  - { label: 王维《使至塞上》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=使至塞上", note: 名句出处 }
+  - { label: 王维《使至塞上》, url: "https://zh.wikisource.org/wiki/使至塞上", note: 「大漠孤烟直，长河落日圆」 }
+  - { label: 杜牧《泊秦淮》, url: "https://zh.wikisource.org/wiki/泊秦淮", note: 「烟笼寒水月笼沙」 }
+status: proofread
 ---
 
 写苍茫、送别、羁旅可用；写清晰明快的场景不宜。

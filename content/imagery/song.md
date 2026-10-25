@@ -12,7 +12,9 @@ examples:
   - { line: 岂不罹凝寒，松柏有本性。, poet: 刘桢, poemTitle: 赠从弟, note: 以松柏本性写不改其守 }
   - { line: 明月松间照，清泉石上流。, poet: 王维, poemTitle: 山居秋暝, note: 松写环境之清，不作道德语 }
 evidence:
-  - { label: 《论语·子罕》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=子罕", note: 岁寒松柏的出处 }
+  - { label: 《论语·子罕》, url: "https://zh.wikisource.org/wiki/論語/子罕第九", note: 「岁寒，然后知松柏之后凋也」 }
+  - { label: 王维《山居秋暝》, url: "https://zh.wikisource.org/wiki/山居秋暝", note: 「明月松间照，清泉石上流」 }
+status: proofread
 ---
 
 写节操、祝寿、山居可用；写市井或繁华不宜。

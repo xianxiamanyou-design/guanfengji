@@ -6,6 +6,8 @@ form: 曲
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高一下
+  order: 2944
   required: true
 status: draft
 source:

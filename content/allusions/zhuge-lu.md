@@ -13,9 +13,10 @@ usage: 刘禹锡《陋室铭》「南阳诸葛庐，西蜀子云亭」，两句�
 examples:
   - { line: 南阳诸葛庐，西蜀子云亭。, poemId: loushiming, poet: 刘禹锡 }
 evidence:
-  - label: 《三国志》（中国哲学书电子化计划）
-    url: https://ctext.org/sanguozhi
-    note: 卷次深链接 M3 校对时补
+  - label: 《三国志·蜀书·诸葛亮传》
+    url: https://zh.wikisource.org/wiki/三國志/卷35
+    note: 「先主遂诣亮，凡三往，乃见」，三顾草庐的出处
+status: proofread
 ---
 
 写诗文时可用此典表达：身处简陋而志不短、以德自任、不以外物论高下。

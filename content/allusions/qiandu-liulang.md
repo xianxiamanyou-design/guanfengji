@@ -14,6 +14,7 @@ examples:
 evidence:
   - { label: 《本事诗·事感》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=刘禹锡", note: 故事出处 }
   - { label: 《再游玄都观》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=玄都观", note: 诗与本事 }
+status: proofread
 ---
 
 写重返旧地、不屈不挠可用；若只想写「回来看看」，用它会多出讥讽的味道。

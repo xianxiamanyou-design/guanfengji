@@ -13,6 +13,7 @@ examples:
   - { line: 朱弦已为佳人绝，青眼聊因美酒横。, poemTitle: '登快阁', poet: 黄庭坚 }
 evidence:
   - { label: 《晋书·阮籍传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=阮籍", note: 典源 }
+status: proofread
 ---
 
 写赏识、另眼相看可用；「白眼」是它的反面，两者最好成对出现才有张力。

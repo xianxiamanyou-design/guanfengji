@@ -12,8 +12,9 @@ examples:
   - { line: 但去莫复问，白云无尽时。, poet: 王维, poemTitle: 送别, note: 以白云无尽安慰行人 }
   - { line: 黄鹤一去不复返，白云千载空悠悠。, poet: 崔颢, poemTitle: 黄鹤楼, note: 白云写时间之久与人事之空 }
 evidence:
-  - { label: 王维《送别》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=送别", note: 名句出处 }
-  - { label: 陶渊明《归去来兮辞》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=归去来兮辞", note: 云无心以出岫 }
+  - { label: 王维《送别》, url: "https://zh.wikisource.org/wiki/送別_(下馬飲君酒)", note: 「但去莫复问，白云无尽时」 }
+  - { label: 陶渊明《归去来兮辞》, url: "https://zh.wikisource.org/wiki/歸去來", note: 「云无心以出岫，鸟倦飞而知还」 }
+status: proofread
 ---
 
 写隐逸、送别、怀古可用；写紧凑激烈的场面不宜。

@@ -1,21 +1,28 @@
 ---
 name: 白发
-aliases: [白头, 素发, 青丝变白]
+aliases: [白头, 素发, 霜鬓]
 emotionTags: [衰老, 时光催人, 忧思, 功业未成]
 literal: 人之发由黑转白，是衰老最直接的可见证据。
 poetic: |
-  白发入诗，多与镜连用：镜使不可自见的衰老变成可见的（「高堂明镜悲白发」）。
+  白发入诗，常与镜连用：镜使不可自见的衰老变成可见的（「高堂明镜悲白发」）。
   另有两类用法：一是因忧而白（白发三千丈，缘愁似个长），把内在情绪转为外显的形；
   二是白而功未成，以发白写志未酬，与「将军白发征夫泪」同意。
-origin: 《左传》已有白首之叹；汉古诗「白发悲明镜」开镜发对照之式。
-dynastyTrend: 唐诗以白发写时势与功业者最多；宋人移作日常自省（白发苍苍吾老矣）。
+origin: 汉乐府《白头吟》已以「白头」写相守之愿与弃捐之忧；至唐，「明镜」与「白发」几乎成了固定搭配。
+dynastyTrend: 唐诗写白发多与功业、时势相连（「高堂明镜悲白发」「白头搔更短」）；宋词里更多转为自嘲与自省（「可怜白发生」「早生华发」）。
 examples:
   - { line: 君不见高堂明镜悲白发，朝如青丝暮成雪。, poemId: jiangjinjiu, poet: 李白, note: 以一日之比写老之速 }
-  - { line: 朝如青丝暮成雪。, poemId: jiangjinjiu, poet: 李白, note: 青丝与雪对照，是本意象的标准句法 }
+  - { line: 白发三千丈，缘愁似个长。, poet: 李白, poemTitle: 秋浦歌·其十五, note: 把忧思写成可见的长度，是「因忧而白」的极端写法 }
 evidence:
-  - label: 《左传》僖公二十八年（白首之语的用例）
-    url: https://ctext.org/zuo-zhuan/xi-gong-28/zhs
-    note: 「白发」早于诗文的年龄与衰老语汇
+  - label: 汉乐府《白头吟》（《皑如山上雪》）
+    url: https://zh.wikisource.org/wiki/皚如山上雪
+    note: 「愿得一心人，白头不相离」，白头与相守、弃捐相连的早期用例
+  - label: 李白《将进酒》
+    url: https://zh.wikisource.org/wiki/將進酒_(李白)
+    note: 「高堂明镜悲白发」，镜与白发的对照
+  - label: 李白《秋浦歌》
+    url: https://zh.wikisource.org/wiki/秋浦歌
+    note: 「白发三千丈，缘愁似个长」
+status: proofread
 ---
 
 写诗时可用「白发」表达：年华已逝、忧思伤身、老之将至而功业未成。

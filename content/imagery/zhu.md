@@ -12,7 +12,9 @@ examples:
   - { line: 咬定青山不放松，立根原在破岩中。, poet: 郑燮, poemTitle: 竹石, note: 以竹写坚韧，重在「立根」 }
   - { line: 独坐幽篁里，弹琴复长啸。, poet: 王维, poemTitle: 竹里馆, note: 竹写环境之幽，不作道德语 }
 evidence:
-  - { label: 《诗经·卫风·淇奥》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=淇奥", note: 以竹兴君子之始 }
+  - { label: 《诗经·卫风·淇奥》, url: "https://zh.wikisource.org/wiki/詩經/淇奧", note: 「瞻彼淇奥，绿竹猗猗」，以竹兴君子之始 }
+  - { label: 王维《竹里馆》, url: "https://zh.wikisource.org/wiki/輞川集_(王維)/竹里館", note: 「独坐幽篁里，弹琴复长啸」 }
+status: proofread
 ---
 
 写气节、清居、自况可用；写富丽场景不宜。

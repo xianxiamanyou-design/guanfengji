@@ -13,8 +13,9 @@ examples:
   - { line: 无可奈何花落去，似曾相识燕归来。, poemTitle: '浣溪沙·一曲新词酒一杯', poet: 晏殊, note: 以花落与燕归对举，写时间不可逆 }
   - { line: 流水落花春去也，天上人间。, poemTitle: '浪淘沙令·帘外雨潺潺', poet: 李煜, note: 落花随水，兼写国破与春残 }
 evidence:
-  - { label: 孟浩然《春晓》（本站精读页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=春晓", note: 本站已有该诗 }
-  - { label: 晏殊《浣溪沙》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=浣溪沙", note: 名句出处 }
+  - { label: 孟浩然《春晓》, url: "https://zh.wikisource.org/wiki/春曉_(孟浩然)", note: 「花落知多少」 }
+  - { label: 晏殊《浣溪沙》, url: "https://zh.wikisource.org/wiki/浣溪沙_(晏殊)", note: 「无可奈何花落去」 }
+status: proofread
 ---
 
 写惜春、惜时、惜别时可用；写昂扬进取的场面则不宜。

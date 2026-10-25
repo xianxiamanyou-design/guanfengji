@@ -14,6 +14,7 @@ examples:
 evidence:
   - { label: 《史记·伯夷列传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=采薇", note: 守节隐居的典源 }
   - { label: 《诗经·小雅·采薇》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=昔我往矣", note: 同名词但写戍役思归，注意区分 }
+status: proofread
 ---
 
 写不肯屈就、退隐守节可用；写普通的思乡，用《诗经》义更贴切。

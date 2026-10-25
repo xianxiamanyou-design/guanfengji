@@ -14,8 +14,9 @@ examples:
   - { line: 夜阑卧听风吹雨，铁马冰河入梦来。, poemTitle: '十一月四日风雨大作·其二', poet: 陆游, note: 现实卧病、梦中征战，以梦补志 }
   - { line: 庄生晓梦迷蝴蝶，望帝春心托杜鹃。, poemTitle: '锦瑟', poet: 李商隐, note: 用庄周梦蝶典，写记忆与真实难辨 }
 evidence:
-  - { label: 《庄子·齐物论》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=齐物论", note: 庄周梦蝶，梦作为哲思入口 }
-  - { label: 《诗经·小雅·斯干》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=斯干", note: 早期占梦记载 }
+  - { label: 《庄子·齐物论》, url: "https://zh.wikisource.org/wiki/莊子/齊物論", note: 庄周梦蝶，梦作为哲思入口 }
+  - { label: 《诗经·小雅·斯干》, url: "https://zh.wikisource.org/wiki/詩經/斯干", note: 「乃占我梦」，早期占梦记载 }
+status: proofread
 ---
 
 写悼亡、怀远、无法实现的愿望时可用梦；写眼前的实景实感，用梦反而会把话说虚。

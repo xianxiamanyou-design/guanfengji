@@ -13,6 +13,7 @@ examples:
   - { line: 浊酒一杯家万里，燕然未勒归无计。, poemTitle: '渔家傲·秋思', poet: 范仲淹 }
 evidence:
   - { label: 《后汉书·窦宪传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=燕然", note: 典源 }
+status: proofread
 ---
 
 写边功、壮志可用；反用「未勒」时，情绪就从豪迈转成乡愁与不甘。

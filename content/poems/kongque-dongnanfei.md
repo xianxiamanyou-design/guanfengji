@@ -6,6 +6,8 @@ form: 乐府
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高三上
+  order: 5919
   required: true
 status: draft
 source:

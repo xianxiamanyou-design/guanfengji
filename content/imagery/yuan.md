@@ -12,8 +12,9 @@ examples:
   - { line: 两岸猿声啼不住，轻舟已过万重山。, poemTitle: '早发白帝城', poet: 李白, note: 猿声作行程的背景，反见轻快 }
   - { line: 风急天高猿啸哀，渚清沙白鸟飞回。, poemTitle: '登高', poet: 杜甫, note: 以猿啸起兴，定全诗悲秋之调 }
 evidence:
-  - { label: 《水经注·江水》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=水经注", note: 渔者歌出处 }
-  - { label: 杜甫《登高》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=登高", note: 名句出处 }
+  - { label: 《水经注·江水》, url: "https://zh.wikisource.org/wiki/水經注/34", note: 「巴东三峡巫峡长，猿鸣三声泪沾裳」，渔者歌出处 }
+  - { label: 杜甫《登高》, url: "https://zh.wikisource.org/wiki/登高", note: 「风急天高猿啸哀」 }
+status: proofread
 ---
 
 写羁旅、贬谪、荒远之境可用；写庭院小景不宜。

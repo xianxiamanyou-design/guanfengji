@@ -13,6 +13,7 @@ examples:
   - { line: 听猿实下三声泪，奉使虚随八月槎。, poemTitle: '秋兴八首·其二', poet: 杜甫 }
 evidence:
   - { label: 《博物志·杂说》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=乘槎", note: 典源 }
+status: proofread
 ---
 
 写远行、求仙、身不由己的奉使可用；杜甫一笔「虚随」，就把仙话写成了落空。

@@ -12,9 +12,10 @@ usage: 李白《行路难》「忽复乘舟梦日边」与吕尚之句对举，�
 examples:
   - { line: 闲来垂钓碧溪上，忽复乘舟梦日边。, poemId: xinglunan-1, poet: 李白 }
 evidence:
-  - label: 《宋书》（中国哲学书电子化计划）
-    url: https://ctext.org/song-shu
-    note: 旧注所引出处之所属史书；具体卷次 M3 校对时补记
+  - label: 《宋书·符瑞志上》（旧注所引）
+    url: https://zh.wikisource.org/wiki/宋書/卷27
+    note: 伊尹受汤聘前梦乘舟过日之说，见后世注家转引
+status: proofread
 ---
 
 写诗时可用此典表达：将有所遇、梦见非常之事以为征兆、以梦写抱负。

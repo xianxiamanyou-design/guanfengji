@@ -6,6 +6,8 @@ form: 诗
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高一上
+  order: 1933
   required: true
 status: draft
 source:

@@ -15,6 +15,7 @@ evidence:
   - label: 《史记·齐太公世家》（中国哲学书电子化计划，段落级）
     url: https://ctext.org/shiji/30/zhs
     note: 典源可据此核对
+status: proofread
 ---
 
 写诗时可用此典表达：尚未被用、在等待时机、隐居以待、不甘于闲却偏说闲。

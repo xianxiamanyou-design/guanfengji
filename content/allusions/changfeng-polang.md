@@ -11,9 +11,10 @@ usage: 李白《行路难》末句「长风破浪会有时，直挂云帆济沧�
 examples:
   - { line: 长风破浪会有时，直挂云帆济沧海。, poemId: xinglunan-1, poet: 李白 }
 evidence:
-  - label: 《宋书》（中国哲学书电子化计划）
-    url: https://ctext.org/song-shu
-    note: 典源所在史书，卷次深链接 M3 补
+  - label: 《宋书·宗悫传》
+    url: https://zh.wikisource.org/wiki/宋書/卷76
+    note: 「愿乘长风破万里浪」，宗悫少年言志之语
+status: proofread
 ---
 
 写诗时可用此典表达：终将有为、不惧险远、以远海大风写胸怀、在困境末尾自许。

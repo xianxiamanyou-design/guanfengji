@@ -13,6 +13,7 @@ examples:
   - { line: 人面不知何处去，桃花依旧笑春风。, poemTitle: '题都城南庄', poet: 崔护 }
 evidence:
   - { label: 《本事诗·情感》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=崔护", note: 故事与诗的出处 }
+status: proofread
 ---
 
 写旧地重游、错过可用；若写重逢或新婚，用此典会把气氛写反。

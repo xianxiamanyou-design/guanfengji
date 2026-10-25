@@ -6,6 +6,8 @@ form: 诗经
 themeTags: [爱情, 约会, 赠物]
 syllabus:
   stage: 高中
+  term: 高一上
+  order: 1001
   required: true
   gaokaoNo: 8
 status: draft

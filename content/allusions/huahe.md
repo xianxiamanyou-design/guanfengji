@@ -15,6 +15,7 @@ examples:
   - { line: 归来恰似辽东鹤，城郭人民，触目皆新。, poemTitle: '采桑子', poet: 欧阳修 }
 evidence:
   - { label: 《搜神后记》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=丁令威", note: 典源 }
+status: proofread
 ---
 
 写重返故里、人事全非可用；它的底色是「千年一瞬」，写短暂离别会过重。

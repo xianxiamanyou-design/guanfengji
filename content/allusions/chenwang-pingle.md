@@ -7,14 +7,15 @@ source:
   chapter: ''
 sourceText: |
   《名都篇》：「名都多妖女，京洛出少年。……归来宴平乐，美酒斗十千。
-  脍鲤臇胎蚧，寒鳖炙熊蹯。鸣俦啸匹侣，列坐竟长筵。」
+  脍鲤臇胎虾，寒鳖炙熊蹯。鸣俦啸匹侣，列坐竟长筵。」
 usage: 李白《将进酒》「陈王昔时宴平乐，斗酒十千恣欢谑」即用其句中之事与数，把它变成劝席上的一个例证：古来才士的得意只在饮酒的一刻。
 examples:
   - { line: 陈王昔时宴平乐，斗酒十千恣欢谑。, poemId: jiangjinjiu, poet: 李白 }
 evidence:
-  - label: 曹植集（《名都篇》原文可核）
-    url: https://ctext.org/cao-zhi
-    note: 深链到篇目的地址 M3 内容阶段补齐
+  - label: 曹植《名都篇》
+    url: https://zh.wikisource.org/wiki/名都篇
+    note: 「归来宴平乐，美酒斗十千。脍鲤臇胎虾，寒鳖炙熊蹯」
+status: proofread
 ---
 
 写诗时可用此典表达：才高而不被用、以宴饮自遣、借古人豪举说自己不平。

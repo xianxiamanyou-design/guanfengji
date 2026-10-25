@@ -6,6 +6,8 @@ form: 文言
 themeTags: []
 syllabus:
   stage: 高中
+  term: 高一上
+  order: 1009
   required: true
   gaokaoNo: 9
 status: draft
