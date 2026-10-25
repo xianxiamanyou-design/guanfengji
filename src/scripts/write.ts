@@ -35,6 +35,7 @@ type Payload = {
   allusions: Allusion[];
   cipai: { id: string; name: string; chars?: number; href: string }[];
   poemRelated: Record<string, { title: string; imagery: string[]; allusions: string[] }>;
+  lines: { text: string; title: string }[];
 };
 
 type RhymeUnit = { id: string; label: string; tone: string; chars: string };
@@ -88,6 +89,7 @@ export function initWrite() {
   const cardNote = $('cardNote')!;
   const focusBtn = $<HTMLButtonElement>('focusBtn')!;
   const newDraftBtn = $<HTMLButtonElement>('newDraft')!;
+  let cardTheme: 'paper' | 'moon' | 'vermilion' = 'paper';
 
   const engine = new RhymeEngine();
   let book: RhymeBookKey = 'pingshui';
@@ -365,9 +367,10 @@ export function initWrite() {
   /* ---------- 标签页 ---------- */
 
   const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role="tab"]')];
-  const tabPanels: Record<string, string> = { sentence: 'tabSentence', rhyme: 'tabRhyme', lex: 'tabLex' };
+  const tabPanels: Record<string, string> = { sentence: 'tabSentence', rhyme: 'tabRhyme', lex: 'tabLex', game: 'tabGame' };
+  type TabName = 'sentence' | 'rhyme' | 'lex' | 'game';
 
-  function activateTab(name: 'sentence' | 'rhyme' | 'lex', focus = false) {
+  function activateTab(name: TabName, focus = false) {
     for (const btn of tabButtons) {
       const on = btn.dataset.tab === name;
       btn.setAttribute('aria-selected', String(on));
@@ -381,7 +384,7 @@ export function initWrite() {
   }
 
   for (const btn of tabButtons) {
-    btn.addEventListener('click', () => activateTab(btn.dataset.tab as 'sentence' | 'rhyme' | 'lex'));
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab as TabName));
     btn.addEventListener('keydown', (e) => {
       const i = tabButtons.indexOf(btn);
       let next = -1;
@@ -391,7 +394,7 @@ export function initWrite() {
       if (e.key === 'End') next = tabButtons.length - 1;
       if (next < 0) return;
       e.preventDefault();
-      activateTab(tabButtons[next].dataset.tab as 'sentence' | 'rhyme' | 'lex', true);
+      activateTab(tabButtons[next].dataset.tab as TabName, true);
     });
   }
 
@@ -1096,6 +1099,190 @@ export function initWrite() {
 
   $('inspireBtn')!.addEventListener('click', inspire);
 
+  /* ---------- 飞花令 ---------- */
+
+  const FEIHUA_CHARS = ['春', '月', '风', '花', '山', '水', '云', '雨', '酒', '江', '天', '秋', '夜', '雪', '人', '柳'];
+  const feihuaCharEl = $('feihuaChar')!;
+  const feihuaScoreEl = $('feihuaScore')!;
+  const feihuaTimeEl = $('feihuaTime')!;
+  const feihuaForm = $<HTMLFormElement>('feihuaForm')!;
+  const feihuaInput = $<HTMLInputElement>('feihuaInput')!;
+  const feihuaStatus = $('feihuaStatus')!;
+  const feihuaHintOut = $('feihuaHintOut')!;
+  const feihuaStartBtn = $<HTMLButtonElement>('feihuaStart')!;
+  const feihuaHintBtn = $<HTMLButtonElement>('feihuaHint')!;
+  const feihuaNextBtn = $<HTMLButtonElement>('feihuaNext')!;
+
+  const hanOnly = (s: string) => s.replace(/[^\u4e00-\u9fff]/g, '');
+  let feihuaChar = '春';
+  let feihuaScore = 0;
+  let feihuaLeft = 60;
+  let feihuaTimer = 0;
+  let feihuaRunning = false;
+  const feihuaUsed = new Set<string>();
+  const feihuaHints = new Set<string>();
+
+  function sayFeihua(text: string, tone: 'good' | 'miss' | '') {
+    feihuaStatus.textContent = text;
+    feihuaStatus.classList.toggle('is-good', tone === 'good');
+    feihuaStatus.classList.toggle('is-miss', tone === 'miss');
+  }
+
+  function paintFeihuaClock() {
+    feihuaScoreEl.textContent = `${feihuaScore} 分`;
+    feihuaTimeEl.textContent = `${feihuaLeft} 秒`;
+  }
+
+  function setFeihua(char: string) {
+    feihuaChar = char;
+    feihuaCharEl.textContent = char;
+    feihuaInput.placeholder = `输入一句含「${char}」的诗`;
+    feihuaInput.value = '';
+    feihuaUsed.clear();
+    feihuaHints.clear();
+    feihuaHintOut.hidden = true;
+    feihuaHintOut.textContent = '';
+    window.clearInterval(feihuaTimer);
+    feihuaRunning = false;
+    feihuaLeft = 60;
+    feihuaStartBtn.disabled = false;
+    paintFeihuaClock();
+    sayFeihua(`本令用「${char}」。按「开始计时」，六十秒内能对几句？`, '');
+  }
+
+  function startFeihua() {
+    if (feihuaRunning) return;
+    window.clearInterval(feihuaTimer);
+    feihuaRunning = true;
+    feihuaLeft = 60;
+    feihuaStartBtn.disabled = true;
+    paintFeihuaClock();
+    sayFeihua('计时开始。写出含令字的诗句，站内查得到加 2 分，库外佳作加 1 分。', '');
+    feihuaTimer = window.setInterval(() => {
+      feihuaLeft -= 1;
+      paintFeihuaClock();
+      if (feihuaLeft <= 0) {
+        window.clearInterval(feihuaTimer);
+        feihuaRunning = false;
+        feihuaStartBtn.disabled = false;
+        sayFeihua(`时间到，本轮共 ${feihuaScore} 分。可以点「换一个字」再练。`, '');
+      }
+    }, 1000);
+    feihuaInput.focus();
+  }
+
+  feihuaForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = feihuaInput.value.trim();
+    const line = hanOnly(raw);
+    if (line.length < 5) {
+      sayFeihua('至少写五个字的一句，再来对令。', 'miss');
+      return;
+    }
+    if (!line.includes(feihuaChar)) {
+      sayFeihua(`这句里没有「${feihuaChar}」，换一句。`, 'miss');
+      return;
+    }
+    if (feihuaUsed.has(line)) {
+      sayFeihua('这一句刚对过，换一句。', 'miss');
+      return;
+    }
+    if (!feihuaRunning) startFeihua();
+    feihuaUsed.add(line);
+    const hit = data.lines.find((l) => hanOnly(l.text).includes(line));
+    const gain = hit ? 2 : 1;
+    feihuaScore += gain;
+    paintFeihuaClock();
+    sayFeihua(
+      hit
+        ? `✓ 库中有此句，出自《${hit.title}》。+${gain} 分。`
+        : `✓ 对上了，站内暂未收这一句（按库外计 +${gain} 分）。`,
+      'good',
+    );
+    feihuaInput.value = '';
+    feihuaInput.focus();
+  });
+
+  feihuaStartBtn.addEventListener('click', startFeihua);
+
+  feihuaNextBtn.addEventListener('click', () => {
+    const rest = FEIHUA_CHARS.filter((c) => c !== feihuaChar);
+    setFeihua(rest[Math.floor(Math.random() * rest.length)]);
+  });
+
+  feihuaHintBtn.addEventListener('click', () => {
+    const pool = data.lines.filter((l) => l.text.includes(feihuaChar) && !feihuaHints.has(l.text));
+    if (!pool.length) {
+      feihuaHintOut.hidden = false;
+      feihuaHintOut.textContent = `站内暂时没有含「${feihuaChar}」的句子，换一个字吧。`;
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    feihuaHints.add(pick.text);
+    if (feihuaScore > 0) feihuaScore -= 1;
+    paintFeihuaClock();
+    feihuaHintOut.hidden = false;
+    feihuaHintOut.textContent = `${pick.text}　——　《${pick.title}》`;
+    const note = document.createElement('span');
+    note.className = 'meta';
+    note.textContent = feihuaScore > 0 ? '提示扣 1 分；这一句对令再得分。' : '本次提示不扣分（分数已为 0）。';
+    feihuaHintOut.append(note);
+  });
+
+  setFeihua('春');
+
+  /* ---------- 限韵小挑战 ---------- */
+
+  const limitOut = $('limitOut')!;
+  let limitUnit: { id: string; label: string; tone: string; chars: string } | null = null;
+
+  $('limitBtn')!.addEventListener('click', async () => {
+    limitOut.textContent = '正在抽韵部…';
+    try {
+      const idx = await engine.index(book);
+      const pool = idx.units.filter((u) => u.chars.length >= 8);
+      const unit = pool[Math.floor(Math.random() * pool.length)] ?? idx.units[0];
+      limitUnit = { id: unit.id, label: unit.label, tone: unit.tone, chars: unit.chars };
+      const bookName = RHYME_BOOKS.find((b) => b.key === book)?.name ?? '韵书';
+      limitOut.replaceChildren();
+      const head = document.createElement('span');
+      head.className = 'meta';
+      head.textContent = `本令：${bookName} · ${unit.label}（${unit.tone}）。可用韵脚如：`;
+      const chars = document.createElement('span');
+      chars.className = 'limit-chars';
+      chars.textContent = [...unit.chars].slice(0, 12).join(' ');
+      limitOut.append(head, chars);
+    } catch {
+      limitOut.textContent = '韵书数据没取到，检查网络后再抽。';
+    }
+  });
+
+  $('limitCheck')!.addEventListener('click', async () => {
+    if (!limitUnit) {
+      limitOut.textContent = '先抽一个韵部，再检查。';
+      return;
+    }
+    const cs = splitClauses(bodyInput.value).filter((c) => c.final);
+    if (cs.length < 2) {
+      limitOut.textContent = '至少写两句，才看得出押不押。';
+      return;
+    }
+    const unit = limitUnit;
+    const rows = await Promise.all(
+      cs.map(async (c) => ({ final: c.final, ok: (await engine.unitsOf(c.final, book)).some((u) => u.id === unit.id) })),
+    );
+    const ok = rows.map((r, i) => (r.ok ? i + 1 : 0)).filter(Boolean);
+    const miss = rows.map((r, i) => (r.ok ? '' : `第 ${i + 1} 句末字「${r.final}」`)).filter(Boolean);
+    const bookName = RHYME_BOOKS.find((b) => b.key === book)?.name ?? '韵书';
+    if (!miss.length) {
+      limitOut.textContent = `四句都押在「${unit.label}」韵（${bookName}）。韵都对了，接下来才是诗本身。`;
+    } else if (!ok.length) {
+      limitOut.textContent = `还没有一句落在「${unit.label}」韵（${bookName}）：${miss.join('、')}。`;
+    } else {
+      limitOut.textContent = `押上的是第 ${ok.join('、')} 句；${miss.join('、')}不在「${unit.label}」韵（${bookName}）。`;
+    }
+  });
+
   /* ---------- 诗笺 ---------- */
 
   function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, start: number, family: string, weight = '700') {
@@ -1108,8 +1295,14 @@ export function initWrite() {
     return size;
   }
 
-  function drawPaper(ctx: CanvasRenderingContext2D, W: number, H: number) {
-    ctx.fillStyle = '#f6f1e4';
+  function drawPaper(ctx: CanvasRenderingContext2D, W: number, H: number, theme: 'paper' | 'moon' | 'vermilion') {
+    const t = {
+      paper: { bg: '#f6f1e4', fiber: '120, 105, 80', rule: '150, 125, 90', glow: '255, 255, 255' },
+      moon: { bg: '#1b232e', fiber: '225, 215, 195', rule: '190, 160, 110', glow: '120, 150, 190' },
+      vermilion: { bg: '#f7e9df', fiber: '150, 90, 70', rule: '168, 60, 44', glow: '255, 250, 240' },
+    }[theme];
+
+    ctx.fillStyle = t.bg;
     ctx.fillRect(0, 0, W, H);
 
     let seed = 20261025;
@@ -1121,7 +1314,8 @@ export function initWrite() {
       const x = rand() * W;
       const y = rand() * H;
       const len = 2 + rand() * 10;
-      ctx.strokeStyle = `rgba(120, 105, 80, ${0.015 + rand() * 0.03})`;
+      const alpha = theme === 'moon' ? 0.03 + rand() * 0.05 : 0.015 + rand() * 0.03;
+      ctx.strokeStyle = `rgba(${t.fiber}, ${alpha})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -1130,15 +1324,15 @@ export function initWrite() {
     }
 
     const glow = ctx.createRadialGradient(W / 2, H * 0.32, 80, W / 2, H * 0.32, H * 0.8);
-    glow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    glow.addColorStop(0, `rgba(${t.glow}, ${theme === 'moon' ? 0.2 : 0.55})`);
+    glow.addColorStop(1, `rgba(${t.glow}, 0)`);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(150, 125, 90, 0.55)';
+    ctx.strokeStyle = `rgba(${t.rule}, 0.55)`;
     ctx.lineWidth = 2;
     ctx.strokeRect(52, 52, W - 104, H - 104);
-    ctx.strokeStyle = 'rgba(150, 125, 90, 0.3)';
+    ctx.strokeStyle = `rgba(${t.rule}, 0.3)`;
     ctx.lineWidth = 1;
     ctx.strokeRect(66, 66, W - 132, H - 132);
   }
@@ -1150,6 +1344,11 @@ export function initWrite() {
     const H = cardCanvas.height;
     const serif = '"Noto Serif SC", "Songti SC", serif';
     const kai = '"LXGW WenKai", "Noto Serif SC", "Songti SC", serif';
+    const palette = {
+      paper: { ink: '#2f2a23', body: '#26221c', soft: 'rgba(70, 60, 46, 0.72)', faint: 'rgba(70, 60, 46, 0.5)', seal: '#a83c2c', sealInk: 'rgba(255, 248, 238, 0.95)' },
+      moon: { ink: '#f2e8d5', body: '#ece1cb', soft: 'rgba(235, 224, 203, 0.75)', faint: 'rgba(235, 224, 203, 0.5)', seal: '#b4452f', sealInk: 'rgba(255, 246, 232, 0.95)' },
+      vermilion: { ink: '#3a2620', body: '#33211c', soft: 'rgba(90, 55, 45, 0.72)', faint: 'rgba(90, 55, 45, 0.5)', seal: '#8f2f22', sealInk: 'rgba(255, 246, 232, 0.95)' },
+    }[cardTheme];
 
     try {
       await Promise.all([
@@ -1161,7 +1360,7 @@ export function initWrite() {
       /* 字体没加载上就退回系统宋体，不影响出图 */
     }
 
-    drawPaper(ctx, W, H);
+    drawPaper(ctx, W, H, cardTheme);
 
     const title = titleInput.value.trim() || '无题';
     const author = authorInput.value.trim();
@@ -1180,19 +1379,21 @@ export function initWrite() {
     ctx.textBaseline = 'alphabetic';
 
     const titleSize = fitFont(ctx, title, W - 260, 58, serif);
-    ctx.fillStyle = '#2f2a23';
+    ctx.fillStyle = palette.ink;
     ctx.font = `700 ${titleSize}px ${serif}`;
     ctx.fillText(title, W / 2, 236);
 
     const byline = [author, date].filter(Boolean).join(' · ');
     if (byline) {
-      ctx.fillStyle = 'rgba(70, 60, 46, 0.72)';
+      ctx.fillStyle = palette.soft;
       ctx.font = `400 30px ${serif}`;
       ctx.fillText(byline, W / 2, 304);
     }
 
-    ctx.fillStyle = 'rgba(168, 60, 44, 0.6)';
+    ctx.fillStyle = palette.seal;
+    ctx.globalAlpha = 0.6;
     ctx.fillRect(W / 2 - 26, byline ? 336 : 312, 52, 2);
+    ctx.globalAlpha = 1;
 
     const truncated = lines.length > 20;
     const shown = truncated ? [...lines.slice(0, 19), '……'] : lines;
@@ -1203,7 +1404,7 @@ export function initWrite() {
       410 + bodySize,
       Math.min(660 - totalH / 2 + bodySize, 1290 - totalH),
     );
-    ctx.fillStyle = '#26221c';
+    ctx.fillStyle = palette.body;
     ctx.font = `400 ${bodySize}px ${kai}`;
     shown.forEach((line, i) => {
       ctx.fillText(line, W / 2, startY + i * lineH);
@@ -1212,20 +1413,20 @@ export function initWrite() {
     const sealX = W - 196;
     const sealY = H - 214;
     const sealSize = 104;
-    ctx.fillStyle = '#a83c2c';
+    ctx.fillStyle = palette.seal;
     ctx.fillRect(sealX, sealY, sealSize, sealSize);
-    ctx.strokeStyle = 'rgba(255, 246, 232, 0.75)';
+    ctx.strokeStyle = palette.sealInk;
     ctx.lineWidth = 2;
     ctx.strokeRect(sealX + 7, sealY + 7, sealSize - 14, sealSize - 14);
-    ctx.fillStyle = 'rgba(255, 248, 238, 0.95)';
+    ctx.fillStyle = palette.sealInk;
     ctx.font = `700 58px ${serif}`;
     ctx.fillText('观', sealX + sealSize / 2, sealY + 72);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(70, 60, 46, 0.78)';
+    ctx.fillStyle = palette.soft;
     ctx.font = `700 30px ${serif}`;
     ctx.fillText('观风集', sealX - 26, sealY + 52);
-    ctx.fillStyle = 'rgba(70, 60, 46, 0.5)';
+    ctx.fillStyle = palette.faint;
     ctx.font = `400 20px ${serif}`;
     ctx.fillText('写于本地 · 未上传', sealX - 26, sealY + 84);
 
@@ -1250,6 +1451,26 @@ export function initWrite() {
   cardDialog.addEventListener('click', (e) => {
     if (e.target === cardDialog) cardDialog.close();
   });
+
+  const savedTheme = localStorage.getItem('gfj.cardTheme');
+  if (savedTheme === 'moon' || savedTheme === 'vermilion' || savedTheme === 'paper') cardTheme = savedTheme;
+  const themeButtons = [...document.querySelectorAll<HTMLButtonElement>('.card-themes button')];
+  for (const btn of themeButtons) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.theme === cardTheme));
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.theme;
+      if (next !== 'paper' && next !== 'moon' && next !== 'vermilion') return;
+      cardTheme = next;
+      localStorage.setItem('gfj.cardTheme', next);
+      for (const b of themeButtons) b.setAttribute('aria-pressed', String(b === btn));
+      if (!cardDialog.open || !bodyInput.value.trim()) return;
+      cardNote.textContent = '正在换底色…';
+      const result = await drawCard();
+      cardNote.textContent = result?.truncated
+        ? '这首诗较长，诗笺只排了前 19 句；完整作品仍在正文与导出里。图片在本机生成，不会上传。'
+        : '图片在你这台设备上生成，不会上传。';
+    });
+  }
 
   $('cardDownload')!.addEventListener('click', () => {
     const name = (titleInput.value.trim() || '无题').replace(/[\\/:*?"<>|]/g, '');
