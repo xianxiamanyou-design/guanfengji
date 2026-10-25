@@ -13,6 +13,7 @@ examples:
   - { line: 凭谁问：廉颇老矣，尚能饭否？, poemTitle: '永遇乐·京口北固亭怀古', poet: 辛弃疾 }
 evidence:
   - { label: 《步出夏门行·龟虽寿》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=老骥", note: 典源 }
+status: proofread
 ---
 
 写年老而志不衰可用；若写安享晚年，用老骥伏枥会与「伏枥」的压抑感冲突。

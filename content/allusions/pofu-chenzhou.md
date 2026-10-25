@@ -13,6 +13,7 @@ examples:
   - { line: 至今思项羽，不肯过江东。, poemTitle: '夏日绝句', poet: 李清照 }
 evidence:
   - { label: 《史记·项羽本纪》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=破釜", note: 典源 }
+status: proofread
 ---
 
 写决心、断退路可用；李清照咏项羽取的是决绝之气，并非直接写破釜，引用时别坐实。

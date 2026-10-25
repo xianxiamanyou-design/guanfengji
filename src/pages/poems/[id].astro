@@ -61,7 +61,7 @@ const statusLabel: Record<string, string> = {
         <span class="pill is-static">体裁 · {d.form}</span>
         {cipaiEntry && <a class="pill" href={cipaiEntry.href}>词牌 · {cipaiEntry.title}</a>}
         {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
-        {d.syllabus?.required && <a class="pill" href={`/browse?syllabus=${d.syllabus.stage}`}>教材 · {d.syllabus.stage}必背</a>}
+        {d.syllabus?.required && <a class="pill" href="/syllabus">{d.syllabus.term ? `教材 · ${d.syllabus.term}` : `教材 · ${d.syllabus.stage}必背`}</a>}
         <span class="pill" data-status={d.status}>{statusLabel[d.status]}</span>
       </div>
       <div class="actions">

@@ -31,7 +31,11 @@ const covered = (m: typeof rPoem.matches) => m.filter((x) => x.authorOk).length;
 
 const stageOrder = ['高中', '初中', '小学'];
 const todo = [...rPoem.unmatched]
-  .sort((a, b) => stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage))
+  .sort(
+    (a, b) =>
+      stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage) ||
+      (a.order ?? 9999) - (b.order ?? 9999),
+  )
   .slice(0, 30);
 
 const needCheck = [...rPoem.needCheck, ...rProse.needCheck, ...rPartial.needCheck].slice(0, 40);
@@ -118,7 +122,7 @@ const payload = {
         <ul class="check">
           {needCheck.map((c) => (
             <li>
-              <span class="stage">{c.entry.stage}</span>
+              <span class="stage">{c.entry.term ?? c.entry.stage}</span>
               《{c.entry.title}》<span class="meta"> 清单写作 {c.entry.author}</span>
               <span class="meta"> · {c.reason}</span>
               <span class="meta"> · 站内候选：{c.candidates.map((x) => `${x.title}（${x.author}）`).join('、')}</span>
@@ -132,11 +136,11 @@ const payload = {
   <section>
     <h2>接下来该做哪些</h2>
     <p class="meta">
-      按课标必背清单排序，本站还没有精编内容的前 {todo.length} 篇（只列诗词曲）。
+      按课标必背清单排序（高中按高一上→高三下），本站还没有精编内容的前 {todo.length} 篇（只列诗词曲）。
       清单来源：{syllabus['来源']}。篇目须再与官方附录核对。
     </p>
     <ol class="todo">
-      {todo.map((x) => <li><span class="stage">{x.stage}{x.grade ? ` ${x.grade}` : ''}</span>《{x.title}》<span class="meta"> {x.author}·{x.dynasty}</span></li>)}
+      {todo.map((x) => <li><span class="stage">{x.term ?? x.stage}{x.grade ? ` ${x.grade}` : ''}</span>《{x.title}》<span class="meta"> {x.author}·{x.dynasty}</span></li>)}
     </ol>
   </section>
 </Layout>

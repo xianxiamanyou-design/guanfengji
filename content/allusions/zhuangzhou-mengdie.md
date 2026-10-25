@@ -13,6 +13,7 @@ examples:
   - { line: 庄生晓梦迷蝴蝶，望帝春心托杜鹃。, poemTitle: '锦瑟', poet: 李商隐 }
 evidence:
   - { label: 《庄子·齐物论》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=齐物论", note: 典源 }
+status: proofread
 ---
 
 写梦境、回忆、身份恍惚可用；若只想说「做了个梦」，不必动用此典，太重。

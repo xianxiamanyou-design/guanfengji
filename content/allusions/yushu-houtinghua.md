@@ -14,6 +14,7 @@ examples:
   - { line: 万户千门成野草，只缘一曲后庭花。, poemTitle: '台城', poet: 刘禹锡 }
 evidence:
   - { label: 《陈书·后主纪》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=玉树后庭花", note: 典源 }
+status: proofread
 ---
 
 写兴亡、讽喻可用；若写盛世歌舞，用它便成了反讽，要看你想不想带这层意思。

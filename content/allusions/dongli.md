@@ -14,6 +14,7 @@ examples:
   - { line: 东篱把酒黄昏后，有暗香盈袖。, poemTitle: '醉花阴·薄雾浓云愁永昼', poet: 李清照 }
 evidence:
   - { label: 《饮酒·其五》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=东篱", note: 典源 }
+status: proofread
 ---
 
 写隐逸、秋菊、淡泊可用；也可反用，写「身在东篱而心在魏阙」的拧巴。

@@ -14,6 +14,7 @@ examples:
   - { line: 君不见沙场征战苦，至今犹忆李将军。, poemTitle: '燕歌行', poet: 高适 }
 evidence:
   - { label: 《史记·李将军列传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=李广", note: 典源 }
+status: proofread
 ---
 
 写功劳不被承认可用；高适一笔写「至今犹忆」，把不遇转成了后世的敬重，落点更亮。

@@ -14,6 +14,7 @@ examples:
 evidence:
   - { label: 《华阳国志·蜀志》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=望帝", note: 典源 }
   - { label: 杜鹃（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=杜鹃", note: 后世诗文用例 }
+status: proofread
 ---
 
 写哀怨、思归、亡国之痛可用；它的底色是「回不去」，写团聚时不可用。

@@ -10,6 +10,10 @@ export type SyllabusEntry = {
   dynasty?: string;
   stage: string;
   grade?: string;
+  /** 统编人教版学期，如「高一上」；非高中条目可能没有 */
+  term?: string;
+  /** 学期顺序键，高中为 1000–6999，同册内按课标序号 */
+  order?: number;
   form: string;
   recite: string;
   gaokaoNo?: number;

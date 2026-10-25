@@ -6,6 +6,8 @@ form: 乐府
 themeTags: [饮酒, 生命短促, 怀才不遇, 送别友人]
 syllabus:
   stage: 高中
+  term: 高二上
+  order: 3012
   required: true
   gaokaoNo: 12
 status: draft

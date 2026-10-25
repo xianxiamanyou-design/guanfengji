@@ -14,6 +14,7 @@ examples:
   - { line: 海客谈瀛洲，烟涛微茫信难求。, poemTitle: '梦游天姥吟留别', poet: 李白 }
 evidence:
   - { label: 《史记·封禅书》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=蓬莱", note: 三神山的早期记载 }
+status: proofread
 ---
 
 写仙山、远人、求而不得可用；写眼前的近景不宜，蓬莱的关键就是「到不了」。

@@ -13,6 +13,7 @@ examples:
   - { line: 少小虽非投笔吏，论功还欲请长缨。, poemTitle: '望蓟门', poet: 祖咏 }
 evidence:
   - { label: 《后汉书·班超传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=班超", note: 典源 }
+status: proofread
 ---
 
 写立志、转行、投身边事可用；若只是换一份文职，用此典就过重了。

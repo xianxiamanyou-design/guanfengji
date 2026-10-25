@@ -13,6 +13,7 @@ examples:
   - { line: 苦心人天不负，卧薪尝胆，三千越甲可吞吴。, poemTitle: '自勉联', poet: 蒲松龄 }
 evidence:
   - { label: 《史记·越王勾践世家》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=勾践", note: 典源 }
+status: proofread
 ---
 
 写忍辱负重、长期自励可用；写速胜或一时意气，与「十年生聚」的底色不合。

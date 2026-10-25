@@ -16,8 +16,12 @@ examples:
   - { line: 一曲新词酒一杯，去年天气旧亭台。, poemId: huanxisha-yiqu, poet: 晏殊, note: 酒与词并设，写富贵中的时光之感 }
 evidence:
   - label: 《诗经·豳风·七月》
-    url: https://ctext.org/shijing/qi-yue/zhs
-    note: 春酒眉寿之语，为诗中饮酒之早例
+    url: https://zh.wikisource.org/wiki/詩經/七月
+    note: 「为此春酒，以介眉寿」，诗中饮酒之早例
+  - label: 李白《将进酒》
+    url: https://zh.wikisource.org/wiki/將進酒_(李白)
+    note: 「人生得意须尽欢，莫使金樽空对月」
+status: proofread
 ---
 
 写诗时可用「酒」表达：欢聚与留恋、遣忧、别席之重、迟暮自解。

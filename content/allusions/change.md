@@ -12,6 +12,7 @@ examples:
   - { line: 嫦娥应悔偷灵药，碧海青天夜夜心。, poemTitle: '嫦娥', poet: 李商隐 }
 evidence:
   - { label: 《淮南子·览冥训》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=嫦娥", note: 典源 }
+status: proofread
 ---
 
 写孤独、悔恨、清冷的中秋可用；写人间团圆的热闹，用它会把气氛拉冷。

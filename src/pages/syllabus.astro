@@ -1,0 +1,179 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildRegistry } from '../lib/registry';
+import syllabus from '../../data/教材必背清单.json';
+
+const { poems, poets } = await buildRegistry();
+
+const authorName = (entry: any) => {
+  const a: any = entry.data.author;
+  const id = typeof a === 'string' ? a : a?.id;
+  return poets.find((p) => p.id === id)?.data.name ?? '佚名';
+};
+
+const TERMS = [
+  { key: '高一上', volume: '必修上册' },
+  { key: '高一下', volume: '必修下册' },
+  { key: '高二上', volume: '选择性必修上册' },
+  { key: '高二下', volume: '选择性必修中册' },
+  { key: '高三上', volume: '选择性必修下册' },
+  { key: '高三下', volume: '选修' },
+];
+
+const hs = poems.filter((p) => p.data.syllabus?.stage === '高中' && p.data.syllabus?.term);
+const groups = TERMS.map((t) => ({
+  ...t,
+  list: hs
+    .filter((p) => p.data.syllabus?.term === t.key)
+    .sort((a, b) => (a.data.syllabus?.order ?? 9999) - (b.data.syllabus?.order ?? 9999)),
+})).filter((g) => g.list.length > 0);
+
+const marksOf = (p: any) => (p.data.body ?? []).reduce((n: number, l: any) => n + (l.marks?.length ?? 0), 0);
+const total = groups.reduce((n, g) => n + g.list.length, 0);
+const norm = (s: string) => String(s).replace(/[《》〈〉·・\s]/g, '');
+const poemEntries = (syllabus['篇目'] as any[]).filter((x) => x.stage === '高中' && x.gaokaoGroup === '诗词曲');
+const poemTitles = new Set(poemEntries.map((x) => norm(x.title)));
+const poemCount = poemEntries.length;
+const isPoemEntry = (title: string) => {
+  const n = norm(title);
+  return [...poemTitles].some((t) => n === t || n.startsWith(t));
+};
+const poemDone = hs.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).length;
+---
+
+<Layout title="高中教材顺序" description="统编人教版高中语文教材篇目，按高一到高三的册次排列">
+  <h1>高中教材 · 学期顺序</h1>
+  <p class="lead">
+    按统编人教版高中语文的册次排列：必修上、必修下 → 选择性必修上、中、下 → 选修。
+    同一册内按课标序号先后。这是便于从高一顺着读到高三的学习顺序，<strong>不是官方教学进度表</strong>。
+  </p>
+
+  <nav class="term-nav" aria-label="学期">
+    {groups.map((g) => <a href={`#${g.key}`}>{g.key}<span>{g.list.length}</span></a>)}
+  </nav>
+
+  <p class="meta total">
+    共 {total} 篇（必背诗词曲 {poemCount} 篇，已补注释 {poemDone} 篇；其余 {total - poemCount} 篇为教材文言与其他篇目）。
+    标「原文待补」的篇目只有公版原文与依据，注释、译文、赏析还没写。
+  </p>
+
+  {
+    groups.map((g) => (
+      <section class="term" id={g.key}>
+        <div class="term-head">
+          <h2>{g.key}</h2>
+          <span class="meta">{g.volume} · {g.list.length} 篇</span>
+        </div>
+        <ol class="poems">
+          {g.list.map((p) => (
+            <li>
+              <a class="title" href={`/poems/${p.id}`}>{p.data.title}</a>
+              <span class="by">{p.data.dynasty} · {authorName(p)}</span>
+              <span class="form">{p.data.form}</span>
+              {p.data.status === 'draft' && (
+                <span class="state">{marksOf(p) > 0 ? '待校对' : '原文待补'}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+
+  <p class="meta source">
+    册次取自统编人教版高中语文教材目录（数据集记录了多数篇目的册次）；数据集未收的 13 篇按教材实际所在册次补入。
+    选修册统一归到高三下。如发现某篇归属不对，可在校对台记下，下一轮改。
+  </p>
+</Layout>
+
+<style>
+  .lead {
+    max-width: 46ch;
+    color: var(--ink-soft);
+  }
+  .term-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.3rem 0 0.8rem;
+  }
+  .term-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .term-nav a:hover {
+    border-color: var(--seal-red);
+    color: var(--seal-red);
+  }
+  .term-nav span {
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+  .total {
+    margin-bottom: 1.6rem;
+  }
+  .term {
+    margin: 0 0 2rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .term-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .term-head h2 {
+    margin: 0.2rem 0 0.6rem;
+    border: 0;
+    padding: 0;
+  }
+  .poems {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .poems li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .poems .title {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .poems .title:hover {
+    color: var(--seal-red);
+  }
+  .poems .by {
+    font-size: 0.84rem;
+    color: var(--ink-faint);
+  }
+  .poems .form {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    border: 1px solid var(--rule);
+    padding: 0 0.35rem;
+  }
+  .poems .state {
+    margin-left: auto;
+    font-size: 0.76rem;
+    color: var(--seal-red);
+  }
+  .source {
+    margin-top: 1.6rem;
+  }
+</style>

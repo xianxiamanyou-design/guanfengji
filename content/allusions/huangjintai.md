@@ -14,6 +14,7 @@ examples:
 evidence:
   - { label: 《战国策·燕策一》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=黄金台", note: 招贤故事 }
   - { label: 燕昭王（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=燕昭王", note: 筑台招贤的本事 }
+status: proofread
 ---
 
 写知遇、求贤、不遇可用；「黄金台」一出现，诗里通常就有一个「愿意为之死」的君主想象。

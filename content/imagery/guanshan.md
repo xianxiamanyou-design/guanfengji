@@ -14,8 +14,9 @@ examples:
   - { line: 关山难越，谁悲失路之人？, poemTitle: '滕王阁序', poet: 王勃, note: 由地理之关山转为人生之阻隔 }
   - { line: 明月出天山，苍茫云海间。长风几万里，吹度玉门关。, poemTitle: '关山月', poet: 李白, note: 旧题新写，以月统摄边关万里 }
 evidence:
-  - { label: 《关山月》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=关山月", note: 乐府旧题的源流 }
-  - { label: 《木兰诗》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=木兰诗", note: 关山度若飞的用例 }
+  - { label: 《木兰诗》, url: "https://zh.wikisource.org/wiki/木蘭詩", note: 「关山度若飞」 }
+  - { label: 王勃《滕王阁序》, url: "https://zh.wikisource.org/wiki/滕王閣序", note: 「关山难越，谁悲失路之人」，由地理转为人生之阻隔 }
+status: proofread
 ---
 
 写边塞、远行、归途受阻时可用关山；写庭院、闺阁则不宜，它自带辽阔与荒寒。

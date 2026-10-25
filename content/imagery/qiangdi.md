@@ -1,6 +1,6 @@
 ---
 name: 羌笛
-aliases: [羌管, 胡笳, 笛声]
+aliases: [羌管, 羌笛声]
 emotionTags: [边愁, 思乡, 苍凉]
 useTags: [边塞, 思乡, 送别, 秋日]
 literal: 羌人吹奏的笛，边地军中常用。
@@ -12,7 +12,9 @@ examples:
   - { line: 羌笛何须怨杨柳，春风不度玉门关。, poet: 王之涣, poemTitle: 凉州词, note: 以笛声怨杨柳，写边地无春 }
   - { line: 羌管悠悠霜满地，人不寐，将军白发征夫泪。, poet: 范仲淹, poemTitle: 渔家傲·秋思, note: 羌管与霜夜并置，写戍边之苦 }
 evidence:
-  - { label: 王之涣《凉州词》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=凉州词", note: 名句出处 }
+  - { label: 王之涣《凉州词》, url: "https://zh.wikisource.org/wiki/出塞_(王之渙)", note: 「羌笛何须怨杨柳，春风不度玉门关」 }
+  - { label: 范仲淹《渔家傲·秋思》, url: "https://zh.wikisource.org/wiki/漁家傲_(范仲淹)", note: 「羌管悠悠霜满地」 }
+status: proofread
 ---
 
 写边塞、戍边、思乡可用；写江南春景不宜。

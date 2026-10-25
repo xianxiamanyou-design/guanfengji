@@ -13,6 +13,7 @@ examples:
   - { line: 精卫衔微木，将以填沧海。, poemTitle: '读山海经·其十', poet: 陶渊明 }
 evidence:
   - { label: 《山海经·北山经》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=精卫", note: 典源 }
+status: proofread
 ---
 
 写坚持、冤屈、徒劳可用；若写轻松取胜或功成名就，用精卫就文不对题。

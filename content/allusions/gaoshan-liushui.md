@@ -14,6 +14,7 @@ examples:
   - { line: 欲将心事付瑶琴。知音少，弦断有谁听？, poemTitle: '小重山·昨夜寒蛩不住鸣', poet: 岳飞 }
 evidence:
   - { label: 《列子·汤问》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=伯牙", note: 典源 }
+status: proofread
 ---
 
 写知音、赠友可用；单独写琴而不写「听的人」，就丢掉了这个典的核心。

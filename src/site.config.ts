@@ -30,6 +30,7 @@ export const site = {
  */
 export const navDefaults = [
   { key: 'browse', label: '分类浏览', href: '/browse' },
+  { key: 'syllabus', label: '教材顺序', href: '/syllabus' },
   { key: 'search', label: '检索', href: '/search' },
   { key: 'write', label: '写诗', href: '/write' },
   { key: 'collection', label: '我的诗集', href: '/collection' },

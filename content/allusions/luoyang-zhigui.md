@@ -12,6 +12,7 @@ examples: []
 evidence:
   - { label: 《晋书·左思传》（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=左思", note: 典源 }
   - { label: 洛阳纸贵（检索页）, url: "https://ctext.org/searchbooks.pl?if=gb&searchu=洛阳纸贵", note: 后世沿用 }
+status: proofread
 ---
 
 称誉他人的诗文可用；自夸「洛阳纸贵」在赠答里会失礼。
