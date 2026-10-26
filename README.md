@@ -55,7 +55,7 @@ docs/archive/          历史会话导出（本地备查，gitignored）
 - **韵律数据**：取自 [charlesix59/chinese_word_rhyme](https://github.com/charlesix59/chinese_word_rhyme)（MIT），使用其平水韵、词林正韵、中华新韵、平仄表与字义。构建产物在 `public/prosody/`，出处、上游地址、校验和与已知缺口（上游平水韵 105 部，缺「上声·三讲」）见 [public/prosody/SOURCES.md](public/prosody/SOURCES.md)。**词谱（Ci_Tunes）未使用**，见 D011。
 - **教材清单**：`data/教材必背清单.json` 的篇目 / 作者 / 学段 / 背诵要求等事实字段取自 `diuci/k12-chinese-poetry`（经 jsDelivr），**未使用**其注释译文赏析；篇目仍须与官方附录核对。
 - **原文**：均为公有领域文本；每首诗的 `source` 字段记录所用数据集。本站撰写的注释、译文、赏析、意象典故解释不搬用任何现代学者的文字（版权红线见 D005）。
-- **背景图**：计划使用台北故宫博物院 Open Data，当前仍是本地生成的示例图，替换后会逐张注明出处。
+- **背景图**：当前三张是 AI 生成的占位图（页脚已如实标注），正式上线前替换为有明确授权的画作并逐张注明出处。
 
 ## 开发
 
@@ -64,7 +64,10 @@ npm install
 npm run dev             # 本地开发
 npm run build           # 静态构建（离线，不联网）
 npm run preview         # 预览构建产物
-npm run content:check   # 内容校验：字段、标注锚点、引用、依据链接、中英混排
+npm run content:check   # 内容校验：字段、标注锚点、引用、依据链接、中英混排、开发备注泄漏
+npm run site:check      # 构建产物检查：死链、锚点、标题/h1、重复 id、图片 alt、PWA 图标
+npm run verify          # 上面全部 + 类型检查 + 构建 + 韵律自检，交差前跑这一条
+npm run e2e             # 真浏览器验收（需本机 Chrome）：点一遍主要流程，截图存 docs/verify/
 npm run prosody:fetch   # 手动下载韵律原始数据到 .cache/prosody（不挂进 build）
 npm run prosody:build   # 生成 public/prosody 分片
 npm run prosody:test    # 韵律数据自检（繁简、抽查字、分片一致性）
