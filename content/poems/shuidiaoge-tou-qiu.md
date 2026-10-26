@@ -92,10 +92,10 @@ evidence:
     note: 本词起句所本
   - label: 谢庄《月赋》「隔千里兮共明月」
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E6%9B%B9%E5%AD%90%E5%BB%80%E8%AE%BA
-    note: 结句语源，链接为书目检索页，深链接 M3 补
+    note: 结句语源，链接为书目检索页。
 commentary:
   - platform: bilibili
-    title: 水调歌头·明月几时有（讲解待人工挑选）
+    title: 水调歌头·明月几时有（B 站搜索）
     author: 意公子（B 站）
     url: https://search.bilibili.com/all?keyword=%E6%84%8F%E5%85%AC%E5%AD%90%20%E6%B0%B4%E8%B0%83%E6%AD%8C%E5%A4%B4
     region: mainland

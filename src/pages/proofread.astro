@@ -150,13 +150,17 @@ const payload = {
   const KEY = 'gfj.proofread';
   /** 存 { 条目键: 勾选日期 }；旧版只存过诗 id 的数组，读到时按诗迁移 */
   const load = (): Record<string, string> => {
-    const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
-    if (Array.isArray(raw)) {
-      const migrated: Record<string, string> = {};
-      for (const id of raw) migrated[String(id).includes(':') ? String(id) : `poem:${id}`] = '';
-      return migrated;
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(raw)) {
+        const migrated: Record<string, string> = {};
+        for (const id of raw) migrated[String(id).includes(':') ? String(id) : `poem:${id}`] = '';
+        return migrated;
+      }
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+      return {};
     }
-    return raw || {};
   };
   const done = load();
   const today = new Date().toLocaleDateString('zh-CN');
@@ -164,7 +168,13 @@ const payload = {
   const empty = document.getElementById('empty')!;
   const count = document.getElementById('doneCount')!;
 
-  const save = () => localStorage.setItem(KEY, JSON.stringify(done));
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(done));
+    } catch {
+      count.textContent = '浏览器不允许保存勾选，换用导出记录。';
+    }
+  };
   const paintCount = () => {
     count.textContent = `已勾过 ${Object.keys(done).length} 条`;
   };

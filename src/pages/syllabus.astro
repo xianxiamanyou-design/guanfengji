@@ -42,6 +42,7 @@ const poemDone = hs.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).l
 ---
 
 <Layout title="高中教材顺序" description="统编人教版高中语文教材篇目，按高一到高三的册次排列">
+  <div class="page-paper">
   <h1>高中教材 · 学期顺序</h1>
   <p class="lead">
     按统编人教版高中语文的册次排列：必修上、必修下 → 选择性必修上、中、下 → 选修。
@@ -84,9 +85,15 @@ const poemDone = hs.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).l
     册次取自统编人教版高中语文教材目录（数据集记录了多数篇目的册次）；数据集未收的 13 篇按教材实际所在册次补入。
     选修册统一归到高三下。如发现某篇归属不对，可在校对台记下，下一轮改。
   </p>
+  </div>
 </Layout>
 
 <style>
+  .page-paper {
+    background: var(--scrim);
+    border: 1px solid var(--rule);
+    padding: clamp(1rem, 3vw, 2rem);
+  }
   .lead {
     max-width: 46ch;
     color: var(--ink-soft);

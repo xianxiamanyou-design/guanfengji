@@ -39,7 +39,7 @@ evidence:
   - label: 《孟浩然集》（检索页）
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E5%AD%9F%E6%B5%A9%E7%84%B6%E9%9B%86
 commentary:
-  - { platform: bilibili, title: 春晓（讲解待人工挑选）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E6%98%A5%E6%99%93%20%E6%80%95%E5%BB%BA%E4%B8%9A", region: mainland }
+  - { platform: bilibili, title: 春晓（B 站搜索）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E6%98%A5%E6%99%93%20%E6%80%95%E5%BB%BA%E4%B8%9A", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

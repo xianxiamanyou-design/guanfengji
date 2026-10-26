@@ -40,7 +40,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E4%BA%91%E6%BA%AA%E5%8F%8B%E8%AE%AE
     note: 李绅作二诗之记载所自
 commentary:
-  - { platform: bilibili, title: 悯农（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E6%82%AF%E5%86%9C%20%E6%9D%8E%E7%BA%85", region: mainland }
+  - { platform: bilibili, title: 悯农（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E6%82%AF%E5%86%9C%20%E6%9D%8E%E7%BA%85", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

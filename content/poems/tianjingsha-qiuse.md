@@ -55,7 +55,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E4%B8%AD%E5%8E%9F%E9%9F%B3%E9%BB%84
     note: 「秋思之祖」评语所自，亦可为家麻韵部之据
 commentary:
-  - { platform: bilibili, title: 天净沙·秋思（讲解待人工挑选）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E5%A4%A9%E5%87%80%E6%B2%99%20%E7%A7%8B%E6%80%9D", region: mainland }
+  - { platform: bilibili, title: 天净沙·秋思（B 站搜索）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E5%A4%A9%E5%87%80%E6%B2%99%20%E7%A7%8B%E6%80%9D", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

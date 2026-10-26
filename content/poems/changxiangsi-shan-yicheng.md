@@ -46,7 +46,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E6%B8%85%E5%AE%9E%E7%A6%84
     note: 扈从东巡之年可据此核
 commentary:
-  - { platform: bilibili, title: 长相思 · 纳兰性德（讲解待人工挑选）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E9%95%BF%E7%9B%B8%E6%80%9D%20%E7%BA%B3%E5%85%B0", region: mainland }
+  - { platform: bilibili, title: 长相思 · 纳兰性德（B 站搜索）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E9%95%BF%E7%9B%B8%E6%80%9D%20%E7%BA%B3%E5%85%B0", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

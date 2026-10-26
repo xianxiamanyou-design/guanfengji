@@ -15,9 +15,8 @@ bio: |
   使他成为后世读者最容易亲近的宋代文人。
 selectedPoems: [shuidiaoge-tou-qiu]
 evidence:
-  - label: 《宋史·苏轼传》（待补深链接）
+  - label: 《宋史·苏轼传》（中国哲学书电子化计划）
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E8%8B%8F%E8%AF%9E
     note: 本条小传为独立组织文字，史实取自本传与今人年谱
 ---
 
-小传正文见 frontmatter 的 `bio` 字段。

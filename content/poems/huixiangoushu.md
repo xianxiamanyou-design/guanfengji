@@ -44,7 +44,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E5%94%90%E4%BC%9A%E8%A6%81
     note: 天宝三载请度为道士、诏许还乡之事
 commentary:
-  - { platform: bilibili, title: 回乡偶书（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E5%9B%9E%E4%B9%A1%E5%81%B6%E4%B9%A6", region: mainland }
+  - { platform: bilibili, title: 回乡偶书（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E5%9B%9E%E4%B9%A1%E5%81%B6%E4%B9%A6", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。「衰」之读音与释义是本篇校对重点。

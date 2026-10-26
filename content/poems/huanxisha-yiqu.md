@@ -55,7 +55,7 @@ evidence:
   - label: 宋人笔记所载联语本事（检索页）
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E8%8A%B8%E8%88%92%E5%90%8E%E8%AA%9E
 commentary:
-  - { platform: bilibili, title: 浣溪沙 · 晏殊（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E6%99%B1%E6%AE%8A%20%E6%B5%A3%E6%BA%AA%E6%B2%99", region: mainland }
+  - { platform: bilibili, title: 浣溪沙 · 晏殊（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E6%99%B1%E6%AE%8A%20%E6%B5%A3%E6%BA%AA%E6%B2%99", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

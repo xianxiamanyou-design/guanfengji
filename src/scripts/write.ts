@@ -192,7 +192,8 @@ export function initWrite() {
       return;
     }
     try {
-      const list = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
+      const parsed = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
+      const list = Array.isArray(parsed) ? parsed : [];
       list.unshift(draft);
       localStorage.setItem('gfj.drafts', JSON.stringify(list.slice(0, 60)));
       lastSavedSig = sig;

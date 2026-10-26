@@ -58,6 +58,46 @@ const collections = {
 };
 const ids = Object.fromEntries(Object.entries(collections).map(([k, v]) => [k, new Set(v.map((e) => e.id))]));
 
+/** 用户可见内容里不能出现开发备注 / 内部阶段名 */
+const BANNED_TERMS = [
+  { re: /frontmatter/i, label: 'frontmatter' },
+  { re: /\bM[1-5]\b/, label: 'M1–M5 内部阶段名' },
+  { re: /\b(?:TODO|FIXME)\b/, label: 'TODO/FIXME' },
+  { re: /待补深链/, label: '待补深链' },
+  { re: /讲解待人工挑选/, label: '讲解待人工挑选' },
+];
+for (const list of Object.values(collections)) {
+  for (const e of list) {
+    const visible = JSON.stringify(e.data) + '\n' + e.body;
+    for (const t of BANNED_TERMS) {
+      if (t.re.test(visible)) fail(e.file, `读者可见内容里出现了内部备注「${t.label}」，请改成读者能懂的话，或移到 docs/`);
+    }
+  }
+}
+
+/** 同一首诗不能有两条同题记录；例句必须真的出现在所引诗里 */
+const titleSeen = new Map();
+const poemText = new Map();
+const normLine = (v) => String(v).replace(/[，。？！、；：「」『』《》〈〉·・\s]/g, '');
+for (const p of collections.poems) {
+  const t = p.data.title;
+  if (titleSeen.has(t)) fail(p.file, `与 ${titleSeen.get(t)} 重复同题「${t}」`);
+  else titleSeen.set(t, p.file);
+  poemText.set(p.id, (p.data.body ?? []).map((l) => normLine(l.text)).join(''));
+}
+for (const kind of ['imagery', 'allusions']) {
+  for (const e of collections[kind]) {
+    for (const x of e.data.examples ?? []) {
+      if (!x.poemId) continue;
+      const body = poemText.get(x.poemId);
+      if (body !== undefined && !body.includes(normLine(x.line))) {
+        fail(e.file, `例句在所引诗里找不到：${x.poemId}「${x.line}」`);
+      }
+    }
+  }
+}
+
+
 /** 与 src/lib/marks.ts 相同的锚点解析逻辑 */
 function findNth(text, needle, nth) {
   let idx = -1;

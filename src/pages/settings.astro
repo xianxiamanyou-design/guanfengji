@@ -36,7 +36,7 @@ import { site, backgrounds, navDefaults } from '../site.config';
       iPhone 的 HEIC 格式浏览器不认，页面会提示你改格式。
     </p>
     <p class="note-box">
-      内置画作目前是本地生成的示例图，M3 内容阶段换成台北国立故宫博物院开放素材并注明出处；
+      内置背景目前是 AI 生成的示例图，正式上线前会换成有明确授权的画作并注明出处；
       你上传的图片不会上传到任何服务器。
     </p>
   </section>
@@ -75,7 +75,13 @@ import { site, backgrounds, navDefaults } from '../site.config';
 
 <script>
   const KEY = 'gfj.nav';
-  const load = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  const load = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    } catch {
+      return {};
+    }
+  };
   document.querySelectorAll<HTMLInputElement>('[data-nav-input]').forEach((el) => {
     const k = el.getAttribute('data-nav-input') ?? '';
     const saved = load()[k];
@@ -89,9 +95,13 @@ import { site, backgrounds, navDefaults } from '../site.config';
       if (v) out[k] = v;
     });
     localStorage.setItem(KEY, JSON.stringify(out));
+    document.querySelectorAll<HTMLElement>('[data-nav-key]').forEach((el) => {
+      const k = el.getAttribute('data-nav-key') ?? '';
+      if (out[k]) el.textContent = out[k];
+    });
     const s = document.getElementById('navStatus');
     if (s) {
-      s.textContent = '已保存，只在这台设备上生效。刷新页面即可看到新的标签名称。';
+      s.textContent = '已保存，标签已经更新，只在这台设备上生效。';
     }
   });
   document.getElementById('resetNav')?.addEventListener('click', () => {

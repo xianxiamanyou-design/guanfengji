@@ -16,9 +16,8 @@ bio: |
   辑为《李太白集》。
 selectedPoems: [jiangjinjiu, xinglunan-1]
 evidence:
-  - label: 《旧唐书·李白传》（维基文库，待补链接）
+  - label: 《旧唐书·李白传》（中国哲学书电子化计划）
     url: https://ctext.org/wiki.pl?if=gb&res=687006
     note: 本条小传为独立组织文字，史实取自正传与今人校勘年谱
 ---
 
-小传正文见 frontmatter 的 `bio` 字段。本页是作者页的骨架，M3 内容阶段补生平年表与「哪些诗提到李白」的反向链接。

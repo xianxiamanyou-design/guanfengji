@@ -68,7 +68,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E6%A2%81%E6%9B%B8%E9%99%B6%E5%BC%98%E6%99%AF
     note: 挂神虎门上茅山之事，可据此核
 commentary:
-  - { platform: bilibili, title: 答谢中书书（讲解待人工挑选）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E7%AD%94%E8%B0%A2%E4%B8%AD%E4%B9%A6%E4%B9%A6", region: mainland }
+  - { platform: bilibili, title: 答谢中书书（B 站搜索）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E7%AD%94%E8%B0%A2%E4%B8%AD%E4%B9%A6%E4%B9%A6", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。收信人「谢中书」为谁，旧说不一，校对时请核。

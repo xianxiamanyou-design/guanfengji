@@ -12,7 +12,10 @@
     "content:check": "node scripts/validate-content.mjs",
     "prosody:fetch": "node scripts/fetch-prosody.mjs",
     "prosody:build": "node scripts/build-prosody.mjs",
-    "prosody:test": "node scripts/prosody-selftest.mjs"
+    "prosody:test": "node scripts/prosody-selftest.mjs",
+    "site:check": "node scripts/check-site.mjs",
+    "verify": "npm run content:check && npm run check && npm run build && npm run prosody:test && npm run site:check",
+    "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "astro": "^5.18.1"
@@ -20,6 +23,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "js-yaml": "^5.5.0",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "playwright-core": "^1.64.1"
   }
 }

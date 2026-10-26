@@ -45,7 +45,14 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   const titles = JSON.parse(document.getElementById('page-data')!.textContent!);
   const favKey = 'gfj.favorites';
   const draftKey = 'gfj.drafts';
-  const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? (k === favKey ? '[]' : '[]'));
+  const read = (k: string): any[] => {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) ?? '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  };
 
   const favs = document.getElementById('favs')!;
   const favEmpty = document.getElementById('favEmpty')!;

@@ -106,8 +106,8 @@ appreciation:
     text: 黄河、明镜白发、月、金樽、美酒，这几样在本诗中构成一组对照：黄河与白发是无情时间的两张面孔，月与酒则是人对时间的应答。李白不解释，只把它们并列出来，让读者在对照里接到情绪，这是他的拿手手法。
 meter:
   summary: 乐府歌行，杂言，以七言为主，三言、五言、九言间出；全篇多次换韵，换韵处多与情绪转折同步。
-  rhyme: 参用平上去三声转韵，非一韵到底。具体韵部归并在 M3 内容校对阶段以《平水韵》逐段复核（AI 初稿，未校）。
-  pattern: 句脚「回、雪、月、来、杯、停、听、醒、名、谑、酌、愁」等，可看出频繁转韵。本条待人工核对分段。
+  rhyme: 参用平上去三声转韵，非一韵到底。各段韵部归属尚未逐段核校，暂以句脚字列出。
+  pattern: 句脚「回、雪、月、来、杯、停、听、醒、名、谑、酌、愁」等，可看出频繁转韵。分段与韵部归属仍待逐段核校。
 related:
   imagery: [huanghe, baifa, yue]
   allusions: [chenwang-pingle]
@@ -121,12 +121,12 @@ evidence:
     note: 「陈王昔时宴平乐，斗酒十千恣欢谑」的典源
 commentary:
   - platform: bilibili
-    title: 将进酒 · 李白（讲解待人工挑选）
+    title: 将进酒 · 李白（B 站搜索）
     author: 戴建业老师（B 站官方号）
     url: https://search.bilibili.com/all?keyword=%E6%88%B4%E5%BB%BA%E4%B8%9A%20%E5%B0%86%E8%BF%9B%E9%85%92
     region: mainland
   - platform: youtube
-    title: 蒋勋说唐诗 · 李白（讲解待人工挑选）
+    title: 蒋勋说唐诗 · 李白（B 站搜索）
     author: 蒋勋
     url: https://www.youtube.com/results?search_query=%E8%92%8B%E5%8B%B8%20%E8%AA%AA%E5%94%90%E8%A9%A9%20%E6%9D%8E%E7%99%BD
     region: overseas

@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * 真浏览器验收入口：npm run e2e
+ * 需要本机安装 Google Chrome。脚本会先 build，再起一个临时 preview，逐页点一遍并把截图存到 docs/verify/<日期>/。
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync, spawn } from 'node:child_process';
+import { chromium } from 'playwright-core';
+
+const PORT = 4401;
+const BASE = `http://localhost:${PORT}`;
+const OUT = path.join('docs', 'verify', new Date().toISOString().slice(0, 10));
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+if (!fs.existsSync(CHROME)) {
+  console.error('✗ 找不到 Google Chrome，无法做浏览器验收。');
+  process.exit(1);
+}
+fs.mkdirSync(OUT, { recursive: true });
+
+console.log('→ 构建');
+execSync('npm run build', { stdio: 'inherit' });
+const preview = spawn('node_modules/.bin/astro', ['preview', '--port', String(PORT)], { stdio: 'ignore' });
+const waitServer = async () => {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const r = await fetch(BASE + '/');
+      if (r.ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error('preview 没有起来');
+};
+await waitServer();
+
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+let failures = 0;
+const runBlock = async (name, fn, { allowNotFound = false } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !(allowNotFound && /404 \(Not Found\)/.test(m.text()))) errors.push('console: ' + m.text());
+  });
+  page.on('dialog', (d) => d.accept());
+  try {
+    await fn(page, ctx, errors);
+    assert.deepEqual(errors, [], '控制台错误:\n' + errors.join('\n'));
+    console.log('✓', name);
+  } catch (e) {
+    failures++;
+    console.error('✗', name, '\n ', e.message);
+  } finally {
+    await ctx.close();
+  }
+};
+const shot = (page, name, opts = {}) =>
+  page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 72, fullPage: false, ...opts });
+const noOverflow = async (page, label) => {
+  const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+  assert.ok(r.sw <= r.cw + 1, `${label} 横向溢出: ${r.sw} > ${r.cw}`);
+};
+
+// 1. 阅读、检索、标注、写作、收藏
+await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('h1').count(), 1);
+  await shot(page, '01-home');
+  await noOverflow(page, '首页');
+
+  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  const syllabus = await page.locator('main').innerText();
+  assert.match(syllabus, /共 85 篇/);
+  assert.match(syllabus, /已补注释 40 篇/);
+  assert.deepEqual((await page.locator('main h2').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
+  await shot(page, '02-syllabus');
+
+  await page.goto(BASE + '/search', { waitUntil: 'networkidle' });
+  await page.fill('#q', '黄河');
+  await page.waitForTimeout(250);
+  assert.match(await page.locator('#count').innerText(), /诗 \d+ 首 · 词条 \d+ 个/);
+  assert.ok((await page.locator('#results a[href^="/poems/"]').count()) > 0);
+  await shot(page, '03-search-huanghe');
+
+  await page.goto(BASE + '/poems/jinse', { waitUntil: 'networkidle' });
+  await page.locator('.mark').first().click();
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('#drawer').isVisible(), true);
+  assert.ok((await page.locator('#drawerBody').innerText()).length > 4);
+  await shot(page, '04-poem-drawer');
+  await page.locator('#drawerClose').click();
+
+  await page.goto(BASE + '/write', { waitUntil: 'networkidle' });
+  await page.fill('#dTitle', '验收测试');
+  await page.fill('#dBody', '床前明月光，疑是地上霜。\n举头望明月，低头思故乡。');
+  await page.waitForTimeout(700);
+  assert.ok(!(await page.locator('#statLines').innerText()).startsWith('0'));
+  await page.click('#tabBtnRhyme');
+  await page.fill('#rhymeInput', '光');
+  await page.waitForTimeout(800);
+  assert.ok((await page.locator('#rhymeOut').innerText()).length > 0);
+  await shot(page, '05-write-rhyme');
+  await page.click('#saveDraft');
+  await page.waitForTimeout(300);
+  assert.match(await page.locator('#draftStatus').innerText(), /已保存/);
+
+  await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+  assert.ok((await page.locator('main').innerText()).includes('验收测试'));
+  await shot(page, '06-collection');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const [p, label] of [['/', '首页'], ['/syllabus', '教材顺序'], ['/poems/pipaxing', '琵琶行'], ['/write', '写诗']]) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    await noOverflow(page, label + '（375px）');
+  }
+  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  await shot(page, '07-mobile-syllabus');
+});
+
+// 2. 设置、深链、校对、离线、键盘
+await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (page, ctx) => {
+  await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
+  const sizeOf = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('main p')).fontSize));
+  const before = await sizeOf();
+  await page.selectOption('#fontScale', '1.28');
+  await page.waitForTimeout(200);
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.ok((await sizeOf()) > before);
+  await page.selectOption('#fontScale', '1');
+
+  await page.fill('[data-nav-input="browse"]', '随便看看');
+  await page.click('#saveNav');
+  await page.waitForTimeout(200);
+  assert.ok((await page.locator('.masthead nav').innerText()).includes('随便看看'));
+  await page.click('#resetNav');
+  await page.waitForTimeout(300);
+  assert.ok(!(await page.locator('.masthead nav').innerText()).includes('随便看看'));
+
+  await page.goto(BASE + '/write?imagery=yue&from=jingyesi', { waitUntil: 'networkidle' });
+  assert.ok((await page.locator('#preselectBox').innerText()).includes('月'));
+
+  await page.goto(BASE + '/proofread', { waitUntil: 'networkidle' });
+  const box = page.locator('#list input[type=checkbox]').first();
+  if (await box.count()) {
+    await box.check();
+    await page.waitForTimeout(250);
+    await page.reload({ waitUntil: 'networkidle' });
+    const again = page.locator('#list input[type=checkbox]').first();
+    assert.equal(await again.isChecked(), true);
+    await again.uncheck();
+  }
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(500);
+  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const offline = await page.locator('body').innerText();
+  assert.ok(offline.includes('教材') || offline.includes('观风集'));
+  await page.goto(BASE + '/poems/jinse', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  assert.ok((await page.locator('body').innerText()).length > 0);
+  await ctx.setOffline(false);
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Tab');
+  assert.ok((await page.evaluate(() => document.activeElement?.textContent ?? '')).includes('跳到主要内容'));
+});
+
+// 3. 404、随机、诗笺、继续写、删除
+await runBlock(
+  '404 / 随机一首 / 诗笺 / 继续写 / 两击删除',
+  async (page) => {
+    const r = await page.goto(BASE + '/no-such-page', { waitUntil: 'networkidle' });
+    assert.equal(r.status(), 404);
+    assert.ok((await page.locator('body').innerText()).includes('观风集'));
+    await shot(page, '09-404');
+
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.click('#randomBtn');
+    await page.waitForURL(/\/poems\//, { timeout: 5000 });
+
+    await page.goto(BASE + '/write', { waitUntil: 'networkidle' });
+    await page.fill('#dBody', '床前明月光，疑是地上霜。\n举头望明月，低头思故乡。');
+    await page.waitForTimeout(300);
+    await page.click('#shareCard');
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator('#cardDialog').evaluate((el) => el.open), true);
+    assert.ok((await page.evaluate(() => document.querySelector('#cardCanvas').toDataURL('image/png').length)) > 20000);
+    await shot(page, '10-poem-card');
+    await page.click('#cardClose');
+
+    await page.fill('#dTitle', '续写测试');
+    await page.click('#saveDraft');
+    await page.waitForTimeout(250);
+    await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+    const item = page.locator('#drafts li').filter({ hasText: '续写测试' }).first();
+    assert.ok(await item.count());
+    await item.getByRole('button', { name: '继续写' }).click();
+    await page.waitForURL(/\/write/, { timeout: 5000 });
+    assert.equal(await page.inputValue('#dTitle'), '续写测试');
+    assert.match(await page.inputValue('#dBody'), /床前明月光/);
+
+    await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+    const item2 = page.locator('#drafts li').filter({ hasText: '续写测试' }).first();
+    const del = item2.getByRole('button', { name: '删除' });
+    await del.click();
+    await page.waitForTimeout(100);
+    await del.click();
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('#drafts li').filter({ hasText: '续写测试' }).count(), 0);
+  },
+  { allowNotFound: true },
+);
+
+await browser.close();
+preview.kill('SIGTERM');
+console.log(`\n截图：${OUT}`);
+if (failures) {
+  console.error(`✗ ${failures} 组浏览器检查失败`);
+  process.exit(1);
+}
+console.log('✓ 浏览器验收全部通过');

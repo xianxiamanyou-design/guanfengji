@@ -46,7 +46,7 @@ evidence:
   - label: 《孟东野诗集》（检索页）
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E5%AD%9F%E4%B8%9C%E9%87%8E%E8%AF%97%E9%9B%86
 commentary:
-  - { platform: bilibili, title: 游子吟（讲解待人工挑选）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E6%B8%B8%E5%AD%90%E5%90%9F", region: mainland }
+  - { platform: bilibili, title: 游子吟（B 站搜索）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E6%B8%B8%E5%AD%90%E5%90%9F", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。
