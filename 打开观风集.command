@@ -27,7 +27,7 @@ if running; then
 fi
 
 echo "正在准备观风集……"
-if [ ! -f dist/index.html ] || [ -n "$(find src content public scripts package.json astro.config.mjs -newer dist/index.html 2>/dev/null | head -n 1)" ]; then
+if [ ! -f dist/index.html ] || [ -n "$(find src content data public scripts package.json astro.config.mjs -newer dist/index.html 2>/dev/null | head -n 1)" ]; then
   echo "正在更新页面（约几秒）……"
   if ! npm run build > .cache/build.log 2>&1; then
     echo "页面更新失败。请把下面几行发给助手："

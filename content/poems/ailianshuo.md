@@ -66,11 +66,11 @@ related: { imagery: [], allusions: [], poems: [] }
 evidence:
   - label: 《周元公集》（检索页）
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E5%91%A8%E6%95%A6%E9%A1%90
-  - label: 《爱莲说》原文（维基文库／国学大师，M3 补稳定深链）
+  - label: 《爱莲说》原文检索
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E6%84%9B%E8%93%AE%E8%AA%AA
-    note: 本站正文以通行课本为据，校对时须与文集本文对校
+    note: 可检索核对原文；本站只取原文，不用其注释与赏析。
 commentary:
-  - { platform: bilibili, title: 爱莲说（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E7%88%B1%E8%8E%B2%E8%AF%B4", region: mainland }
+  - { platform: bilibili, title: 爱莲说（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E7%88%B1%E8%8E%B2%E8%AF%B4", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。作年与文本对校为校对重点。

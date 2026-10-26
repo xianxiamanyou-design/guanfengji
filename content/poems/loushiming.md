@@ -82,7 +82,7 @@ evidence:
     url: https://ctext.org/han-shu/yang-xiong-zhuan/zhs
     note: 「子云亭」典源
 commentary:
-  - { platform: bilibili, title: 陋室铭（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E9%99%8B%E5%AE%A4%E9%93%AD", region: mainland }
+  - { platform: bilibili, title: 陋室铭（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E9%99%8B%E5%AE%A4%E9%93%AD", region: mainland }
 ---
 
 本页除原文与古籍引文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

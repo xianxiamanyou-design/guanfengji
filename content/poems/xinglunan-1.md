@@ -79,10 +79,10 @@ evidence:
     note: 「垂钓碧溪」典源
 commentary:
   - platform: bilibili
-    title: 行路难·李白（讲解待人工挑选）
+    title: 行路难·李白（B 站搜索）
     author: 都靓的1001页（B 站）
     url: https://search.bilibili.com/all?keyword=%E8%A1%8C%E8%B7%AF%E9%9A%BE%20%E9%83%BD%E9%9D%93
     region: mainland
 ---
 
-本页内容除原文与公有领域古籍引文外，均为本站撰写。**当前状态：AI 初稿，待人工校对**。此诗用于演示「通假字」字级标注（直→值、羞→馐）。
+本页内容除原文与公有领域古籍引文外，均为本站撰写。**当前状态：AI 初稿，待人工校对**。

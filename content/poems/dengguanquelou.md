@@ -42,7 +42,7 @@ evidence:
     url: https://ctext.org/meng-xi-bi-tan
     note: 可据此核对唐人鹳雀楼题咏之评骘
 commentary:
-  - { platform: bilibili, title: 登鹳雀楼（讲解待人工挑选）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E7%99%BB%E9%B9%B3%E9%9B%80%E6%A5%BC", region: mainland }
+  - { platform: bilibili, title: 登鹳雀楼（B 站搜索）, author: 意公子, url: "https://search.bilibili.com/all?keyword=%E7%99%BB%E9%B9%B3%E9%9B%80%E6%A5%BC", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。作者归属一说为朱斌，已列入校对必查项。

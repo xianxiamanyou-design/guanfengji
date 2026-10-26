@@ -43,7 +43,7 @@ evidence:
     url: https://ctext.org/yuefu-shiji
     note: 「碧玉小家女」语汇所自，可核「碧玉」双关之义
 commentary:
-  - { platform: bilibili, title: 咏柳（讲解待人工挑选）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E5%92%8F%E6%9F%B3%20%E8%B4%BA%E7%9F%A5%E7%AB%A0", region: mainland }
+  - { platform: bilibili, title: 咏柳（B 站搜索）, author: 戴建业老师, url: "https://search.bilibili.com/all?keyword=%E5%92%8F%E6%9F%B3%20%E8%B4%BA%E7%9F%A5%E7%AB%A0", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

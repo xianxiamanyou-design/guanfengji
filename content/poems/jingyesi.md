@@ -45,7 +45,7 @@ evidence:
     url: https://ctext.org/searchbooks.pl?if=gb&searchu=%E6%9D%8E%E5%A4%AA%E7%99%BD%E6%96%87%E9%9B%86
     note: 校异文时须回到宋本系统
 commentary:
-  - { platform: bilibili, title: 静夜思 · 李白（讲解待人工挑选）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E9%9D%99%E5%A4%9C%E6%80%9D", region: mainland }
+  - { platform: bilibili, title: 静夜思 · 李白（B 站搜索）, author: 都靓的1001页, url: "https://search.bilibili.com/all?keyword=%E9%9D%99%E5%A4%9C%E6%80%9D", region: mainland }
 ---
 
 本页除原文外均为本站撰写。**当前状态：AI 初稿，待人工校对**。

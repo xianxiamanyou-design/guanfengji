@@ -20,8 +20,8 @@ export const site = {
     content: 'CC BY-NC-SA 4.0',
     contentNote: '本站撰写的注释、译文、赏析、意象与典故解释',
   },
-  /** 素材出处声明（台北故宫开放素材要求载示全衔） */
-  imageCredit: '背景画作出自台北国立故宫博物院 Open Data（政府资料开放授权条款 1.0）',
+  /** 背景素材声明：当前三张是 AI 生成的占位图，正式素材替换后须逐张写明出处 */
+  imageCredit: '背景为 AI 生成的示例图，仅作占位；正式上线前替换为有明确授权的画作并注明出处',
 };
 
 /**
@@ -39,11 +39,11 @@ export const navDefaults = [
 
 export type NavKey = (typeof navDefaults)[number]['key'];
 
-/** 内置背景：M1 先用本地素材，M3 换成台北故宫开放素材并注明出处 */
+/** 内置背景：当前为 AI 生成的占位图，正式素材待替换 */
 export const backgrounds = [
-  { id: 'xishan', label: '溪山行旅 · 淡雅', src: '/backgrounds/xishan.jpg' },
-  { id: 'zaochun', label: '早春 · 空阔', src: '/backgrounds/zaochun.jpg' },
-  { id: 'fuchun', label: '富春山居 · 平远', src: '/backgrounds/fuchun.jpg' },
+  { id: 'xishan', label: '远山 · 淡雅', src: '/backgrounds/xishan.jpg' },
+  { id: 'zaochun', label: '空阔 · 平远', src: '/backgrounds/zaochun.jpg' },
+  { id: 'fuchun', label: '江岸 · 平远', src: '/backgrounds/fuchun.jpg' },
   { id: 'plain', label: '素宣（无画）', src: '' },
 ];
 
