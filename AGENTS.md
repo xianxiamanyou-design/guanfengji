@@ -64,7 +64,7 @@ assets/                素材
 
 ## 4. 进度快照
 
-**最后更新：2026-10-25**
+**最后更新：2026-10-26**
 
 - ✅ 仓库初始化、文档骨架、协作约定（D001–D003）
 - ✅ 开发流程技能装配完成（见第 5 节）
@@ -101,6 +101,7 @@ assets/                素材
 - 📌 D017（按统编册次排序）、D018（40 篇注释与 66 条词条校对）已记入 `docs/decisions.md`
 - 🐞 验收时已知的小问题（不影响主链路，下一轮处理）：① 内置背景仍是本地生成的示例图，后续换台北故宫开放素材并注明出处；② PWA 只缓存访问过的页面，离线打开没去过的地址会回退首页并提示
 - ⚠️ 两处如实记录的缺口：① 押韵候选**没有**按《通用规范汉字表》排序（未取到可靠字表，按计划降级为「字义相近 → 有字义收录 → 韵书原序」，面板底部已写明）；② 上游平水韵缺「上声·三讲」，`public/prosody/SOURCES.md` 与自检脚本均有记录，未补造
+- ✅ **技能依赖更新（2026-10-26）**：全局装好 `nagi-studio/skills` 三件套（`grill` / `architect` / `prove-it`，MIT），经 skills CLI 1.7.4 落到 `~/.agents/skills/` 并软链进 Qoder CN 与 Claude；第 5 节技能表、安装命令、代理踩坑与降级做法一并改写。项目代码与内容未动
 - ⏭️ 下一步顺序：**用户验收 40 篇注释、66 条词条与 `/syllabus` 学期排序 → 给高中教材其余 45 篇文言与节选名句补本站注释 / 译文 / 赏析 → 台北故宫真素材替换示例背景 → 公开上线**
 
 前置 8 问已全部有结论（谁拍板＝只有用户；设备＝Mac + 手机；花钱＝先问；流程＝只在分岔处停下问；学与做＝8:2）。**备案不再是本项目的约束**：用户那个域名的备案属于另一个项目，风雅颂走海外托管，不需要云服务器也不依赖备案。
@@ -109,19 +110,44 @@ assets/                素材
 
 ## 5. 技能依赖（换平台会掉，重要）
 
-本项目在 Qoder 里靠这些技能跑流程，但它们**装在用户目录、不随仓库走**：
+本项目在 Qoder 里靠这些技能跑流程，但它们**装在用户目录、不随仓库走**。2026-10-26 起统一由 skills CLI 装到 `~/.agents/skills/`（真实文件），再由它软链进各家 agent 目录（`~/.qoder-cn/skills/`、`~/.claude/skills/` 等），所以一个通用目录能喂给 20 多个工具。
 
-| 能力 | 作用 | Qoder | Codex | Claude |
-| --- | --- | --- | --- | --- |
-| grill-me → grilling | 动手前连环追问需求，按决策树一轮多问、每题附推荐答案 | ✓ | 仅外壳 | ✗ |
-| frontend-design | 界面要有设计主张，避免模板味 | ✓ | ✗ | ✗ |
-| web-design-guidelines | 交付前规范体检：可访问性、对比度、状态覆盖 | ✓ | ✗ | ✗ |
-| impeccable | 细节打磨：间距层级、微动效、hover/空/加载态 | ✓ | ✗ | ✗ |
-| 产品设计插件（28 技能）| 问题定义到复盘的完整链 | ✓ | ✗ | ✗ |
+| 能力 | 来源 | 作用 | Qoder | Codex | Claude |
+| --- | --- | --- | --- | --- | --- |
+| grilling | mattpocock/skills | 动手前连环追问，英文原版，模型可自动触发 | ✓ | 仅外壳 | ✗ |
+| grill-me | mattpocock/skills | 追问的旧版，一轮多问、每题附推荐答案 | ✓ | ✗ | ✗ |
+| grill | nagi-studio/skills | 追问的中文通用版：先问 5 档强度、再问是否留决策记录，任意领域 | ✓ | ✓ | ✓ |
+| architect | nagi-studio/skills | 需求清楚后比较 2–3 套技术方案并推荐，每套写明哪些密钥和权限得用户自己管 | ✓ | ✓ | ✓ |
+| prove-it | nagi-studio/skills | 交差前拿证据：跑测试、真浏览器点一遍并截图；同一错被纠正两次就变成下次会报错的检查 | ✓ | ✓ | ✓ |
+| frontend-design | anthropics/skills | 界面要有设计主张，避免模板味 | ✓ | ✗ | ✗ |
+| web-design-guidelines | vercel-labs/agent-skills | 交付前规范体检：可访问性、对比度、状态覆盖 | ✓ | ✗ | ✗ |
+| impeccable | pbakaus/impeccable | 细节打磨：间距层级、微动效、hover/空/加载态 | ✓ | ✗ | ✗ |
+| 产品设计插件（28 技能）| Qoder 插件 | 问题定义到复盘的完整链 | ✓ | ✗ | ✗ |
 
-**在其他平台的降级做法**：第 1 节已把协作规则文字化，照做即可；设计质检按 `docs/形态对比.md` 和第 6 节的交付前自查执行。要重装技能用 `npx --yes skills@1.5.22 add '<owner/repo@skill>' -g -a <codex|claude> -y`，**但要先征得用户同意**，那是第三方代码。
+追问那三个是同一脉络的三代（英文原版 grilling → grill-me → nagi 的中文通用版 grill）。第 1 节已把"一轮不超过 5 题、每题附推荐答案"写成硬规则，用哪个都行，**别叠加着用**。
 
-注意 `grill-me` 设了 `disable-model-invocation: true`——它只能由用户主动输入 `/grill-me` 触发，AI 不会自动使用。
+`architect` 对应第 1 节规则 2（技术决策由 AI 承担、给 2–3 个选项），`prove-it` 对应第 6 节交付前自查。
+
+**安装 / 更新**（全局，**先征得用户同意**，那是第三方代码）：
+
+```bash
+npx --yes skills@latest add nagi-studio/skills -g -y   # 装整个仓库
+npx --yes skills@latest update grill -g -y             # 更新单个；不写名字会更新全部全局 skill
+```
+
+**装的时候会踩的坑**：本机全局 git 配了 `http.proxy=http://127.0.0.1:7897`，代理程序没开时 skills CLI 克隆会直接失败（报 `Failed to connect to 127.0.0.1 port 7897`）。不用改全局配置，只给这一条命令临时置空代理（与第 2 节推送的做法同理）：
+
+```bash
+GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.proxy GIT_CONFIG_VALUE_0= \
+GIT_CONFIG_KEY_1=https.proxy GIT_CONFIG_VALUE_1= \
+npx --yes skills@latest add nagi-studio/skills -g -y
+```
+
+末尾如果出现 `Failed to install 3 → PromptScript does not support global skill installation`，是 PromptScript 不支持全局安装，无害——Qoder 与 Claude 已装好。装完把临时克隆目录指到项目内：命令前加 `TMPDIR="$PWD/.cache/tmp"`（第 1 节规则 10）。
+
+`grill-me` 设了 `disable-model-invocation: true`——只能用户主动输入 `/grill-me` 触发，AI 不会自动用。`grill` 与 `grilling` 没有这个限制。
+
+**在其他平台的降级做法**：第 1 节已把协作规则文字化，照做即可；设计质检按 `docs/形态对比.md` 和第 6 节的交付前自查执行。
 
 ## 6. 交付前自查（不管有没有技能，都要做）
 
