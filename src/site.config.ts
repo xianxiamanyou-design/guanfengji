@@ -22,6 +22,16 @@ export const site = {
   },
   /** 背景素材声明：当前三张是 AI 生成的占位图，正式素材替换后须逐张写明出处 */
   imageCredit: '背景为 AI 生成的示例图，仅作占位；正式上线前替换为有明确授权的画作并注明出处',
+  /** 备案信息：上线时填号码，留空则页脚不显示。号码必须与备案系统一字不差。 */
+  icp: {
+    number: '',
+    href: 'https://beian.miit.gov.cn/',
+  },
+  /** 公安联网备案：上线后 30 日内办，办下来再填号码与含 recordcode 的链接。 */
+  police: {
+    number: '',
+    href: 'https://beian.mps.gov.cn/',
+  },
 };
 
 /**
