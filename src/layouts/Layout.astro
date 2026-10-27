@@ -88,6 +88,17 @@ const cssVars = `
       <p class="fine">
         标注为「AI 初稿，待校对」的内容尚未经人工核对，请以每条后面的「依据」链接核对原文。
       </p>
+      {(site.icp.number || site.police.number) && (
+        <p class="fine">
+          {site.icp.number && (
+            <a href={site.icp.href} target="_blank" rel="noopener noreferrer">{site.icp.number}</a>
+          )}
+          {site.icp.number && site.police.number ? ' · ' : ''}
+          {site.police.number && (
+            <a href={site.police.href} target="_blank" rel="noopener noreferrer">{site.police.number}</a>
+          )}
+        </p>
+      )}
     </footer>
 
     <aside id="drawer" class="drawer" hidden aria-live="polite" aria-label="词条解释">
