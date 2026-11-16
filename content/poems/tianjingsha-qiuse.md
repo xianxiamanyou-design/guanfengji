@@ -5,7 +5,7 @@ author: mazhiyuan
 form: 曲
 cipai: tianjingsha
 themeTags: [秋天, 羁旅, 漂泊]
-syllabus: { stage: 小学, grade: 七年级上, required: true }
+syllabus: { stage: 初中, grade: 七年级上, required: true }
 status: draft
 source: { dataset: chinese-poetry（元曲部分，公有领域） }
 body:

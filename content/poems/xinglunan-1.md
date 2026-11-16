@@ -4,6 +4,7 @@ dynasty: 唐
 author: libai
 form: 乐府
 themeTags: [失意, 行旅, 饮酒, 自解]
+syllabus: { stage: 初中, grade: 九年级上, required: true }
 status: draft
 source:
   dataset: chinese-poetry（原文属公有领域）

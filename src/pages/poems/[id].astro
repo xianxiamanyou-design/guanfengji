@@ -58,7 +58,7 @@ const isProofread = d.status === 'proofread';
         <span class="pill is-static">体裁 · {d.form}</span>
         {cipaiEntry && <a class="pill" href={cipaiEntry.href}>词牌 · {cipaiEntry.title}</a>}
         {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse.html?theme=${encodeURIComponent(t)}`}>{t}</a>)}
-        {d.syllabus?.required && <a class="pill" href="/syllabus.html">{d.syllabus.term ? `教材 · ${d.syllabus.term}` : `教材 · ${d.syllabus.stage}必背`}</a>}
+        {d.syllabus?.required && <a class="pill" href="/syllabus.html">{`教材 · ${d.syllabus.term ?? d.syllabus.grade ?? `${d.syllabus.stage}必背`}`}</a>}
         {isProofread && <span class="pill is-static" data-status="proofread">已人工校对</span>}
       </div>
       <div class="actions">

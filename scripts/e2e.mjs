@@ -74,7 +74,11 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   const syllabus = await page.locator('main').innerText();
   assert.match(syllabus, /共 85 篇/);
   assert.match(syllabus, /已补注释 40 篇/);
-  assert.deepEqual((await page.locator('main h2').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
+  assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['高中', '初中', '小学']);
+  assert.deepEqual((await page.locator('main h3').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
+  assert.ok((await page.locator('#初中 .poems a.title').count()) > 0);
+  assert.ok((await page.locator('#小学 .poems a.title').count()) > 0);
+  assert.ok((await page.locator('main .poems a.title[href$=".html"]').count()) > 80);
   await shot(page, '02-syllabus');
 
   await page.goto(BASE + '/search.html', { waitUntil: 'networkidle' });
