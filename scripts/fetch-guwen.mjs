@@ -129,6 +129,7 @@ const ID_HINT = {
   jiangnan: '江南可采莲',
   jiangpan: '黄师塔前',
   xiangjianhuan: '无言独上',
+  hexinlao: '国脉微如缕',
 };
 
 async function get(url) {
@@ -253,6 +254,7 @@ const TITLE_ALIAS = {
   yujiaao: '渔家傲',
   manjianghong: '满江红小住京华',
   'manjianghong-xiaozhujinghua': '满江红小住京华',
+  huanggangzhulouji: '黄州新建小竹楼记',
 };
 
 async function take(it, c, viaCatalog) {
@@ -306,8 +308,9 @@ for (const [author, items] of byAuthor) {
       const t = norm(e.title);
       for (const it of pending) {
         if (found.has(it.id) || usedCandidates.has(e.id)) continue;
-        const w = norm(it.title);
-        if (t !== w && !t.startsWith(w) && !t.includes(w)) continue;
+        // 作者页也要认别名：课标篇目常以另一题名行世（黄冈竹楼记＝黄州新建小竹楼记）
+        const wants = [norm(it.title), norm(TITLE_ALIAS[it.id] ?? it.title)];
+        if (!wants.some((w) => t === w || t.startsWith(w) || t.includes(w))) continue;
         const hint = ID_HINT[it.id];
         const detail = await get(e.href);
         requests++;
