@@ -68,6 +68,9 @@ const BOOKS = {
   列子: 'book_69c502d5c006',
   吕氏春秋: 'book_b59f91268b84',
   孟子: 'book_9b11ea1dfd91',
+  庄子: 'book_f38f3b211c76',
+  礼记: 'book_09514c5b00f8',
+  论语: 'book_1bd76a1c3d01',
 };
 
 /** 从一段散文里按起止标记切出选段；跨段时按段收，末段截到 end */
@@ -87,7 +90,7 @@ function cut(lines, start, end) {
 
 const stripVariants = (lines) => {
   const variants = [];
-  const kept = lines.map((l) => l.replace(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无)[^（）()]{0,40}[）)]/g, (m) => { variants.push(m); return ''; }));
+  const kept = lines.map((l) => l.replace(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无|通：|同：)[^（）()]{0,40}[）)]/g, (m) => { variants.push(m); return ''; }));
   return { lines: kept.filter(Boolean), variants };
 };
 
@@ -136,6 +139,34 @@ const TARGETS = [
       { book: '孟子', chapter: '告子章句下', label: '第十五节', head: '生于忧患，死于安乐', start: '舜发于畎亩之中', end: '然后知生于忧患而死于安乐也。' },
     ],
     note: '课标附录把三章合称《孟子》三则。统编教材分收：《鱼我所欲也》在九年级下册，《富贵不能淫》《生于忧患，死于安乐》在八年级下册《孟子》二则。此处按课标顺序合为一篇，各章前标出章名。',
+  },
+  {
+    id: 'xiaoyaoyou', stage: '高中', title: '逍遥游', author: '庄子', grade: '选择性必修下册',
+    parts: [{ book: '庄子', chapter: '逍遥游第一', start: '惠子谓庄子曰', end: '则夫子犹有蓬之心也夫' }],
+    note: '教材节选《庄子·逍遥游》末段「五石之瓠」寓言。逍遥游篇内有两处「惠子谓庄子曰」，前一处即大瓠，后一处是樗树，故按首次出现切起。',
+  },
+  {
+    id: 'daxue', stage: '高中', title: '大学', author: '佚名', grade: '选择性必修上册',
+    parts: [{ book: '礼记', chapter: '大学第四十二', start: '大学之道', end: '壹是皆以修身为本' }],
+    note: '教材节选《礼记·大学》开头「三纲八目」一段，非全篇。',
+  },
+  {
+    id: 'zhongyong', stage: '高中', title: '中庸', author: '佚名', grade: '选择性必修上册',
+    parts: [
+      { book: '礼记', chapter: '中庸第三十一', start: '喜怒哀乐之未发', end: '万物育焉' },
+      { book: '礼记', chapter: '中庸第三十一', start: '博学之', end: '虽柔必强' },
+    ],
+    note: '教材节选《礼记·中庸》两段不相连的文字：「喜怒哀乐之未发」至「万物育焉」，与「博学之」至「虽柔必强」。两段之间原文尚有大段，一刀切会把它一起收进来，故分两次切。',
+  },
+  {
+    id: 'liyun', stage: '高中', title: '礼运', author: '佚名', grade: '选择性必修下册',
+    parts: [{ book: '礼记', chapter: '礼运第九', start: '大道之行也', end: '是谓大同' }],
+    note: '教材节选《礼记·礼运》「大同」一段。初中八年级下册《大道之行也》即此段，两处同源。',
+  },
+  {
+    id: 'jishi-jiangfanjueyu', stage: '高中', title: '季氏将伐颛臾', author: '佚名', grade: '必修下册',
+    parts: [{ book: '论语', chapter: '季氏篇第十六', start: '季氏将伐颛臾', end: '而在萧墙之内也' }],
+    note: '出《论语·季氏》首章，古籍原无题，教材以首句为题。',
   },
 ];
 

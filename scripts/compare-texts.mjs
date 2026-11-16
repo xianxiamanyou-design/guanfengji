@@ -99,25 +99,36 @@ for (const it of entries) {
   const flags = [];
   if (!p) flags.push('未入库');
   if (!ref) flags.push('缺第二源');
+  const sa = p ? sentences(storedLines(p).join('')) : [];
+  const sr = ref ? sentences(refLines.join('')) : [];
+  const headA = bare(sa[0] ?? '');
+  const headR = bare(sr[0] ?? '');
+  // 首句能在对方全文里找到 = 只是起点不同，或多了小序／宾白／编辑性前缀，不是抓错篇
+  const headOverlap = Boolean(headA && headR && (ref.includes(headA.slice(0, 12)) || A.includes(headR.slice(0, 12))));
   // 站内正文整段落在参照里 = 组诗选篇、节选或参照带小序，都不是底本错
   const partOfRef = Boolean(A && ref && ref.includes(A) && A !== ref);
-  // 既不包含也开头不同 = 第二源抓的是另一篇（同题不同篇），不是本站底本错
-  const wrongRef = Boolean(A && ref && !partOfRef && !A.includes(ref) && A.slice(0, 6) !== ref.slice(0, 6));
+  // 反过来参照整段落在站内 = 参照只取了其中一章／一支曲，须换更全的源，但不是本站底本错
+  const refPartOfA = Boolean(A && ref && A.includes(ref) && A !== ref);
+  const wrongRef = Boolean(A && ref && !partOfRef && !refPartOfA && !headOverlap);
   if (wrongRef) flags.push('第二源疑抓错篇');
   else if (partOfRef) flags.push('站内为第二源之一段');
+  else if (refPartOfA) flags.push('参照为站内之一段');
   if (p && ref && !wrongRef && !partOfRef) {
     const dLen = A.length - ref.length;
+    const headSame = headA.slice(0, 10) === headR.slice(0, 10);
+    const tailSame = bare(sa.at(-1) ?? '').slice(-10) === bare(sr.at(-1) ?? '').slice(-10);
     if (A === ref) {
       // 完全一致
     } else if (excerpt && dLen < 0) {
       flags.push(`节选短 ${-dLen} 字`);
+    } else if (dLen === 0 && headSame && tailSame && Math.abs(sa.length - sr.length) <= 2) {
+      // 字数全同、首尾句全同，只差一两个句读：不是脱字衍字，是断句之别
+      flags.push('细微异（句读之别）');
     } else {
       if (Math.abs(dLen) > Math.max(4, ref.length * 0.02)) flags.push(`字数差 ${dLen > 0 ? '+' : ''}${dLen}（站内 ${A.length} / ${refName} ${ref.length}）`);
-      const sa = sentences(storedLines(p).join(''));
-      const sr = sentences(refLines.join(''));
       if (sa.length !== sr.length && !excerpt) flags.push(`句数差 ${sa.length - sr.length}（站内 ${sa.length} / ${refName} ${sr.length}）`);
-      if (bare(sa[0] ?? '').slice(0, 10) !== bare(sr[0] ?? '').slice(0, 10)) flags.push('首句异');
-      if (!excerpt && bare(sa.at(-1) ?? '').slice(-10) !== bare(sr.at(-1) ?? '').slice(-10)) flags.push('尾句异');
+      if (!headSame && !headOverlap) flags.push('首句异');
+      if (!excerpt && !tailSame) flags.push('尾句异');
       if (!flags.length) flags.push('细微异（标点或异体字）');
     }
   }
@@ -140,12 +151,14 @@ const minor = rows.filter((r) => r.flags.some((f) => /细微异/.test(f)));
 const noSource = rows.filter((r) => r.flags.includes('缺第二源'));
 const notStored = rows.filter((r) => r.flags.includes('未入库'));
 const excerpts = rows.filter((r) => r.flags.some((f) => /节选短/.test(f)));
+const refParts = rows.filter((r) => r.flags.includes('参照为站内之一段'));
 
 console.log(`【${stage}】清单 ${rows.length} 篇 · 已入库 ${rows.length - notStored.length} · 有第二源 ${rows.length - noSource.length}`);
 console.log(`需核定 ${serious.length} 篇（字数/句数/首尾句不一致）：`);
 for (const r of serious) console.log(`  - ${r.title}（${r.author}）${r.stored ?? r.id}：${r.flags.join('；')}\n      站内首「${r.storedHead}」尾「${r.storedTail}」\n      参照首「${r.refHead}」尾「${r.refTail}」`);
 console.log(`\n标点或异体字细微差异 ${minor.length} 篇：${minor.map((r) => r.title).join('、')}`);
 console.log(`站内为第二源之一段 ${parts.length} 篇（组诗选篇或节选，正常）：${parts.map((r) => r.title).join('、')}`);
+console.log(`参照为站内之一段 ${refParts.length} 篇（第二源只收了其中一章／一支，须换更全的源，不是本站底本错）：${refParts.map((r) => r.title).join('、')}`);
 console.log(`第二源疑抓错篇 ${wrongRefs.length} 篇（须换源重核，不是本站底本错）：`);
 for (const r of wrongRefs) console.log(`  - ${r.title}（${r.author}）参照却是《${r.guwenTitle}》 ${r.guwenUrl}\n      站内首「${r.storedHead}」／参照首「${r.refHead}」`);
 console.log(`节选短于第二源 ${excerpts.length} 篇（正常）：${excerpts.map((r) => `${r.title}(${r.flags.find((f) => /节选短/.test(f))})`).join('、')}`);
