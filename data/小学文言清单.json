@@ -1,0 +1,20 @@
+{
+  "来源": "本站按统编（部编）人教版小学语文教材目录整理；课标必背清单未收小学文言，故自建。原文由 scripts/fetch-guwen.mjs 与 scripts/fetch-guwen-books.mjs 实取，出处链接见 data/小学补充原文.json。",
+  "口径": "只收教材里的文言短篇与节选；grade 为册次，recite=full 表示教材要求全文背诵。lines 由 scripts/fetch-guwen.mjs 取公版原文后填入，长文按教材节选裁切并在 note 说明。",
+  "篇目": [
+    { "id": "simaguang", "title": "司马光", "author": "佚名", "dynasty": "元", "grade": "三年级上", "form": "文言", "recite": "full", "note": "选自《宋史·司马光传》，教材题为《司马光》。" },
+    { "id": "shouzhudaitu", "title": "守株待兔", "author": "韩非", "dynasty": "战国", "grade": "三年级下", "form": "文言", "recite": "full", "note": "选自《韩非子·五蠹》。" },
+    { "id": "jingweitianhai", "title": "精卫填海", "author": "佚名", "dynasty": "先秦", "grade": "四年级上", "form": "文言", "recite": "full", "note": "选自《山海经·北山经》。" },
+    { "id": "wangrong", "title": "王戎不取道旁李", "author": "刘义庆", "dynasty": "南朝宋", "grade": "四年级上", "form": "文言", "recite": "full", "note": "选自《世说新语·雅量》，教材题为《王戎不取道旁李》。" },
+    { "id": "nangyingyedu", "title": "囊萤夜读", "author": "佚名", "dynasty": "唐", "grade": "四年级下", "form": "文言", "recite": "full", "note": "选自《晋书·车胤传》，与《铁杵成针》同课《文言文二则》。" },
+    { "id": "tiechuchengzhen", "title": "铁杵成针", "author": "祝穆", "dynasty": "宋", "grade": "四年级下", "form": "文言", "recite": "full", "note": "出自宋·祝穆《方舆胜览·眉州》，与《囊萤夜读》同课《文言文二则》。" },
+    { "id": "gurentandushu", "title": "古人谈读书", "author": "佚名", "dynasty": "先秦至清", "grade": "五年级上", "form": "文言", "recite": "full" },
+    { "id": "shaonianzhongguoshuo", "title": "少年中国说", "author": "梁启超", "dynasty": "清", "grade": "五年级上", "form": "文言", "recite": "full", "subtitle": "节选", "note": "教材节选「故今日之责任，不在他人，而全在我少年」至「与国无疆」一段。" },
+    { "id": "zixiangmaodun", "title": "自相矛盾", "author": "韩非", "dynasty": "战国", "grade": "五年级下", "form": "文言", "recite": "full", "note": "选自《韩非子·难一》。" },
+    { "id": "yangshizhizi", "title": "杨氏之子", "author": "刘义庆", "dynasty": "南朝宋", "grade": "五年级下", "form": "文言", "recite": "full", "note": "选自《世说新语·言语》。" },
+    { "id": "boyaguqin", "title": "伯牙鼓琴", "author": "佚名", "dynasty": "先秦", "grade": "六年级上", "form": "文言", "recite": "full", "note": "选自《吕氏春秋·本味》，与《书戴嵩画牛》同课《文言文二则》。" },
+    { "id": "shudaisonghuaniu", "title": "书戴嵩画牛", "author": "苏轼", "dynasty": "宋", "grade": "六年级上", "form": "文言", "recite": "full", "note": "苏轼题跋，与《伯牙鼓琴》同课《文言文二则》。" },
+    { "id": "xueyi", "title": "学弈", "author": "孟子", "dynasty": "战国", "grade": "六年级下", "form": "文言", "recite": "full", "note": "选自《孟子·告子上》，与《两小儿辩日》同课《文言文二则》。" },
+    { "id": "liangxiaoerbianri", "title": "两小儿辩日", "author": "佚名", "dynasty": "先秦", "grade": "六年级下", "form": "文言", "recite": "full", "note": "选自《列子·汤问》，与《学弈》同课《文言文二则》。" }
+  ]
+}

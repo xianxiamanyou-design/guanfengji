@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
+import { syllabusSlots } from '../lib/syllabus';
 import syllabus from '../../data/教材必背清单.json';
 
 const { poems, poets } = await buildRegistry();
@@ -28,14 +29,15 @@ const entries = syllabus['篇目'] as any[];
 const norm = (s: string) => String(s).replace(/[《》〈〉·・\s]/g, '');
 
 function stageBlock(stage: string, keys: string[], field: 'term' | 'grade', volumeOf?: (k: string) => string) {
-  const inStore = poems.filter((p) => p.data.syllabus?.stage === stage);
+  const inStore = poems.filter((p) => syllabusSlots(p.data.syllabus).some((s) => s.stage === stage));
   const groups = keys
     .map((k) => ({
       key: k,
       volume: volumeOf?.(k) ?? '',
       list: inStore
-        .filter((p) => p.data.syllabus?.[field] === k)
-        .sort((a, b) => (a.data.syllabus?.order ?? 9999) - (b.data.syllabus?.order ?? 9999)),
+        .flatMap((p) => syllabusSlots(p.data.syllabus).filter((s) => s.stage === stage && s[field] === k).map((s) => ({ p, order: s.order ?? 9999 })))
+        .sort((a, b) => a.order - b.order)
+        .map((x) => x.p),
     }))
     .filter((g) => g.list.length > 0);
   const listed = entries.filter((x) => x.stage === stage);
@@ -63,7 +65,7 @@ const isPoemEntry = (title: string) => {
   const n = norm(title);
   return [...poemTitles].some((t) => n === t || n.startsWith(t));
 };
-const hsPoems = poems.filter((p) => p.data.syllabus?.stage === '高中');
+const hsPoems = poems.filter((p) => syllabusSlots(p.data.syllabus).some((s) => s.stage === '高中'));
 const poemDone = hsPoems.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).length;
 const listedTotal = stages.reduce((n, s) => n + s.listed, 0);
 const storeTotal = stages.reduce((n, s) => n + s.total, 0);

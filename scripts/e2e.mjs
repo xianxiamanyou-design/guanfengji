@@ -79,6 +79,10 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   assert.ok((await page.locator('#初中 .poems a.title').count()) > 0);
   assert.ok((await page.locator('#小学 .poems a.title').count()) > 0);
   assert.ok((await page.locator('main .poems a.title[href$=".html"]').count()) > 80);
+  // 一篇正文被两个学段收录的，两边都要列出来，否则它在另一个学段里是隐形的
+  for (const [stage, title] of [['小学', '山居秋暝'], ['高中', '山居秋暝'], ['初中', '朝天子·咏喇叭'], ['高中', '朝天子·咏喇叭'], ['初中', '《论语》十二章'], ['高中', '《论语》十二章']]) {
+    assert.ok((await page.locator(`#${stage} .poems a.title`, { hasText: title }).count()) > 0, `${stage}缺${title}`);
+  }
   await shot(page, '02-syllabus');
 
   await page.goto(BASE + '/search.html', { waitUntil: 'networkidle' });

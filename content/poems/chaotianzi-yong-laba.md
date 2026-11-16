@@ -5,6 +5,10 @@ author: wangpan
 form: 曲
 themeTags: [讽喻, 宦官, 咏物, 民生]
 syllabus:
+  also:
+    - stage: 初中
+      grade: 九年级下
+      order: 9605
   stage: 高中
   term: 高三下
   order: 6040

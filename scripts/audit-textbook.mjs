@@ -40,7 +40,7 @@ const poetName = (a) => {
   return poets.find((p) => p.id === id)?.data.name ?? '佚名';
 };
 
-const hasExplain = (p) => (p.data.translation?.length ?? 0) > 0 && (p.data.appreciation?.length ?? 0) > 0;
+const hasExplain = (p) => (p.alias ? p.alias.every(hasExplain) : (p.data.translation?.length ?? 0) > 0 && (p.data.appreciation?.length ?? 0) > 0);
 
 /** 清单条目 → 站内篇目：标题归一化相等或站内标题以其开头，且作者一致。
  *  作者不一致一律不算命中（否则杜牧《赤壁》会误配苏轼《赤壁赋》）；
@@ -51,7 +51,18 @@ const authorKey = (name) => {
 };
 /** 精编层旧 id 与清单 id 不一致的别名 */
 const ID_ALIAS = { minnong2: 'minnong-2' };
+/** 一篇正文被两个学段收录时，主学段之外还有 syllabus.also */
+const stagesOf = (p) => {
+  const s = p?.data?.syllabus;
+  return s?.stage ? [s.stage, ...(s.also ?? []).map((x) => x.stage)] : [];
+};
 function matchEntry(entry) {
+  // 课标合编选篇（《礼记》一则等）正文已随教材课名入库，按 aliasOf 认定覆盖，不另立重复页
+  if (entry.aliasOf?.length) {
+    const targets = entry.aliasOf.map((id) => poems.find((p) => p.id === id || p.id === ID_ALIAS[id]));
+    if (targets.some((t) => !t)) return null;
+    return { id: entry.id, alias: targets, data: { syllabus: null } };
+  }
   const byId = poems.find((p) => p.id === entry.id || p.id === ID_ALIAS[entry.id]);
   if (byId) return byId;
   const t = norm(entry.title);
@@ -62,8 +73,8 @@ function matchEntry(entry) {
     if (authorKey(poetName(p.data.author)) !== want) return false;
     // 前缀匹配（清单无副题）必须同学段，否则苏轼《江城子》会把密州出猎配到乙卯记梦
     if (pt !== t) {
-      const cs = p.data.syllabus?.stage;
-      if (cs && entry.stage && cs !== entry.stage) return false;
+      const cs = stagesOf(p);
+      if (cs.length && entry.stage && !cs.includes(entry.stage)) return false;
     }
     return true;
   });
@@ -83,10 +94,7 @@ const groups = [
 
 let gapTotal = 0;
 const lines = [];
-// 先全部匹配一遍：初高中共见的篇目（如《论语》十二章）在两个学段都算命中，不算学段错
 const matched = groups.map((g) => g.entries.map((e) => ({ e, p: matchEntry(e) })));
-const idStages = new Map();
-for (const rows of matched) for (const { p } of rows) if (p) idStages.set(p.id, (idStages.get(p.id) ?? 0) + 1);
 
 for (let gi = 0; gi < groups.length; gi++) {
   const g = groups[gi];
@@ -103,12 +111,15 @@ for (let gi = 0; gi < groups.length; gi++) {
     inStore++;
     if (hasExplain(p)) explained++;
     else noExplain.push({ e, p });
-    const cs = p.data.syllabus?.stage;
-    if (cs && e.stage && cs !== e.stage && idStages.get(p.id) === 1) stageMismatch.push({ e, p, got: cs });
+    // 跨学段共用的篇目必须在 syllabus.also 里登记另一个学段，否则它在那个学段的教材页里是隐形的
+    const cs = stagesOf(p);
+    if (cs.length && e.stage && !cs.includes(e.stage)) stageMismatch.push({ e, p, got: cs.join('/') });
   }
   const gap = missing.length + noExplain.length;
   gapTotal += gap;
+  const aliased = matched[gi].filter(({ e, p }) => p?.alias && e.aliasOf?.length).length;
   lines.push(`\n【${g.name}】清单 ${g.entries.length} 篇 · 已入库 ${inStore} · 有讲解 ${explained} · 缺口 ${gap}`);
+  if (aliased) lines.push(`  其中 ${aliased} 篇为课标合编选篇，正文随教材课名入库（不另立重复页）`);
   if (noExplain.length) {
     lines.push(`  已入库但缺讲解 ${noExplain.length}：`);
     for (const { e, p } of noExplain) lines.push(`    - ${e.title}（${e.author}）→ ${p.id}`);

@@ -101,6 +101,6 @@ export function buildSearchIndex(poems: any[], poets: any[]) {
     tags: p.data.themeTags ?? [],
     lines: (p.data.body ?? []).map((l: any) => l.text).join(''),
     status: p.data.status,
-    syllabus: p.data.syllabus?.stage ?? '',
+    syllabus: [p.data.syllabus?.stage, ...(p.data.syllabus?.also ?? []).map((x: any) => x.stage)].filter(Boolean).join(' '),
   }));
 }

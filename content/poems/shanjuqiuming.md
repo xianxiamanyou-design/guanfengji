@@ -5,6 +5,13 @@ author: wangwei
 form: 诗
 themeTags: [山水, 秋日, 隐逸, 雨后]
 syllabus:
+  also:
+    - stage: 高中
+      term: 高三下
+      order: 6009
+    - stage: 小学
+      grade: 五年级上
+      order: 5070
   stage: 高中
   term: 高三下
   order: 6009

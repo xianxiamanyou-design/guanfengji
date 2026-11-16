@@ -5,11 +5,10 @@ author: yiming
 form: 文言
 themeTags: []
 syllabus:
-  stage: 高中
-  term: 高三下
-  order: 6001
+  stage: 初中
+  grade: 七年级上
+  order: 7001
   required: true
-  gaokaoNo: 1
 status: draft
 source:
   dataset: diuci/k12-chinese-poetry（公版古籍文本）
