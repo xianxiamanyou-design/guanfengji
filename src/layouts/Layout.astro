@@ -35,13 +35,13 @@ const cssVars = `
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={tokens.paper} />
     <!--
-      中文字体走分包 CDN：整包中文字体约 19MB，塞进构建产物会有 580+ 个文件、构建极慢。
-      CDN 的 CSS 用 unicode-range 只加载页面当前用到的那几十个字子集，首屏因此不受字体拖累。
+      中文字体自托管：由 scripts/build-fonts.mjs 按站内实际用字裁剪成按字频分组的小片，
+      CSS 的 unicode-range 让每页只下载用到的那几片。不再依赖境外 CDN（大陆常熔断）。
+      新增内容后需重跑 npm run fonts，否则新字会掉到系统字体。
     -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/chinese-simplified-400.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/chinese-simplified-700.css" />
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai/result.css" />
+    <link rel="stylesheet" href="/fonts/noto-serif-sc-400/result.css" />
+    <link rel="stylesheet" href="/fonts/noto-serif-sc-700/result.css" />
   </head>
   <body style={cssVars}>
     <a class="skip" href="#main">跳到主要内容</a>
