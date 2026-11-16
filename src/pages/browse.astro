@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
+import { syllabusSlots } from '../lib/syllabus';
 
 const { poems, poets, cipai } = await buildRegistry();
 
@@ -95,7 +96,7 @@ const facets = [
                   data-form={p.data.form}
                   data-themes={(p.data.themeTags ?? []).join('|')}
                   data-cipai={p.data.cipai ?? ''}
-                  data-syllabus={p.data.syllabus?.stage ?? ''}
+                  data-syllabus={syllabusSlots(p.data.syllabus).map((s) => s.stage).join(' ')}
                 >
                   <a href={`/poems/${p.id}.html`}>{p.data.title}</a>
                   <span class="meta">
@@ -144,7 +145,7 @@ const facets = [
     if (state.author && d.author !== state.author) return false;
     if (state.form && d.form !== state.form) return false;
     if (state.cipai && d.cipai !== state.cipai) return false;
-    if (state.syllabus && d.syllabus !== state.syllabus) return false;
+    if (state.syllabus && !(d.syllabus ?? '').split(' ').includes(state.syllabus)) return false;
     if (state.theme && !(d.themes ?? '').split('|').includes(state.theme)) return false;
     return true;
   };

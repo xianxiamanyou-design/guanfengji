@@ -1,7 +1,7 @@
 ---
 title: 迢迢牵牛星
 dynasty: 汉
-author: yuefu
+author: yiming
 form: 诗
 themeTags: []
 syllabus:

@@ -61,6 +61,18 @@ const poems = defineCollection({
         order: z.number().optional(),
         required: z.boolean().default(false),
         gaokaoNo: z.number().int().optional(),
+        /** 同一篇正文被两个学段同时收录（山居秋暝小学五上 + 高中课标、朝天子·咏喇叭初中九下 + 高中课标）。
+         *  正文只存一份，另立的学段记在这里，教材顺序页与教材筛选都要认。 */
+        also: z
+          .array(
+            z.object({
+              stage: z.enum(['小学', '初中', '高中']),
+              grade: z.string().optional(),
+              term: z.string().optional(),
+              order: z.number().optional(),
+            }),
+          )
+          .default([]),
       })
       .optional(),
     /** 内容状态：精编层已校对 / AI 初稿待校对 / 长尾层只有原文 */

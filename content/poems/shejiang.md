@@ -1,7 +1,7 @@
 ---
 title: 涉江采芙蓉
 dynasty: 汉
-author: yuefu
+author: yiming
 form: 诗
 themeTags:
   - 相思

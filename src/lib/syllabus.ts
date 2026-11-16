@@ -21,6 +21,15 @@ export type SyllabusEntry = {
 
 export type PoemEntry = { id: string; title: string; author: string };
 
+export type SyllabusSlot = { stage: string; grade?: string; term?: string; order?: number };
+
+/** 同一篇正文被两个学段收录时（山居秋暝小学五上 + 高中课标），主学段之外还有 syllabus.also。
+ *  教材顺序页、教材筛选、覆盖率审计都要按全部学段算，否则那一篇在另一个学段里是隐形的。 */
+export function syllabusSlots(s: any): SyllabusSlot[] {
+  if (!s?.stage) return [];
+  return [{ stage: s.stage, grade: s.grade, term: s.term, order: s.order }, ...(s.also ?? [])];
+}
+
 export type MatchHow = 'exact' | 'prefix';
 
 export type Match = {

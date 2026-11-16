@@ -36,24 +36,26 @@ const wenyan = stage === '小学' && fs.existsSync(wenyanFile) ? JSON.parse(fs.r
 
 const norm = (s) => s.replace(/[《》〈〉·・\s]/g, '');
 const byId = new Map(dataset.map((x) => [x.id, x]));
-const byTitle = new Map();
-for (const x of dataset) {
-  const k = norm(x.title);
-  if (!byTitle.has(k)) byTitle.set(k, x);
-}
-/** 同题不同篇（两首《卜算子》陆游 / 苏轼、苏轼两首《江城子》）必须按作者消歧，
- *  否则按标题取会把苏轼《卜算子·黄州》的正文配给陆游《卜算子·咏梅》。 */
+/** 同题不同篇（两首《卜算子》陆游 / 苏轼、张养浩两首《山坡羊》）必须按作者消歧，
+ *  同作者同题的多篇再按清单 id 对应的副题挑。数据集没有的就报缺原文，
+ *  绝不按标题兜底——那会把王观《卜算子》的正文配给陆游，把《潼关怀古》配给《骊山怀古》。 */
+const ID_HINT = {
+  'bosuanzi-yongmei': '咏梅',
+  'bosuanzi-huangzhou': '黄州',
+  shanpoyang: '潼关',
+  lishanhuaigu: '骊山',
+};
 const datasetFor = (it) => {
   const t = norm(it.title);
   const want = authorKey(it.author);
-  const sameAuthor = (x) => authorKey(x.author) === want;
-  return (
-    byId.get(it.id) ??
-    dataset.find((x) => norm(x.title) === t && x.stage === it.stage && sameAuthor(x)) ??
-    dataset.find((x) => norm(x.title) === t && sameAuthor(x)) ??
-    dataset.find((x) => norm(x.title) === t && x.stage === it.stage) ??
-    byTitle.get(t)
-  );
+  const hit = byId.get(it.id);
+  if (hit && authorKey(hit.author) === want) return hit;
+  const cands = dataset.filter((x) => norm(x.title) === t && authorKey(x.author) === want);
+  const hint = ID_HINT[it.id];
+  if (hint) return cands.find((x) => norm(x.subtitle ?? '').includes(norm(hint))) ?? null;
+  const inStage = cands.filter((x) => x.stage === it.stage);
+  const pool = inStage.length ? inStage : cands;
+  return pool.length === 1 ? pool[0] : null;
 };
 const sjByTitle = new Map(shijing.map((x) => [x.title, x]));
 sjByTitle.set('芣苢', sjByTitle.get('芣苡'));
@@ -171,6 +173,9 @@ const POETS = {
   hanhong: ['韩翃', '唐', '生卒不详', '字君平，南阳人。唐代诗人，「大历十才子」之一，建中初以「春城无处不飞花」受知德宗，官至中书舍人。'],
   yuqian: ['于谦', '明', '1398—1457', '字廷益，号节庵，钱塘人。明代政治家、军事家，土木之变后保卫北京，后遭诬被杀，谥忠肃，《石灰吟》明志。'],
   zhengxie: ['郑燮', '清', '1693—1766', '字克柔，号板桥，兴化人。清代书画家、文学家，「扬州八怪」之一，辞官居扬州卖画，诗书画称「三绝」。'],
+  hanfei: ['韩非', '战国', '约前280—前233', '韩国公子，与李斯同师荀子。战国末法家集大成者，著《韩非子》，主张法、术、势结合，善用寓言说理，「守株待兔」「自相矛盾」皆出其书。'],
+  zhumu: ['祝穆', '宋', '生卒不详', '字和甫，建州崇安人。南宋学者，曾从朱熹学，编《方舆胜览》记各地山川、风俗与诗文掌故，「铁杵成针」故事即出其书。'],
+  liangqichao: ['梁启超', '清', '1873—1929', '字卓如，号任公，广东新会人。戊戌变法领袖之一，清末民初思想家、学者，文章畅达奔放，时称「新民体」，《少年中国说》作于 1900 年。'],
 };
 
 const FORM = { 文言: '文言', 词: '词', 曲: '曲', 乐府: '乐府', 诗经: '诗经', 骚体: '楚辞', 古诗: '诗', 五言: '诗', 七言: '诗', 七言绝句: '诗', 杂言: '诗', 四言: '诗', 六言: '诗' };
@@ -202,6 +207,10 @@ const TERM_BY_TITLE = {
   齐桓晋文之事: '高一下',
 };
 const GRADE_INDEX = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+/** 清单只给数字年级、数据集又把它归到别的学段因而没有册次路径的，按统编教材实际册次补 */
+const GRADE_BY_ID = { chaotianzi: '九年级下' };
+/** 两个学段各选一组《论语》十二章，标题相同正文不同，用册次而不是首句区分 */
+const TITLE_OVERRIDE = { lunyu12: '《论语》十二章（选择性必修上册）' };
 /** 数据集 _path 里的「七年级上册」→「七年级上」 */
 const gradeFromPath = (p) => {
   const m = String(p ?? '').match(/([一二三四五六七八九]年级)(上|下)册/);
@@ -241,11 +250,21 @@ const authorKey = (name) => {
   return s.includes('佚名') || s.includes('乐府') || s.includes('民歌') ? '佚名' : norm(s);
 };
 /** 站内已有同题同作者（前缀匹配须同学段）就算已收，避免数据集 id 与站内 id 不同造成重复建篇 */
+const textKey = (s) => String(s).replace(/[^一-鿿]/g, '').slice(0, 12);
 const existingPoems = fs.readdirSync(path.join(root, 'content/poems')).map((f) => {
   const raw = fs.readFileSync(path.join(root, 'content/poems', f), 'utf8');
   const g = (re) => raw.match(re)?.[1]?.trim() ?? '';
-  return { title: g(/^title:\s*(.+)$/m), author: g(/^author:\s*(.+)$/m), stage: g(/stage:\s*([^\s,}]+)/m) };
+  return {
+    id: f.replace(/\.md$/, ''),
+    title: g(/^title:\s*(.+)$/m),
+    author: g(/^author:\s*(.+)$/m),
+    stage: g(/stage:\s*([^\s,}]+)/m),
+    opening: textKey([...raw.matchAll(/^  - text:\s*(.+)$/gm)].map((m) => m[1]).join('')),
+  };
 });
+/** 标题口径漏掉的重复（清单《浣溪沙》= 站内《浣溪沙·一曲新词酒一杯》）按「同作者 + 正文开头」认定。
+ *  取全篇拼接后的开头而非首行：数据集把《朝天子·咏喇叭》排成一行、站内排成五行，按首行比会漏判。 */
+const storedByOpening = new Map(existingPoems.filter((p) => p.opening).map((p) => [`${p.author}|${p.opening}`, p.id]));
 const alreadyStored = (it) => {
   const t = norm(it.title);
   const want = authorKey(it.author);
@@ -255,6 +274,8 @@ const alreadyStored = (it) => {
     if (pt !== t && !pt.startsWith(t)) return false;
     // 系列诗（绝句 / 己亥杂诗 / 江城子…）同题同作者有多篇，前缀命中不算已收
     if (series && pt !== t) return false;
+    // 同题跨学段是不同选篇：初中七上与高中选择性必修上册的《论语》十二章十二章完全不同
+    if (series && p.stage && it.stage && p.stage !== it.stage) return false;
     if (authorKey(poetNameById.get(p.author) ?? '佚名') !== want) return false;
     if (pt !== t && p.stage && it.stage && p.stage !== it.stage) return false;
     return true;
@@ -262,12 +283,23 @@ const alreadyStored = (it) => {
 };
 
 const missingAuthors = new Set();
-function poetIdFor(name, form) {
+/** 佚名篇不能一律归「汉乐府」：《诗经》各篇归诗经，木兰辞是北朝民歌，
+ *  古诗十九首（涉江采芙蓉 / 迢迢牵牛星 / 庭中有奇树）是汉末文人五言诗，《画》作者不传。 */
+const ANON_ID = {
+  caiwei: 'shijing',
+  mulanci: 'beichaominge',
+  hua: 'yiming',
+  shejiang: 'yiming',
+  tiaotiaoqianniuxing: 'yiming',
+  tingzhongyouqishu: 'yiming',
+};
+function poetIdFor(name, form, id) {
   if (name === '汉乐府') return 'yuefu';
   if (name === '北朝民歌') return 'beichaominge';
   if (name === '佚名') {
+    if (ANON_ID[id]) return ANON_ID[id];
     if (form === '诗经') return 'shijing';
-    if (form === '乐府' || form === '诗') return 'yuefu';
+    if (form === '乐府') return 'yuefu';
     return 'yiming';
   }
   if (existingPoetNames.has(name)) return existingPoetNames.get(name);
@@ -276,7 +308,8 @@ function poetIdFor(name, form) {
   return null;
 }
 
-const entries = [...list, ...wenyan.map((w) => ({ ...w, stage: '小学' }))];
+const aliasEntries = list.filter((x) => x.aliasOf?.length);
+const entries = [...list.filter((x) => !x.aliasOf?.length), ...wenyan.map((w) => ({ ...w, stage: '小学' }))];
 /** 精编层旧 id 与清单 id 不一致的，指向已有文件，避免重复建篇 */
 const ID_ALIAS = { minnong2: 'minnong-2' };
 const cnNum = (n) => {
@@ -290,12 +323,24 @@ const usedTitles = new Set(existingPoems.map((p) => norm(p.title)));
 for (const [t, n] of titleCount) if (n > 1) usedTitles.add(t);
 const plan = [];
 const noText = [];
+const dupText = [];
+const crossStage = [];
+const skipLog = [];
+const syllabusFor = (it, ds, manual) => {
+  if (stage === '高中') {
+    const term = TERM_BY_TITLE[it.title] ?? TERM_BY_VOLUME[ds?.volume] ?? '高三下';
+    return { stage, term, order: TERM_INDEX[term] * 1000 + (it.gaokaoNo ?? 900 + entries.indexOf(it) + 1), required: true, ...(it.gaokaoNo ? { gaokaoNo: it.gaokaoNo } : {}) };
+  }
+  const grade = manual?.grade || gradeFromPath(ds?._path) || GRADE_BY_ID[it.id] || (it.grade ? `${'一二三四五六七八九'[it.grade - 1]}年级上` : '');
+  return { stage, grade, order: (GRADE_INDEX[grade[0]] ?? 9) * 1000 + (grade.endsWith('下') ? 500 : 0) + entries.indexOf(it) + 1, required: true };
+};
 for (const it of entries) {
-  const form = FORM[it.form] ?? '诗';
-  if (existingPoemIds.has(ID_ALIAS[it.id])) continue;
-  if (alreadyStored(it)) continue;
-  const authorId = poetIdFor(it.author, form);
-  const manual = extra[it.title] ?? (it.lines ? it : null);
+  let form = FORM[it.form] ?? '诗';
+  if (existingPoemIds.has(ID_ALIAS[it.id])) { skipLog.push(`${it.id}(id 别名已存在)`); continue; }
+  if (alreadyStored(it)) { skipLog.push(`${it.id}(同题同作者已收)`); continue; }
+  const authorId = poetIdFor(it.author, form, it.id);
+  if (authorId === 'shijing') form = '诗经';
+  const manual = extra[it.id] ?? extra[it.title] ?? (it.lines ? it : null);
   const ds = datasetFor(it);
   let lines = [];
   let sourceLabel = '';
@@ -321,26 +366,28 @@ for (const it of entries) {
   }
   if (!finalId) finalId = it.id;
   if (!lines.length) {
-    noText.push(it.title);
+    noText.push(`${it.title}（${it.author}）`);
     continue;
   }
-  if (existingPoemIds.has(finalId)) continue;
+  const sameText = authorId ? storedByOpening.get(`${authorId}|${textKey(lines.join(''))}`) : null;
+  if (sameText) {
+    const stored = existingPoems.find((p) => p.id === sameText);
+    const sy = syllabusFor(it, ds, manual);
+    if (stored?.stage && stored.stage !== sy.stage) crossStage.push({ id: sameText, title: it.title, sy });
+    else dupText.push(`${it.title}→${sameText}`);
+    continue;
+  }
+  if (existingPoemIds.has(finalId)) { skipLog.push(`${it.id}(目标 id ${finalId} 已存在)`); continue; }
 
-  let title = manual?.subtitle ? `${it.title}·${manual.subtitle}` : it.title;
-  if (usedTitles.has(norm(title))) {
+  const sub = manual?.subtitle || (!manual && !it.title.includes('·') ? ds?.subtitle : '') || '';
+  let title = TITLE_OVERRIDE[it.id] ?? (sub ? `${it.title}·${sub}` : it.title);
+  if (!TITLE_OVERRIDE[it.id] && usedTitles.has(norm(title))) {
     const mNum = finalId.match(/-(\d+)$/);
     const sub = mNum ? `其${cnNum(mNum[1])}` : String(lines[0]).split(/[，。？！、]/)[0];
     title = `${it.title}·${sub}`;
   }
   usedTitles.add(norm(title));
-  let syllabus;
-  if (stage === '高中') {
-    const term = TERM_BY_TITLE[it.title] ?? TERM_BY_VOLUME[ds?.volume] ?? '高三下';
-    syllabus = { stage, term, order: TERM_INDEX[term] * 1000 + (it.gaokaoNo ?? 900 + entries.indexOf(it) + 1), required: true, ...(it.gaokaoNo ? { gaokaoNo: it.gaokaoNo } : {}) };
-  } else {
-    const grade = manual?.grade ?? gradeFromPath(ds?._path) ?? (it.grade ? `${'一二三四五六七八九'[it.grade - 1]}年级上` : '');
-    syllabus = { stage, grade, order: (GRADE_INDEX[grade[0]] ?? 9) * 1000 + (grade.endsWith('下') ? 500 : 0) + entries.indexOf(it) + 1, required: true };
-  }
+  const syllabus = syllabusFor(it, ds, manual);
 
   plan.push({
     id: finalId,
@@ -361,7 +408,7 @@ for (const it of entries) {
         },
         { term: '校对状态', text: '原文取自公版古籍整理，尚未逐字校勘；注释、译文与赏析待补。本站不搬用现代学者的释义文字。' },
       ],
-      evidence: [{ label: sourceLabel, url: sourceUrl, note: '可核对本篇原文；本站只取原文，不用其注释与赏析。' }],
+      evidence: (manual?.sources?.length ? manual.sources : [{ label: sourceLabel, url: sourceUrl }]).map((s) => ({ ...s, note: '可核对本篇原文；本站只取原文，不用其注释与赏析。' })),
     },
   });
 }
@@ -376,12 +423,16 @@ if (dupIds.length) {
 const newPoets = Object.entries(POETS).filter(([id]) => !fs.existsSync(path.join(root, 'content/poets', `${id}.md`)));
 
 console.log(`【${stage}】清单 ${list.length} 篇${wenyan.length ? ` + 自建文言 ${wenyan.length} 篇` : ''}`);
-console.log(`已存在跳过 ${entries.length - plan.length - noText.length} 篇；缺原文 ${noText.length} 篇${noText.length ? '：' + noText.join('、') : ''}`);
+if (aliasEntries.length) console.log(`课标合编选篇 ${aliasEntries.length} 篇不另立页：${aliasEntries.map((x) => `${x.title}→${x.aliasOf.join('/')}`).join('、')}`);
+console.log(`已存在跳过 ${entries.length - plan.length - noText.length - dupText.length - crossStage.length} 篇；缺原文 ${noText.length} 篇${noText.length ? '：' + noText.join('、') : ''}`);
+if (dupText.length) console.log(`正文与站内已有篇目相同、不另立页 ${dupText.length}：${dupText.join('、')}`);
+if (crossStage.length) console.log(`同一篇跨学段收录，补 syllabus.also ${crossStage.length}：${crossStage.map((x) => `${x.title}→${x.id}(${x.sy.stage})`).join('、')}`);
 console.log(`待新建诗 ${plan.length} 篇：${plan.map((p) => p.id).join(' ')}`);
 console.log(`待新建作者 ${newPoets.length}：${newPoets.map(([id, v]) => `${id}(${v[0]})`).join(' ')}`);
 if (missingAuthors.size) console.log(`! 没有 id 与简介的作者 ${missingAuthors.size}：${[...missingAuthors].join('、')}`);
 
 if (dryRun) {
+  if (process.env.SKIP_LOG) console.log(`跳过明细 ${skipLog.length}：\n${skipLog.join('\n')}`);
   console.log('\n--dry-run：不写任何文件');
   process.exit(missingAuthors.size || noText.length ? 2 : 0);
 }
@@ -401,4 +452,22 @@ for (const [id, [name, dynasty, lifespan, bio]] of newPoets) {
 for (const p of plan) {
   fs.writeFileSync(path.join(root, 'content/poems', `${p.id}.md`), `---\n${yamlStr(p.data)}\n---\n`);
 }
-console.log(`\n✓ 新建作者 ${newPoets.length}、诗 ${plan.length} 篇`);
+/** 跨学段共用一篇正文的，把另一个学段插进已有文件的 syllabus.also，不新建重复页 */
+let alsoAdded = 0;
+for (const { id, sy } of crossStage) {
+  const f = path.join(root, 'content/poems', `${id}.md`);
+  const raw = fs.readFileSync(f, 'utf8');
+  const block = raw.match(/^syllabus:\n(?: {2}.*\n)+/m);
+  if (!block) {
+    console.error(`✗ ${id} 没有 syllabus 块，无法补 also`);
+    continue;
+  }
+  if (new RegExp(`^ {4}- stage: ${sy.stage}$`, 'm').test(block[0])) continue;
+  const entry = [`  also:`, `    - stage: ${sy.stage}`, ...(sy.grade ? [`      grade: ${sy.grade}`] : []), ...(sy.term ? [`      term: ${sy.term}`] : []), `      order: ${sy.order}`].join('\n') + '\n';
+  const next = block[0].includes('  also:\n')
+    ? block[0].replace('  also:\n', `  also:\n${entry.slice('  also:\n'.length)}`)
+    : `syllabus:\n${entry}${block[0].slice('syllabus:\n'.length)}`;
+  fs.writeFileSync(f, raw.replace(block[0], next));
+  alsoAdded++;
+}
+console.log(`\n✓ 新建作者 ${newPoets.length}、诗 ${plan.length} 篇，补跨学段 also ${alsoAdded} 处`);

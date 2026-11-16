@@ -1,5 +1,5 @@
 ---
-title: 浣溪沙
+title: 浣溪沙·游蕲水清泉寺
 dynasty: 宋
 author: sushi
 form: 词

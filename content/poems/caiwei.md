@@ -1,8 +1,8 @@
 ---
 title: 采薇
 dynasty: 先秦
-author: yuefu
-form: 诗
+author: shijing
+form: 诗经
 themeTags: []
 syllabus:
   stage: 小学
