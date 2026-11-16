@@ -41,8 +41,20 @@ for (const x of dataset) {
   const k = norm(x.title);
   if (!byTitle.has(k)) byTitle.set(k, x);
 }
-/** 同题不同篇（苏轼两首《江城子》、两首《浣溪沙》）先按清单 id 取，再按同学段取 */
-const datasetFor = (it) => byId.get(it.id) ?? dataset.find((x) => norm(x.title) === norm(it.title) && x.stage === it.stage) ?? byTitle.get(norm(it.title));
+/** 同题不同篇（两首《卜算子》陆游 / 苏轼、苏轼两首《江城子》）必须按作者消歧，
+ *  否则按标题取会把苏轼《卜算子·黄州》的正文配给陆游《卜算子·咏梅》。 */
+const datasetFor = (it) => {
+  const t = norm(it.title);
+  const want = authorKey(it.author);
+  const sameAuthor = (x) => authorKey(x.author) === want;
+  return (
+    byId.get(it.id) ??
+    dataset.find((x) => norm(x.title) === t && x.stage === it.stage && sameAuthor(x)) ??
+    dataset.find((x) => norm(x.title) === t && sameAuthor(x)) ??
+    dataset.find((x) => norm(x.title) === t && x.stage === it.stage) ??
+    byTitle.get(t)
+  );
+};
 const sjByTitle = new Map(shijing.map((x) => [x.title, x]));
 sjByTitle.set('芣苢', sjByTitle.get('芣苡'));
 
