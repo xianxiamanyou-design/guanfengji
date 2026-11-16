@@ -45,9 +45,14 @@ const hasExplain = (p) => (p.data.translation?.length ?? 0) > 0 && (p.data.appre
 /** 清单条目 → 站内篇目：标题归一化相等或站内标题以其开头，且作者一致。
  *  作者不一致一律不算命中（否则杜牧《赤壁》会误配苏轼《赤壁赋》）；
  *  「佚名」家族（佚名 / 佚名（汉乐府） / 《诗经》等）互相视为同一作者。 */
-const authorKey = (name) => (String(name).includes('佚名') ? '佚名' : norm(name));
+const authorKey = (name) => {
+  const s = String(name);
+  return s.includes('佚名') || s.includes('乐府') || s.includes('民歌') ? '佚名' : norm(s);
+};
+/** 精编层旧 id 与清单 id 不一致的别名 */
+const ID_ALIAS = { minnong2: 'minnong-2' };
 function matchEntry(entry) {
-  const byId = poems.find((p) => p.id === entry.id);
+  const byId = poems.find((p) => p.id === entry.id || p.id === ID_ALIAS[entry.id]);
   if (byId) return byId;
   const t = norm(entry.title);
   const want = authorKey(entry.author);
@@ -66,6 +71,8 @@ function matchEntry(entry) {
 }
 
 const list = JSON.parse(fs.readFileSync(path.join(root, 'data/教材必背清单.json'), 'utf8')).篇目;
+const titleCount = new Map();
+for (const x of list) titleCount.set(norm(x.title), (titleCount.get(norm(x.title)) ?? 0) + 1);
 const wenyanFile = path.join(root, 'data/小学文言清单.json');
 const wenyan = fs.existsSync(wenyanFile) ? JSON.parse(fs.readFileSync(wenyanFile, 'utf8')).篇目 ?? [] : [];
 
