@@ -6,10 +6,12 @@ import { buildRegistry, buildSearchIndex, firstSentence } from '../lib/registry'
 const { poems, poets, imagery, allusions, cipai, entries } = await buildRegistry();
 const index = buildSearchIndex(poems, poets);
 
-/** 每日一诗：按日期在本地取，不需要服务器（C3） */
+/** 每日一诗：按日期在本地取，不需要服务器（C3）。只从已写讲解的篇目里取，否则首页会推一篇光秃秃的原文 */
 const today = new Date();
 const dayKey = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
-const daily = poems.length ? poems[dayKey % poems.length] : null;
+const explained = poems.filter((p) => (p.data.translation?.length ?? 0) > 0 && (p.data.appreciation?.length ?? 0) > 0);
+const dailyPool = explained.length ? explained : poems;
+const daily = dailyPool.length ? dailyPool[dayKey % dailyPool.length] : null;
 const dailyAuthorId = daily ? (typeof daily.data.author === 'string' ? daily.data.author : (daily.data.author as any)?.id) : '';
 const dailyAuthorName = daily ? poets.find((x) => x.id === dailyAuthorId)?.data.name ?? '' : '';
 

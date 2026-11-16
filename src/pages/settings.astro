@@ -36,9 +36,21 @@ import { site, backgrounds, navDefaults } from '../site.config';
       iPhone 的 HEIC 格式浏览器不认，页面会提示你改格式。
     </p>
     <p class="note-box">
-      内置背景目前是 AI 生成的示例图，正式上线前会换成有明确授权的画作并注明出处；
+      内置三张背景都是公有领域宋画的高清扫描，本站只做了裁切与调淡，让它压在纸面上不抢文字。
       你上传的图片不会上传到任何服务器。
     </p>
+    <ul class="bg-credits">
+      {
+        backgrounds
+          .filter((b) => b.creditUrl)
+          .map((b) => (
+            <li>
+              <strong>{b.label}</strong>：{b.credit}
+              <a href={b.creditUrl} target="_blank" rel="noopener noreferrer">核对出处</a>
+            </li>
+          ))
+      }
+    </ul>
   </section>
 
   <section>
@@ -221,5 +233,24 @@ import { site, backgrounds, navDefaults } from '../site.config';
   }
   .note-box {
     margin-top: 0.6rem;
+  }
+  .bg-credits {
+    list-style: none;
+    padding: 0;
+    margin: 0.6rem 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-faint);
+  }
+  .bg-credits li {
+    padding: 0.3rem 0;
+    border-top: 1px dotted var(--rule);
+  }
+  .bg-credits strong {
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .bg-credits a {
+    margin-left: 0.4rem;
+    white-space: nowrap;
   }
 </style>
