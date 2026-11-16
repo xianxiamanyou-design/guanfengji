@@ -11,6 +11,7 @@ const { title = site.tagline, description = site.tagline } = Astro.props;
 /** 站名与导航默认名都取自 site.config，页面内不硬写 */
 const nav = [...navDefaults];
 const bgOptions = backgrounds;
+const bgDefault = backgrounds[0];
 
 const cssVars = `
   --ink:${tokens.ink};--ink-soft:${tokens.inkSoft};--ink-faint:${tokens.inkFaint};
@@ -29,7 +30,7 @@ const cssVars = `
     <title>{title.includes(site.name) ? title : `${title} · ${site.name}`}</title>
     <meta name="description" content={description} />
     <!-- 背景预设表注入到每一页，设置脚本据此取图；不依赖设置页上的按钮存在 -->
-    <script id="bg-data" type="application/json" set:html={JSON.stringify(Object.fromEntries(bgOptions.map((b) => [b.id, b.src])))}></script>
+    <script id="bg-data" type="application/json" set:html={JSON.stringify(Object.fromEntries(bgOptions.map((b) => [b.id, { src: b.src, credit: b.credit, creditUrl: b.creditUrl }])))}></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -87,6 +88,10 @@ const cssVars = `
       </p>
       <p class="fine">
         本站撰写的注释、译文与赏析多为 AI 初稿，尚未经人工逐字核对。每篇文末的「依据」区列出可核对的公版原文出处，请以原文为准。
+      </p>
+      <p class="fine">
+        <span id="bgCreditText">背景：{bgDefault.credit}</span>
+        <a id="bgCreditLink" href={bgDefault.creditUrl || undefined} hidden={!bgDefault.creditUrl} target="_blank" rel="noopener noreferrer">核对出处</a>
       </p>
       <p class="fine">
         <a href="/proofread.html">内容校对台</a> · <a href="/lexicon.html">词条索引</a>

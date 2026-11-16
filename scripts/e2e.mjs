@@ -148,6 +148,25 @@ await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (pag
   await page.waitForTimeout(300);
   assert.ok(!(await page.locator('.masthead nav').innerText()).includes('随便看看'));
 
+  // 背景逐图署名跟着当前背景走，出处链接可核对
+  assert.equal(await page.locator('.bg-credits li').count(), 3);
+  assert.match(await page.locator('#bgCreditText').innerText(), /范宽/);
+  await page.click('[data-bg-pick="qingyuan"]');
+  await page.waitForTimeout(250);
+  assert.match(await page.locator('#bgLayer').evaluate((el) => getComputedStyle(el).backgroundImage), /qingyuan\.jpg/);
+  assert.match(await page.locator('#bgCreditText').innerText(), /夏圭/);
+  assert.match(await page.locator('#bgCreditLink').getAttribute('href'), /Xia_Gui/);
+  await page.click('[data-bg-pick="plain"]');
+  await page.waitForTimeout(200);
+  assert.match(await page.locator('#bgCreditText').innerText(), /素宣/);
+  assert.equal(await page.locator('#bgCreditLink').isVisible(), false);
+  await shot(page, '08-settings-bg-credit');
+  // 旧版本机存过的 fuchun 档位已改名，必须回落默认而不是留一张空白背景
+  await page.evaluate(() => localStorage.setItem('gfj.bg', 'fuchun'));
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.match(await page.locator('#bgLayer').evaluate((el) => getComputedStyle(el).backgroundImage), /xishan\.jpg/);
+  assert.match(await page.locator('#bgCreditText').innerText(), /范宽/);
+
   await page.goto(BASE + '/write.html?imagery=yue&from=jingyesi', { waitUntil: 'networkidle' });
   assert.ok((await page.locator('#preselectBox').innerText()).includes('月'));
 

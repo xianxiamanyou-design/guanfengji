@@ -20,8 +20,8 @@ export const site = {
     content: 'CC BY-NC-SA 4.0',
     contentNote: '本站撰写的注释、译文、赏析、意象与典故解释',
   },
-  /** 背景素材声明：当前三张是 AI 生成的占位图，正式素材替换后须逐张写明出处 */
-  imageCredit: '背景为 AI 生成的示例图，仅作占位；正式上线前替换为有明确授权的画作并注明出处',
+  /** 背景素材声明：三张均为公有领域宋画，逐图出处写在 backgrounds[].credit */
+  imageCredit: '内置背景取自公有领域宋画高清扫描，本站裁切并调淡以适应纸面',
   /** 备案信息：上线时填号码，留空则页脚不显示。号码必须与备案系统一字不差。 */
   icp: {
     number: '',
@@ -48,12 +48,31 @@ export const navDefaults = [
 
 export type NavKey = (typeof navDefaults)[number]['key'];
 
-/** 内置背景：当前为 AI 生成的占位图，正式素材待替换 */
+/** 内置背景：公有领域宋画，裁切与调淡参数见 scripts/build-backgrounds.mjs，出处见 public/backgrounds/SOURCES.md */
 export const backgrounds = [
-  { id: 'xishan', label: '远山 · 淡雅', src: '/backgrounds/xishan.jpg' },
-  { id: 'zaochun', label: '空阔 · 平远', src: '/backgrounds/zaochun.jpg' },
-  { id: 'fuchun', label: '江岸 · 平远', src: '/backgrounds/fuchun.jpg' },
-  { id: 'plain', label: '素宣（无画）', src: '' },
+  {
+    id: 'xishan',
+    label: '远山 · 淡雅',
+    src: '/backgrounds/xishan.jpg',
+    credit: '北宋 范宽《溪山行旅图》局部 · 台北故宫博物院藏 · 公有领域',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File%3A%E8%B0%BF%E5%B1%B1%E8%A1%8C%E6%97%85%E5%9B%BE%E8%BD%B4.%E6%BA%AA%E5%B1%B1%E8%A1%8C%E6%97%85%E5%9B%BE.%E5%AE%8B.%E8%8C%83%E5%AE%BD.%E7%BB%A2%E6%9C%AC%E6%B5%85%E8%AE%BE%E8%89%B2.%E5%8F%B0%E5%8C%97%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F.jpg',
+  },
+  {
+    id: 'zaochun',
+    label: '空阔 · 平远',
+    src: '/backgrounds/zaochun.jpg',
+    credit: '北宋 郭熙《早春图》局部 · 台北故宫博物院藏 · 公有领域',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File%3AGuo_Xi_-_Early_Spring_%28large%29.jpg',
+  },
+  {
+    id: 'qingyuan',
+    label: '江岸 · 平远',
+    src: '/backgrounds/qingyuan.jpg',
+    credit: '南宋 夏圭《溪山清远图》局部 · 台北故宫博物院藏 · 公有领域',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File%3AXia_Gui_-_Pure_and_Remote_View_of_Streams_and_Mountains_-_right_half.jpg',
+  },
+  { id: 'plain', label: '素宣（无画）', src: '', credit: '素宣（无画）', creditUrl: '' },
 ];
 
 /** 设计变量：水墨淡雅留白路线（G1）。配色参考 chinese-colors（MIT）的传统色 */

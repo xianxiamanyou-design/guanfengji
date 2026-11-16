@@ -54,21 +54,45 @@
     }
   }
 
+  /** 页脚逐图署名跟着当前背景走；出处链接只接受 https，避免把本机存储里的值直接当地址用 */
+  function applyCredit(id, custom) {
+    var t = document.getElementById('bgCreditText');
+    var a = document.getElementById('bgCreditLink');
+    if (!t) return;
+    var info = bgMap()[id];
+    if (custom) {
+      t.textContent = '背景是你上传的图片，只存在本机，不经过服务器';
+      if (a) a.hidden = true;
+      return;
+    }
+    t.textContent = '背景：' + ((info && info.credit) || '素宣（无画）');
+    if (a) {
+      var url = (info && info.creditUrl) || '';
+      a.hidden = !/^https:\/\//.test(url);
+      if (!a.hidden) a.href = url;
+    }
+  }
+
   function applyBuiltin(id) {
     var el = layer();
     if (!el) return;
     if (!id || id === 'plain') {
       el.style.backgroundImage = '';
       el.setAttribute('data-bg', 'plain');
+      applyCredit('plain');
       return;
     }
-    var src = bgMap()[id] || '';
+    var map = bgMap();
+    // 旧版本存过的背景 id 可能已被替换（如 fuchun 换成 qingyuan），回落到默认而不是留一张空白
+    if (!map[id]) id = 'xishan';
+    var src = (map[id] && map[id].src) || '';
     if (!src) {
       var btn = document.querySelector('[data-bg-pick="' + id + '"]');
       src = btn ? btn.getAttribute('data-bg-src') : '';
     }
     el.style.backgroundImage = src ? 'url("' + src + '")' : '';
     el.setAttribute('data-bg', id);
+    applyCredit(id);
   }
 
   function applyCustom() {
@@ -78,6 +102,7 @@
       if (!blob) return false;
       el.style.backgroundImage = 'url("' + URL.createObjectURL(blob) + '")';
       el.setAttribute('data-bg', 'custom');
+      applyCredit('custom', true);
       return true;
     });
   }

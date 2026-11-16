@@ -3,7 +3,7 @@
  * 页面始终优先取网络，只有离线时才回退缓存，避免旧页面赖着不更新。
  */
 // 替换背景图 / 图标但文件名不变时，必须同时升 VERSION，否则老用户会一直看到旧缓存。
-const VERSION = 'v4';
+const VERSION = 'v5';
 const STATIC_CACHE = `gfj-static-${VERSION}`;
 const PAGE_CACHE = `gfj-pages-${VERSION}`;
 const STATIC_PREFIXES = ['/_astro/', '/prosody/', '/fonts/', '/backgrounds/', '/icons/', '/favicon', '/manifest.webmanifest'];
