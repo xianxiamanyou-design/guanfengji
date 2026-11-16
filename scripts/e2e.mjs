@@ -73,7 +73,8 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   const syllabus = await page.locator('main').innerText();
   assert.match(syllabus, /共 85 篇/);
-  assert.match(syllabus, /已补注释 40 篇/);
+  // 讲解篇数每批都会长，写死数字会让验收脚本每批都得改
+  assert.ok(Number(syllabus.match(/已补注释 (\d+) 篇/)?.[1] ?? 0) >= 40, '高中已补注释篇数异常');
   assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['高中', '初中', '小学']);
   assert.deepEqual((await page.locator('main h3').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
   assert.ok((await page.locator('#初中 .poems a.title').count()) > 0);
