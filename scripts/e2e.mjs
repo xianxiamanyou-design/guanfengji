@@ -70,21 +70,23 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await shot(page, '01-home');
   await noOverflow(page, '首页');
 
-  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   const syllabus = await page.locator('main').innerText();
   assert.match(syllabus, /共 85 篇/);
   assert.match(syllabus, /已补注释 40 篇/);
   assert.deepEqual((await page.locator('main h2').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
   await shot(page, '02-syllabus');
 
-  await page.goto(BASE + '/search', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/search.html', { waitUntil: 'networkidle' });
   await page.fill('#q', '黄河');
   await page.waitForTimeout(250);
   assert.match(await page.locator('#count').innerText(), /诗 \d+ 首 · 词条 \d+ 个/);
   assert.ok((await page.locator('#results a[href^="/poems/"]').count()) > 0);
   await shot(page, '03-search-huanghe');
 
-  await page.goto(BASE + '/poems/jinse', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/poems/jinse.html', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.pill[data-status="draft"]').count(), 0);
+  assert.match(await page.locator('#evidence').innerText(), /AI 初稿/);
   await page.locator('.mark').first().click();
   await page.waitForTimeout(150);
   assert.equal(await page.locator('#drawer').isVisible(), true);
@@ -92,7 +94,7 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await shot(page, '04-poem-drawer');
   await page.locator('#drawerClose').click();
 
-  await page.goto(BASE + '/write', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/write.html', { waitUntil: 'networkidle' });
   await page.fill('#dTitle', '验收测试');
   await page.fill('#dBody', '床前明月光，疑是地上霜。\n举头望明月，低头思故乡。');
   await page.waitForTimeout(700);
@@ -106,22 +108,22 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await page.waitForTimeout(300);
   assert.match(await page.locator('#draftStatus').innerText(), /已保存/);
 
-  await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/collection.html', { waitUntil: 'networkidle' });
   assert.ok((await page.locator('main').innerText()).includes('验收测试'));
   await shot(page, '06-collection');
 
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const [p, label] of [['/', '首页'], ['/syllabus', '教材顺序'], ['/poems/pipaxing', '琵琶行'], ['/write', '写诗']]) {
+  for (const [p, label] of [['/', '首页'], ['/syllabus.html', '教材顺序'], ['/poems/pipaxing.html', '琵琶行'], ['/write.html', '写诗']]) {
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
     await noOverflow(page, label + '（375px）');
   }
-  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   await shot(page, '07-mobile-syllabus');
 });
 
 // 2. 设置、深链、校对、离线、键盘
 await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (page, ctx) => {
-  await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/settings.html', { waitUntil: 'networkidle' });
   const sizeOf = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('main p')).fontSize));
   const before = await sizeOf();
   await page.selectOption('#fontScale', '1.28');
@@ -138,10 +140,10 @@ await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (pag
   await page.waitForTimeout(300);
   assert.ok(!(await page.locator('.masthead nav').innerText()).includes('随便看看'));
 
-  await page.goto(BASE + '/write?imagery=yue&from=jingyesi', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/write.html?imagery=yue&from=jingyesi', { waitUntil: 'networkidle' });
   assert.ok((await page.locator('#preselectBox').innerText()).includes('月'));
 
-  await page.goto(BASE + '/proofread', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/proofread.html', { waitUntil: 'networkidle' });
   const box = page.locator('#list input[type=checkbox]').first();
   if (await box.count()) {
     await box.check();
@@ -155,13 +157,13 @@ await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (pag
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForTimeout(500);
-  await page.goto(BASE + '/syllabus', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   await page.waitForTimeout(500);
   await ctx.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
   const offline = await page.locator('body').innerText();
   assert.ok(offline.includes('教材') || offline.includes('观风集'));
-  await page.goto(BASE + '/poems/jinse', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  await page.goto(BASE + '/poems/jinse.html', { waitUntil: 'domcontentloaded' }).catch(() => {});
   assert.ok((await page.locator('body').innerText()).length > 0);
   await ctx.setOffline(false);
 
@@ -183,7 +185,7 @@ await runBlock(
     await page.click('#randomBtn');
     await page.waitForURL(/\/poems\//, { timeout: 5000 });
 
-    await page.goto(BASE + '/write', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/write.html', { waitUntil: 'networkidle' });
     await page.fill('#dBody', '床前明月光，疑是地上霜。\n举头望明月，低头思故乡。');
     await page.waitForTimeout(300);
     await page.click('#shareCard');
@@ -196,7 +198,7 @@ await runBlock(
     await page.fill('#dTitle', '续写测试');
     await page.click('#saveDraft');
     await page.waitForTimeout(250);
-    await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/collection.html', { waitUntil: 'networkidle' });
     const item = page.locator('#drafts li').filter({ hasText: '续写测试' }).first();
     assert.ok(await item.count());
     await item.getByRole('button', { name: '继续写' }).click();
@@ -204,7 +206,7 @@ await runBlock(
     assert.equal(await page.inputValue('#dTitle'), '续写测试');
     assert.match(await page.inputValue('#dBody'), /床前明月光/);
 
-    await page.goto(BASE + '/collection', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/collection.html', { waitUntil: 'networkidle' });
     const item2 = page.locator('#drafts li').filter({ hasText: '续写测试' }).first();
     const del = item2.getByRole('button', { name: '删除' });
     await del.click();

@@ -23,7 +23,7 @@ const usedBy = backlinksFor('cipai', item.id, poems);
       {d.totalChars && <span class="pill">{d.totalChars} 字</span>}
       {d.stanzas && <span class="pill">{d.stanzas}</span>}
       {d.rhyme && <span class="pill">{d.rhyme}</span>}
-      <a class="pill" href={`/write?cipai=${item.id}`}>按这个词牌写</a>
+      <a class="pill" href={`/write.html?cipai=${item.id}`}>按这个词牌写</a>
     </div>
 
     <section>
@@ -61,7 +61,7 @@ const usedBy = backlinksFor('cipai', item.id, poems);
         <section>
           <h2>代表作</h2>
           <ul>
-            {d.representative.map((r) => <li><a href={`/poems/${r.poemId}`}>{r.poet} 的作品</a></li>)}
+            {d.representative.map((r) => <li><a href={`/poems/${r.poemId}.html`}>{r.poet} 的作品</a></li>)}
           </ul>
         </section>
       )
@@ -71,7 +71,7 @@ const usedBy = backlinksFor('cipai', item.id, poems);
       <h2>本库中用这个词牌写的作品</h2>
       {
         usedBy.length > 0 ? (
-          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}</div>
+          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}</div>
         ) : <p class="meta">暂时没有。</p>
       }
     </section>

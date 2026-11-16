@@ -49,7 +49,7 @@ const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
         selected.length > 0 ? (
           <div class="row">
             {selected.map((p: any) => (
-              <a class="pill" href={`/poems/${p.id}`}>
+              <a class="pill" href={`/poems/${p.id}.html`}>
                 {p.data.title}
               </a>
             ))}
@@ -68,7 +68,7 @@ const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
           <ul>
             {mentioned.map((p) => (
               <li>
-                <a href={`/poems/${p.id}`}>{p.data.title}</a>
+                <a href={`/poems/${p.id}.html`}>{p.data.title}</a>
                 <span class="meta"> · {p.data.dynasty} {p.data.form}</span>
               </li>
             ))}
@@ -96,9 +96,9 @@ const mentioned = backlinksFor('poet', poet.id, poems).filter((p) => {
     <section>
       <h2>接着走</h2>
       <p class="meta">
-        <a href={`/browse?author=${poet.id}`}>按作者浏览 →</a>
+        <a href={`/browse.html?author=${poet.id}`}>按作者浏览 →</a>
         {' · '}
-        <a href={`/browse?dynasty=${encodeURIComponent(d.dynasty)}`}>{d.dynasty}其他作品 →</a>
+        <a href={`/browse.html?dynasty=${encodeURIComponent(d.dynasty)}`}>{d.dynasty}其他作品 →</a>
       </p>
     </section>
   </article>

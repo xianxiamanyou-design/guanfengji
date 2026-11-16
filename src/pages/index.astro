@@ -14,12 +14,12 @@ const dailyAuthorId = daily ? (typeof daily.data.author === 'string' ? daily.dat
 const dailyAuthorName = daily ? poets.find((x) => x.id === dailyAuthorId)?.data.name ?? '' : '';
 
 const facets = [
-  { key: 'dynasty', label: '朝代', href: '/browse#dynasty' },
-  { key: 'author', label: '作者', href: '/browse#author' },
-  { key: 'form', label: '体裁', href: '/browse#form' },
-  { key: 'cipai', label: '词牌', href: '/browse#cipai' },
-  { key: 'theme', label: '主题', href: '/browse#theme' },
-  { key: 'syllabus', label: '教材', href: '/syllabus' },
+  { key: 'dynasty', label: '朝代', href: '/browse.html#dynasty' },
+  { key: 'author', label: '作者', href: '/browse.html#author' },
+  { key: 'form', label: '体裁', href: '/browse.html#form' },
+  { key: 'cipai', label: '词牌', href: '/browse.html#cipai' },
+  { key: 'theme', label: '主题', href: '/browse.html#theme' },
+  { key: 'syllabus', label: '教材', href: '/syllabus.html' },
 ];
 const counts = {
   poems: poems.length,
@@ -39,16 +39,16 @@ const counts = {
     <p class="epigraph">观风知俗，读诗知人。</p>
     <p class="epigraph-sub">一处注释，可核原文；一个意象，能通千年。</p>
 
-    <form class="searchbar" action="/search" method="get" role="search">
+    <form class="searchbar" action="/search.html" method="get" role="search">
       <label for="q">检索诗词</label>
       <input id="q" name="q" type="search" placeholder="诗题、作者，或记得的一句「床前明月光」" autocomplete="off" />
       <button type="submit">检索</button>
     </form>
 
     <div class="row">
-      <a class="pill" href="/browse">分类浏览</a>
-      <a class="pill" href="/collection">我的诗集</a>
-      <a class="pill" href="/write" data-nav-key="write">写诗</a>
+      <a class="pill" href="/browse.html">分类浏览</a>
+      <a class="pill" href="/collection.html">我的诗集</a>
+      <a class="pill" href="/write.html" data-nav-key="write">写诗</a>
       <button type="button" class="pill" id="randomBtn">随机一首</button>
     </div>
   </section>
@@ -57,16 +57,16 @@ const counts = {
     daily && (
       <section class="daily">
         <h2 class="flat">每日一诗</h2>
-        <a class="daily-title" href={`/poems/${daily.id}`}>{daily.data.title}</a>
+        <a class="daily-title" href={`/poems/${daily.id}.html`}>{daily.data.title}</a>
         <p class="daily-line">{daily.data.body[0]?.text}</p>
-        <p class="meta">{daily.data.dynasty} · {dailyAuthorName} · <a href={`/poems/${daily.id}#evidence`}>依据</a></p>
+        <p class="meta">{daily.data.dynasty} · {dailyAuthorName} · <a href={`/poems/${daily.id}.html#evidence`}>依据</a></p>
       </section>
     )
   }
 
   <section class="note-box resume" id="resumeWrite" hidden>
     <p class="kicker">接着上次写</p>
-    <p><a id="resumeLink" href="/write" data-nav-key="write">继续写</a></p>
+    <p><a id="resumeLink" href="/write.html" data-nav-key="write">继续写</a></p>
   </section>
 
   <section>
@@ -111,25 +111,25 @@ const counts = {
     </p>
     <p class="note-box">
       精编层按统编教材篇目推进，顺序是高中 → 初中 → 小学，诗词曲与文言一并收。
-      还没写讲解的篇目只有公版原文与依据，<a href="/syllabus">教材顺序</a>页会标「原文待补」，不会假装完成。
+      还没写讲解的篇目只有公版原文与依据，<a href="/syllabus.html">教材顺序</a>页会标「原文待补」，不会假装完成。
     </p>
   </section>
 
   <section>
     <h2>已写好的词条</h2>
-    <p class="meta">按意象、典故、词牌分开。点一条可以看释义、出处与例句；也可以<a href="/lexicon">看全部词条索引</a>。</p>
+    <p class="meta">按意象、典故、词牌分开。点一条可以看释义、出处与例句；也可以<a href="/lexicon.html">看全部词条索引</a>。</p>
     <div class="lex-groups">
       <section class="lex-group">
         <h3>意象 <span class="lex-count">{imagery.length}</span></h3>
         <div class="lex-list">
-          {imagery.slice(0, 12).map((e) => <a class="pill" href={`/imagery/${e.id}`}>{e.data.name}</a>)}
+          {imagery.slice(0, 12).map((e) => <a class="pill" href={`/imagery/${e.id}.html`}>{e.data.name}</a>)}
         </div>
         {
           imagery.length > 12 && (
             <details class="lex-more">
               <summary>展开其余 {imagery.length - 12} 个</summary>
               <div class="lex-list">
-                {imagery.slice(12).map((e) => <a class="pill" href={`/imagery/${e.id}`}>{e.data.name}</a>)}
+                {imagery.slice(12).map((e) => <a class="pill" href={`/imagery/${e.id}.html`}>{e.data.name}</a>)}
               </div>
             </details>
           )
@@ -139,14 +139,14 @@ const counts = {
       <section class="lex-group">
         <h3>典故 <span class="lex-count">{allusions.length}</span></h3>
         <div class="lex-list">
-          {allusions.slice(0, 12).map((e) => <a class="pill" href={`/allusions/${e.id}`}>{e.data.name}</a>)}
+          {allusions.slice(0, 12).map((e) => <a class="pill" href={`/allusions/${e.id}.html`}>{e.data.name}</a>)}
         </div>
         {
           allusions.length > 12 && (
             <details class="lex-more">
               <summary>展开其余 {allusions.length - 12} 个</summary>
               <div class="lex-list">
-                {allusions.slice(12).map((e) => <a class="pill" href={`/allusions/${e.id}`}>{e.data.name}</a>)}
+                {allusions.slice(12).map((e) => <a class="pill" href={`/allusions/${e.id}.html`}>{e.data.name}</a>)}
               </div>
             </details>
           )
@@ -156,7 +156,7 @@ const counts = {
       <section class="lex-group">
         <h3>词牌 <span class="lex-count">{cipai.length}</span></h3>
         <div class="lex-list">
-          {cipai.map((e) => <a class="pill" href={`/cipai/${e.id}`}>{e.data.name}</a>)}
+          {cipai.map((e) => <a class="pill" href={`/cipai/${e.id}.html`}>{e.data.name}</a>)}
         </div>
       </section>
     </div>
@@ -168,7 +168,7 @@ const counts = {
   const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
   btn?.addEventListener('click', () => {
     if (!idx.length) return;
-    location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}`;
+    location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}.html`;
   });
 
   const resume = document.getElementById('resumeWrite');

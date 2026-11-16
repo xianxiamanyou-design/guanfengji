@@ -204,7 +204,7 @@ export function initWrite() {
   });
 
   $('toCollection')!.addEventListener('click', () => {
-    location.href = '/collection';
+    location.href = '/collection.html';
   });
 
   function clearDraft() {

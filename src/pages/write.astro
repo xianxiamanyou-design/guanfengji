@@ -38,7 +38,7 @@ const payload = {
     useTags: (e.data as any).useTags ?? [],
     literal: e.data.literal,
     poetic: e.data.poetic,
-    href: `/imagery/${e.id}`,
+    href: `/imagery/${e.id}.html`,
     examples: e.data.examples.slice(0, 2).map((x) => ({ line: x.line, poet: x.poet })),
   })),
   allusions: allusions.map((e) => ({
@@ -49,9 +49,9 @@ const payload = {
     useTags: (e.data as any).useTags ?? [],
     meaning: e.data.meaning,
     book: e.data.source.book,
-    href: `/allusions/${e.id}`,
+    href: `/allusions/${e.id}.html`,
   })),
-  cipai: cipai.map((c) => ({ id: c.id, name: c.data.name, chars: c.data.totalChars, href: `/cipai/${c.id}` })),
+  cipai: cipai.map((c) => ({ id: c.id, name: c.data.name, chars: c.data.totalChars, href: `/cipai/${c.id}.html` })),
   /** 飞花令：用站内韵文原文判断「这句库里有」；文言长段不算诗句 */
   lines: poems.filter((p) => p.data.form !== '文言').flatMap((p) => p.data.body.map((l) => ({ text: l.text, title: p.data.title }))),
   /** 诗歌页「用这里的意象写一首」带过来的关联条目 */
@@ -112,7 +112,7 @@ const payload = {
         <button type="button" class="btn ghost" id="newDraft">新写一首</button>
         <button type="button" class="btn ghost" id="shareCard">生成诗笺</button>
         <button type="button" class="btn ghost" id="focusBtn" aria-pressed="false">专注</button>
-        <a href="/collection" class="btn ghost link-btn" id="toCollection">去我的诗集</a>
+        <a href="/collection.html" class="btn ghost link-btn" id="toCollection">去我的诗集</a>
       </div>
       <p class="meta auto-note">
         写字时自动存在这台设备的浏览器里；“保存到诗集”才会收进你的作品列表。
@@ -252,7 +252,7 @@ const payload = {
     <h2>词牌（只作参考）</h2>
     <p class="meta">本站不校验格律。想写就写，顺手的时候看一眼前人怎么安排句子长短。</p>
     <div class="row" id="cipaiRow">
-      {cipai.map((c) => <a class="pill" href={`/cipai/${c.id}`}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
+      {cipai.map((c) => <a class="pill" href={`/cipai/${c.id}.html`}>{c.data.name}{c.data.totalChars ? ` · ${c.data.totalChars} 字` : ''}</a>)}
       <a class="pill" href="https://www.sou-yun.cn/" target="_blank" rel="noopener noreferrer">要逐字校验请用搜韵 ↗</a>
     </div>
   </section>
