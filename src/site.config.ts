@@ -1,6 +1,6 @@
 /**
  * 全站唯一配置项。
- * 站名将来可能再改（D009：用户说「观风集」是暂用名）——只改这个文件，不要在任何页面里硬写站名。
+ * 站名已定稿为「观风集」（D009）——只改这个文件，不要在任何页面里硬写站名。
  */
 
 export const site = {
@@ -44,7 +44,6 @@ export const navDefaults = [
   { key: 'search', label: '检索', href: '/search' },
   { key: 'write', label: '写诗', href: '/write' },
   { key: 'collection', label: '我的诗集', href: '/collection' },
-  { key: 'proofread', label: '校对台', href: '/proofread' },
 ] as const;
 
 export type NavKey = (typeof navDefaults)[number]['key'];

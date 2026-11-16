@@ -44,11 +44,8 @@ const citedByEntries = [
     .map((e) => ({ href: `/allusions/${e.id}`, name: e.data.name, kind: '典故' })),
 ];
 
-const statusLabel: Record<string, string> = {
-  proofread: '已人工校对',
-  draft: 'AI 初稿，待校对',
-  raw: '仅原文，整理中',
-};
+/** 只在校对完成后给正向标识；未校对的披露放在依据区，不在标题区反复提示 */
+const isProofread = d.status === 'proofread';
 ---
 
 <Layout title={d.title} description={`${d.dynasty} ${author?.data.name ?? ''}《${d.title}》 · ${site.name}`}>
@@ -62,7 +59,7 @@ const statusLabel: Record<string, string> = {
         {cipaiEntry && <a class="pill" href={cipaiEntry.href}>词牌 · {cipaiEntry.title}</a>}
         {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
         {d.syllabus?.required && <a class="pill" href="/syllabus">{d.syllabus.term ? `教材 · ${d.syllabus.term}` : `教材 · ${d.syllabus.stage}必背`}</a>}
-        <span class="pill" data-status={d.status}>{statusLabel[d.status]}</span>
+        {isProofread && <span class="pill is-static" data-status="proofread">已人工校对</span>}
       </div>
       <div class="actions">
         <button type="button" class="pill" id="favBtn" data-fav={poem.id}>收藏本诗</button>
@@ -174,20 +171,26 @@ const statusLabel: Record<string, string> = {
     }
 
     {
-      d.evidence.length > 0 && (
+      (d.evidence.length > 0 || !isProofread) && (
         <section id="evidence">
           <h2>依据（可核对原文）</h2>
-          <ul class="evidence">
-            {d.evidence.map((e) => (
-              <li>
-                <a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>
-                {e.note && <span class="meta"> · {e.note}</span>}
-              </li>
-            ))}
-          </ul>
+          {!isProofread && (
+            <p class="note-box">
+              本篇讲解为 AI 初稿，尚未人工核对；原文取自公版通行本，可点下面的依据自行核对。
+            </p>
+          )}
+          {d.evidence.length > 0 && (
+            <ul class="evidence">
+              {d.evidence.map((e) => (
+                <li>
+                  <a href={e.url} rel="noopener noreferrer" target="_blank">{e.label}</a>
+                  {e.note && <span class="meta"> · {e.note}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
           <p class="note-box">
-            本页正文为本站撰写，标注为「AI 初稿」的部分尚未经人工核对。
-            若你发现与上面原文不符，请通过页脚的联系方式告知。
+            本页注释、译文与赏析为本站撰写。若你发现与原文不符，请通过页脚的联系方式告知。
           </p>
         </section>
       )
