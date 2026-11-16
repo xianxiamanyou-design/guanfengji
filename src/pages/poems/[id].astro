@@ -38,10 +38,10 @@ const citedByPoems = poems.filter((p) => (p.data.related?.poems ?? []).includes(
 const citedByEntries = [
   ...imagery
     .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
-    .map((e) => ({ href: `/imagery/${e.id}`, name: e.data.name, kind: '意象' })),
+    .map((e) => ({ href: `/imagery/${e.id}.html`, name: e.data.name, kind: '意象' })),
   ...allusions
     .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
-    .map((e) => ({ href: `/allusions/${e.id}`, name: e.data.name, kind: '典故' })),
+    .map((e) => ({ href: `/allusions/${e.id}.html`, name: e.data.name, kind: '典故' })),
 ];
 
 /** 只在校对完成后给正向标识；未校对的披露放在依据区，不在标题区反复提示 */
@@ -54,16 +54,16 @@ const isProofread = d.status === 'proofread';
       <p class="kicker">{d.dynasty}{author ? ' · ' : ''}{author?.data.name ?? ''}</p>
       <h1>{d.title}</h1>
       <div class="row">
-        {author && <a class="pill" href={`/poets/${author.id}`}>作者 · {author.data.name}</a>}
+        {author && <a class="pill" href={`/poets/${author.id}.html`}>作者 · {author.data.name}</a>}
         <span class="pill is-static">体裁 · {d.form}</span>
         {cipaiEntry && <a class="pill" href={cipaiEntry.href}>词牌 · {cipaiEntry.title}</a>}
-        {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse?theme=${encodeURIComponent(t)}`}>{t}</a>)}
-        {d.syllabus?.required && <a class="pill" href="/syllabus">{d.syllabus.term ? `教材 · ${d.syllabus.term}` : `教材 · ${d.syllabus.stage}必背`}</a>}
+        {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse.html?theme=${encodeURIComponent(t)}`}>{t}</a>)}
+        {d.syllabus?.required && <a class="pill" href="/syllabus.html">{d.syllabus.term ? `教材 · ${d.syllabus.term}` : `教材 · ${d.syllabus.stage}必背`}</a>}
         {isProofread && <span class="pill is-static" data-status="proofread">已人工校对</span>}
       </div>
       <div class="actions">
         <button type="button" class="pill" id="favBtn" data-fav={poem.id}>收藏本诗</button>
-        <a class="pill" href={`/write?from=${poem.id}`}>用这里的意象写一首</a>
+        <a class="pill" href={`/write.html?from=${poem.id}`}>用这里的意象写一首</a>
         <label class="toggle"><input type="checkbox" id="glossToggle" /> 逐句显示译文</label>
       </div>
     </header>
@@ -231,7 +231,7 @@ const isProofread = d.status === 'proofread';
         <section>
           <h2>相关作品</h2>
           <div class="row">
-            {relatedPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
+            {relatedPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}
           </div>
         </section>
       )
@@ -255,7 +255,7 @@ const isProofread = d.status === 'proofread';
             <>
               <p class="meta">这些诗把本诗列为相关作品：</p>
               <div class="row">
-                {citedByPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
+                {citedByPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}
               </div>
             </>
           )}
@@ -268,9 +268,9 @@ const isProofread = d.status === 'proofread';
         <section>
           <h2>接着读</h2>
           <p class="meta">
-            <a href={`/poets/${author.id}`}>{author.data.name} 全部作品与生平 →</a>
+            <a href={`/poets/${author.id}.html`}>{author.data.name} 全部作品与生平 →</a>
             {' · '}
-            <a href={`/browse?dynasty=${d.dynasty}`}>{d.dynasty}其他作品 →</a>
+            <a href={`/browse.html?dynasty=${d.dynasty}`}>{d.dynasty}其他作品 →</a>
           </p>
         </section>
       )

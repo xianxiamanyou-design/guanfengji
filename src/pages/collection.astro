@@ -24,7 +24,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   <section>
     <h2>我写的作品</h2>
     <ul id="drafts" class="list"></ul>
-    <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write" data-nav-key="write">写诗</a>写一篇试试。</p>
+    <p class="empty" id="draftEmpty" hidden>还没有作品。去<a href="/write.html" data-nav-key="write">写诗</a>写一篇试试。</p>
     <p class="meta" id="draftStatus" role="status"></p>
     <p>
       <button type="button" class="btn" id="exportAll">导出全部（Markdown 文件）</button>
@@ -63,7 +63,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
     for (const id of list) {
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = `/poems/${id}`;
+      a.href = `/poems/${id}.html`;
       a.textContent = titles[id] ?? id;
       const rm = document.createElement('button');
       rm.className = 'rm';
@@ -113,7 +113,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
           at: Date.now(),
         }),
       );
-      location.href = '/write';
+      location.href = '/write.html';
     } catch {
       draftStatus.textContent = '载入写作台失败，请重试。';
     }

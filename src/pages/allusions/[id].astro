@@ -22,7 +22,7 @@ const usedBy = backlinksFor('allusion', item.id, poems);
     {d.variants.length > 0 && <p class="meta">又作 {d.variants.join('、')}</p>}
     <div class="row">
       <span class="pill">典源 · {d.source.book}</span>
-      <a class="pill" href={`/write?allusion=${item.id}`}><span data-nav-key="write">写诗</span>时用这个典故</a>
+      <a class="pill" href={`/write.html?allusion=${item.id}`}><span data-nav-key="write">写诗</span>时用这个典故</a>
     </div>
 
     <section>
@@ -49,7 +49,7 @@ const usedBy = backlinksFor('allusion', item.id, poems);
           <ul class="examples">
             {d.examples.map((x) => (
               <li>
-                {x.poemId ? <a href={`/poems/${x.poemId}`}>{x.line}</a> : <span>{x.line}</span>}
+                {x.poemId ? <a href={`/poems/${x.poemId}.html`}>{x.line}</a> : <span>{x.line}</span>}
                 <span class="meta"> —— {x.poet}{x.poemTitle ? `《${x.poemTitle}》` : ''}</span>
               </li>
             ))}
@@ -62,7 +62,7 @@ const usedBy = backlinksFor('allusion', item.id, poems);
       <h2>本库中用到它的诗</h2>
       {
         usedBy.length > 0 ? (
-          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}</div>
+          <div class="row">{usedBy.map((p) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}</div>
         ) : <p class="meta">暂时没有标注记录。</p>
       }
     </section>

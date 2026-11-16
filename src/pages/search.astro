@@ -31,7 +31,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
 
   <p class="empty" id="empty" hidden>
     没有匹配的内容。可以换个说法（比如只输入两个字），或到
-    <a href="/browse">分类浏览</a>、<a href="/lexicon">词条索引</a>里逛。
+    <a href="/browse.html">分类浏览</a>、<a href="/lexicon.html">词条索引</a>里逛。
   </p>
 </Layout>
 
@@ -106,7 +106,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
   function poemRow(p: any, raw: string) {
     const li = document.createElement('li');
     const a = document.createElement('a');
-    a.href = `/poems/${p.id}`;
+    a.href = `/poems/${p.id}.html`;
     a.className = 'hit';
     const title = document.createElement('strong');
     title.textContent = p.title;

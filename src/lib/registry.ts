@@ -18,18 +18,18 @@ export async function buildRegistry() {
   };
 
   for (const e of poets) {
-    put(`poet:${e.id}`, { title: e.data.name, href: `/poets/${e.id}`, summary: firstSentence(e.data.bio), kind: '作者' });
-    put(e.data.name, { title: e.data.name, href: `/poets/${e.id}`, summary: firstSentence(e.data.bio), kind: '作者' });
+    put(`poet:${e.id}`, { title: e.data.name, href: `/poets/${e.id}.html`, summary: firstSentence(e.data.bio), kind: '作者' });
+    put(e.data.name, { title: e.data.name, href: `/poets/${e.id}.html`, summary: firstSentence(e.data.bio), kind: '作者' });
   }
   for (const e of imagery) {
-    put(`imagery:${e.id}`, { title: e.data.name, href: `/imagery/${e.id}`, summary: firstSentence(e.data.poetic), kind: '意象' });
-    for (const a of e.data.aliases ?? []) put(a, { title: e.data.name, href: `/imagery/${e.id}`, summary: firstSentence(e.data.poetic), kind: '意象' });
+    put(`imagery:${e.id}`, { title: e.data.name, href: `/imagery/${e.id}.html`, summary: firstSentence(e.data.poetic), kind: '意象' });
+    for (const a of e.data.aliases ?? []) put(a, { title: e.data.name, href: `/imagery/${e.id}.html`, summary: firstSentence(e.data.poetic), kind: '意象' });
   }
   for (const e of allusions) {
-    put(`allusion:${e.id}`, { title: e.data.name, href: `/allusions/${e.id}`, summary: firstSentence(e.data.meaning), kind: '典故' });
+    put(`allusion:${e.id}`, { title: e.data.name, href: `/allusions/${e.id}.html`, summary: firstSentence(e.data.meaning), kind: '典故' });
   }
   for (const e of cipai) {
-    put(`cipai:${e.id}`, { title: e.data.name, href: `/cipai/${e.id}`, summary: firstSentence(e.data.intro), kind: '词牌' });
+    put(`cipai:${e.id}`, { title: e.data.name, href: `/cipai/${e.id}.html`, summary: firstSentence(e.data.intro), kind: '词牌' });
   }
 
   return { poems, poets, imagery, allusions, cipai, entries };
@@ -60,7 +60,7 @@ export function buildLexiconIndex(imagery: any[], allusions: any[], cipai: any[]
       alts: (e.data.aliases ?? []).join(''),
       tags: [...(e.data.emotionTags ?? []), ...(e.data.useTags ?? [])],
       summary: cut(e.data.literal),
-      href: `/imagery/${e.id}`,
+      href: `/imagery/${e.id}.html`,
     })),
     ...allusions.map((e) => ({
       kind: '典故',
@@ -69,7 +69,7 @@ export function buildLexiconIndex(imagery: any[], allusions: any[], cipai: any[]
       alts: (e.data.variants ?? []).join(''),
       tags: [...(e.data.emotionTags ?? []), ...(e.data.useTags ?? [])],
       summary: cut(e.data.meaning),
-      href: `/allusions/${e.id}`,
+      href: `/allusions/${e.id}.html`,
     })),
     ...cipai.map((e) => ({
       kind: '词牌',
@@ -78,7 +78,7 @@ export function buildLexiconIndex(imagery: any[], allusions: any[], cipai: any[]
       alts: [...(e.data.aliases ?? []), ...(e.data.alsoKnownAs ?? [])].join(''),
       tags: [],
       summary: cut(e.data.intro),
-      href: `/cipai/${e.id}`,
+      href: `/cipai/${e.id}.html`,
     })),
   ];
 }

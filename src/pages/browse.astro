@@ -47,7 +47,7 @@ const facets = [
   <h1>分类浏览</h1>
   <p class="lead">
     当前精编层 <strong id="resultCount">{poems.length}</strong> 首。选一个方向开始逛，或叠加多个条件收窄。
-    想看意象、典故、词牌，去<a href="/lexicon">词条索引</a>；想按高一上到高三下顺着读，去<a href="/syllabus">教材顺序</a>。
+    想看意象、典故、词牌，去<a href="/lexicon.html">词条索引</a>；想按高一上到高三下顺着读，去<a href="/syllabus.html">教材顺序</a>。
   </p>
 
   <div class="filters">
@@ -58,7 +58,7 @@ const facets = [
           {f.values.map((v) => (
             <a
               class="chip"
-              href={`/browse?${f.key}=${encodeURIComponent(v.value)}`}
+              href={`/browse.html?${f.key}=${encodeURIComponent(v.value)}`}
               data-key={f.key}
               data-value={v.value}
             >
@@ -73,7 +73,7 @@ const facets = [
   <p class="active" id="activeStrip" hidden></p>
 
   <p class="empty" id="emptyAll" hidden>
-    这些条件组合下暂时没有精编内容。换一个组合试试，或去<a href="/search">检索</a>。
+    这些条件组合下暂时没有精编内容。换一个组合试试，或去<a href="/search.html">检索</a>。
   </p>
 
   {
@@ -83,7 +83,7 @@ const facets = [
         {[...tree.get(dy)!.entries()].map(([au, list]) => (
           <div class="branch" data-author={authorId(list[0])}>
             <h3>
-              <a href={`/poets/${authorId(list[0])}`}>{au}</a>
+              <a href={`/poets/${authorId(list[0])}.html`}>{au}</a>
               <span class="count">{list.length} 首</span>
             </h3>
             <ul>
@@ -97,7 +97,7 @@ const facets = [
                   data-cipai={p.data.cipai ?? ''}
                   data-syllabus={p.data.syllabus?.stage ?? ''}
                 >
-                  <a href={`/poems/${p.id}`}>{p.data.title}</a>
+                  <a href={`/poems/${p.id}.html`}>{p.data.title}</a>
                   <span class="meta">
                     {' '}{p.data.form}{p.data.cipai ? ` · ${cipaiName(p.data.cipai)}` : ''}{p.data.syllabus?.term ? ` · ${p.data.syllabus.term}` : p.data.syllabus?.required ? ' · 教材必背' : ''}
                   </span>
@@ -114,7 +114,7 @@ const facets = [
 
 <script>
   /**
-   * 静态站没有服务端：`/browse?dynasty=唐` 的查询串在构建时不存在。
+   * 静态站没有服务端：`/browse.html?dynasty=唐` 的查询串在构建时不存在。
    * 所以服务端渲染全部条目，浏览器读地址栏后再隐藏不匹配的。
    * 这样链接可分享、可后退，无脚本时也看得到全部。
    */
@@ -131,7 +131,7 @@ const facets = [
     const p = new URLSearchParams();
     for (const k of KEYS) if (s[k]) p.set(k, s[k]);
     const qs = p.toString();
-    return '/browse' + (qs ? '?' + qs : '');
+    return '/browse.html' + (qs ? '?' + qs : '');
   };
 
   /** 点已选中的胶囊＝取消它，所以 href 要预先算成取反后的地址 */
@@ -195,12 +195,12 @@ const facets = [
           strip.append(pill);
         }
         const clear = document.createElement('a');
-        clear.href = '/browse';
+        clear.href = '/browse.html';
         clear.textContent = '清除全部';
         clear.addEventListener('click', (ev) => {
           ev.preventDefault();
           for (const k of KEYS) state[k] = '';
-          history.pushState(null, '', '/browse');
+          history.pushState(null, '', '/browse.html');
           apply();
         });
         strip.append(clear);

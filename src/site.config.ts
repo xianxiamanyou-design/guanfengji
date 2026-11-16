@@ -39,11 +39,11 @@ export const site = {
  * 但默认必须是这些规范名，否则新用户不知道是干什么用的、不敢点。
  */
 export const navDefaults = [
-  { key: 'browse', label: '分类浏览', href: '/browse' },
-  { key: 'syllabus', label: '教材顺序', href: '/syllabus' },
-  { key: 'search', label: '检索', href: '/search' },
-  { key: 'write', label: '写诗', href: '/write' },
-  { key: 'collection', label: '我的诗集', href: '/collection' },
+  { key: 'browse', label: '分类浏览', href: '/browse.html' },
+  { key: 'syllabus', label: '教材顺序', href: '/syllabus.html' },
+  { key: 'search', label: '检索', href: '/search.html' },
+  { key: 'write', label: '写诗', href: '/write.html' },
+  { key: 'collection', label: '我的诗集', href: '/collection.html' },
 ] as const;
 
 export type NavKey = (typeof navDefaults)[number]['key'];

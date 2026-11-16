@@ -10,7 +10,7 @@ type Item = { id: string; name: string; href: string; summary: string; emotions:
 const imageryItems: Item[] = imagery.map((e) => ({
   id: e.id,
   name: e.data.name,
-  href: `/imagery/${e.id}`,
+  href: `/imagery/${e.id}.html`,
   summary: cut(e.data.literal),
   emotions: e.data.emotionTags ?? [],
   search: [e.data.name, ...(e.data.aliases ?? []), ...(e.data.emotionTags ?? []), ...((e.data as any).useTags ?? []), e.data.literal].join(''),
@@ -19,7 +19,7 @@ const imageryItems: Item[] = imagery.map((e) => ({
 const allusionItems: Item[] = allusions.map((e) => ({
   id: e.id,
   name: e.data.name,
-  href: `/allusions/${e.id}`,
+  href: `/allusions/${e.id}.html`,
   summary: cut(e.data.meaning),
   emotions: (e.data as any).emotionTags ?? [],
   search: [e.data.name, ...(e.data.variants ?? []), ...((e.data as any).emotionTags ?? []), ...((e.data as any).useTags ?? []), e.data.meaning].join(''),
@@ -28,7 +28,7 @@ const allusionItems: Item[] = allusions.map((e) => ({
 const cipaiItems: Item[] = cipai.map((e) => ({
   id: e.id,
   name: e.data.name,
-  href: `/cipai/${e.id}`,
+  href: `/cipai/${e.id}.html`,
   summary: cut(e.data.intro),
   emotions: [],
   search: [e.data.name, ...(e.data.aliases ?? []), ...(e.data.alsoKnownAs ?? []), e.data.intro].join(''),

@@ -34,3 +34,7 @@ miniprogram_npm/
 
 # Astro 构建缓存（每次 build 都会重新生成）
 .astro/
+
+# Qoder Sites 生成的站点描述文件（每次发布都重写，含 170KB 内嵌首页快照）
+# 站点地址与 projectId / siteId 记在 docs/上线交接.md，那份才是跨平台交接用的
+*.qoder.site

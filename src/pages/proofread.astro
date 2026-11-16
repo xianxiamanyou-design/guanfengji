@@ -58,10 +58,10 @@ const kindOfForm = (form: string) => (['文言', '古文'].includes(form) ? '文
 const draftEntries = [
   ...imagery
     .filter((e) => e.data.status === 'draft')
-    .map((e) => ({ key: `imagery:${e.id}`, kind: '意象', title: e.data.name, href: `/imagery/${e.id}`, meta: e.data.emotionTags.join('·'), evidence: e.data.evidence ?? [] })),
+    .map((e) => ({ key: `imagery:${e.id}`, kind: '意象', title: e.data.name, href: `/imagery/${e.id}.html`, meta: e.data.emotionTags.join('·'), evidence: e.data.evidence ?? [] })),
   ...allusions
     .filter((e) => e.data.status === 'draft')
-    .map((e) => ({ key: `allusion:${e.id}`, kind: '典故', title: e.data.name, href: `/allusions/${e.id}`, meta: e.data.source.book, evidence: e.data.evidence ?? [] })),
+    .map((e) => ({ key: `allusion:${e.id}`, kind: '典故', title: e.data.name, href: `/allusions/${e.id}.html`, meta: e.data.source.book, evidence: e.data.evidence ?? [] })),
 ];
 const draftTotal = draftPoems.length + draftEntries.length;
 
@@ -70,7 +70,7 @@ const payload = {
     key: `poem:${p.id}`,
     kind: kindOfForm(p.data.form),
     title: p.data.title,
-    href: `/poems/${p.id}`,
+    href: `/poems/${p.id}.html`,
     meta: `${(p.data.body || []).reduce((n: number, l: any) => n + (l.marks?.length ?? 0), 0)} 处标注`,
     evidence: p.data.evidence ?? [],
   })),

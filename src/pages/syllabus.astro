@@ -68,7 +68,7 @@ const poemDone = hs.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).l
         <ol class="poems">
           {g.list.map((p) => (
             <li>
-              <a class="title" href={`/poems/${p.id}`}>{p.data.title}</a>
+              <a class="title" href={`/poems/${p.id}.html`}>{p.data.title}</a>
               <span class="by">{p.data.dynasty} · {authorName(p)}</span>
               <span class="form">{p.data.form}</span>
               {p.data.status === 'proofread' ? (

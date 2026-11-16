@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://guanfengji.qoder.site',
-  // 内置浏览器 / 托管平台可能给目录地址补尾斜杠；never 会让 /browse/ 直接 404
+  site: 'https://guanfengji-fzlyo2i2g78.qoder.zone',
   trailingSlash: 'ignore',
-  build: { inlineStylesheets: 'auto' },
+  // Qoder Sites 禁用目录索引：/poems/x/ 会回退首页，所以一页输出一个 .html 文件，链接也指向它
+  build: { format: 'file', inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
 });

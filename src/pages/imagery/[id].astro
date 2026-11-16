@@ -22,7 +22,7 @@ const usedBy = backlinksFor('imagery', item.id, poems);
     {d.aliases.length > 0 && <p class="meta">又称 {d.aliases.join('、')}</p>}
     <div class="row">
       {d.emotionTags.map((t) => <span class="pill">{t}</span>)}
-      <a class="pill" href={`/write?imagery=${item.id}`}><span data-nav-key="write">写诗</span>时用这个意象</a>
+      <a class="pill" href={`/write.html?imagery=${item.id}`}><span data-nav-key="write">写诗</span>时用这个意象</a>
     </div>
 
     <section>
@@ -43,7 +43,7 @@ const usedBy = backlinksFor('imagery', item.id, poems);
           <ul class="examples">
             {d.examples.map((x) => (
               <li>
-                {x.poemId ? <a href={`/poems/${x.poemId}`}>{x.line}</a> : <span>{x.line}</span>}
+                {x.poemId ? <a href={`/poems/${x.poemId}.html`}>{x.line}</a> : <span>{x.line}</span>}
                 <span class="meta"> —— {x.poet}{x.poemTitle ? `《${x.poemTitle}》` : ''}</span>
                 {x.note && <p class="meta">{x.note}</p>}
               </li>
@@ -58,7 +58,7 @@ const usedBy = backlinksFor('imagery', item.id, poems);
       {
         usedBy.length > 0 ? (
           <div class="row">
-            {usedBy.map((p) => <a class="pill" href={`/poems/${p.id}`}>{p.data.title}</a>)}
+            {usedBy.map((p) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}
           </div>
         ) : <p class="meta">暂时没有标注记录。</p>
       }
