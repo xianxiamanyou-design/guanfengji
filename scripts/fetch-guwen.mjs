@@ -126,6 +126,9 @@ const ID_HINT = {
   lishanhuaigu: '骊山怀古',
   'minnong-2': '锄禾',
   minnong2: '锄禾',
+  jiangnan: '江南可采莲',
+  jiangpan: '黄师塔前',
+  xiangjianhuan: '无言独上',
 };
 
 async function get(url) {
@@ -168,8 +171,8 @@ function parseText(html) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#x27;/g, "'");
-  const variants = [...s.matchAll(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无|一作：)[^（）()]{0,40}[）)]/g)].map((x) => x[0]);
-  s = s.replace(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无)[^（）()]{0,40}[）)]/g, '');
+  const variants = [...s.matchAll(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无|通：|同：)[^（）()]{0,40}[）)]/g)].map((x) => x[0]);
+  s = s.replace(/[（(][^（）()]{0,40}(?:一作|部分教材|教材无|通：|同：)[^（）()]{0,40}[）)]/g, '');
   const lines = s
     .split(/\n|　{2,}/)
     .map((x) => x.replace(/[　\s]+/g, '').trim())

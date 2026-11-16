@@ -33,6 +33,8 @@ const authorKey = (n) => {
 /** 只留汉字与字母数字，去掉标点与空白，用于字数与内容比对 */
 const bare = (s) => String(s).replace(/[^\p{Script=Han}A-Za-z0-9]/gu, '');
 const sentences = (s) => String(s).split(/[。！？；]/).filter((x) => bare(x).length > 0);
+/** 第二源把校勘夹注夹在句尾（如「(那通：哪)」），不剔掉会凭空多出字数与句数 */
+const stripGloss = (s) => String(s).replace(/[（(][^）)]*(?:一作|通|同)[：:][^）)]*[）)]/g, '');
 
 const poems = fs.readdirSync(path.join(root, 'content/poems')).map((f) => {
   const raw = fs.readFileSync(path.join(root, 'content/poems', f), 'utf8');
@@ -49,6 +51,11 @@ const titleCount = new Map();
 for (const x of entries) titleCount.set(norm(x.title), (titleCount.get(norm(x.title)) ?? 0) + 1);
 
 function storedFor(it) {
+  // 课标附录的合集题名（《庄子》一则等）在清单里标了 aliasOf，正文落在别名指向的那一篇
+  for (const a of it.aliasOf ?? []) {
+    const p = poems.find((x) => x.id === a);
+    if (p) return p;
+  }
   const byId = poems.find((p) => p.id === it.id || p.id === ID_ALIAS[it.id]);
   if (byId) return byId;
   const t = norm(it.title);
@@ -84,14 +91,21 @@ for (const it of entries) {
   const gw = cacheFor(it);
   const A = p ? bare(storedLines(p).join('')) : '';
   const B = ds ? bare(dsLines(ds).join('')) : '';
-  const C = gw ? bare(gw.lines.join('')) : '';
+  const refLines = gw ? gw.lines.map(stripGloss) : ds ? dsLines(ds) : [];
+  const C = gw ? bare(refLines.join('')) : '';
   const ref = C || B;
   const refName = C ? '古诗文网' : '数据集';
   const excerpt = it.recite !== 'full' || /节选/.test(p?.d.title ?? '') || (p?.d.notes ?? []).some((n) => /节选/.test(n.text ?? ''));
   const flags = [];
   if (!p) flags.push('未入库');
   if (!ref) flags.push('缺第二源');
-  if (p && ref) {
+  // 站内正文整段落在参照里 = 组诗选篇、节选或参照带小序，都不是底本错
+  const partOfRef = Boolean(A && ref && ref.includes(A) && A !== ref);
+  // 既不包含也开头不同 = 第二源抓的是另一篇（同题不同篇），不是本站底本错
+  const wrongRef = Boolean(A && ref && !partOfRef && !A.includes(ref) && A.slice(0, 6) !== ref.slice(0, 6));
+  if (wrongRef) flags.push('第二源疑抓错篇');
+  else if (partOfRef) flags.push('站内为第二源之一段');
+  if (p && ref && !wrongRef && !partOfRef) {
     const dLen = A.length - ref.length;
     if (A === ref) {
       // 完全一致
@@ -100,7 +114,7 @@ for (const it of entries) {
     } else {
       if (Math.abs(dLen) > Math.max(4, ref.length * 0.02)) flags.push(`字数差 ${dLen > 0 ? '+' : ''}${dLen}（站内 ${A.length} / ${refName} ${ref.length}）`);
       const sa = sentences(storedLines(p).join(''));
-      const sr = sentences((gw ? gw.lines : dsLines(ds)).join(''));
+      const sr = sentences(refLines.join(''));
       if (sa.length !== sr.length && !excerpt) flags.push(`句数差 ${sa.length - sr.length}（站内 ${sa.length} / ${refName} ${sr.length}）`);
       if (bare(sa[0] ?? '').slice(0, 10) !== bare(sr[0] ?? '').slice(0, 10)) flags.push('首句异');
       if (!excerpt && bare(sa.at(-1) ?? '').slice(-10) !== bare(sr.at(-1) ?? '').slice(-10)) flags.push('尾句异');
@@ -113,13 +127,15 @@ for (const it of entries) {
     guwenTitle: gw?.fetchedTitle ?? null, guwenUrl: gw?.url ?? null, variants: gw?.variants ?? [],
     flags,
     storedHead: p ? sentences(storedLines(p).join(''))[0]?.slice(0, 24) ?? '' : '',
-    refHead: ref ? sentences((gw ? gw.lines : dsLines(ds)).join(''))[0]?.slice(0, 24) ?? '' : '',
+    refHead: ref ? sentences(refLines.join(''))[0]?.slice(0, 24) ?? '' : '',
     storedTail: p ? sentences(storedLines(p).join('')).at(-1)?.slice(-24) ?? '' : '',
-    refTail: ref ? sentences((gw ? gw.lines : dsLines(ds)).join('')).at(-1)?.slice(-24) ?? '' : '',
+    refTail: ref ? sentences(refLines.join('')).at(-1)?.slice(-24) ?? '' : '',
   });
 }
 
 const serious = rows.filter((r) => r.flags.some((f) => /字数差|句数差|首句异|尾句异/.test(f)));
+const wrongRefs = rows.filter((r) => r.flags.includes('第二源疑抓错篇'));
+const parts = rows.filter((r) => r.flags.includes('站内为第二源之一段'));
 const minor = rows.filter((r) => r.flags.some((f) => /细微异/.test(f)));
 const noSource = rows.filter((r) => r.flags.includes('缺第二源'));
 const notStored = rows.filter((r) => r.flags.includes('未入库'));
@@ -129,6 +145,9 @@ console.log(`【${stage}】清单 ${rows.length} 篇 · 已入库 ${rows.length 
 console.log(`需核定 ${serious.length} 篇（字数/句数/首尾句不一致）：`);
 for (const r of serious) console.log(`  - ${r.title}（${r.author}）${r.stored ?? r.id}：${r.flags.join('；')}\n      站内首「${r.storedHead}」尾「${r.storedTail}」\n      参照首「${r.refHead}」尾「${r.refTail}」`);
 console.log(`\n标点或异体字细微差异 ${minor.length} 篇：${minor.map((r) => r.title).join('、')}`);
+console.log(`站内为第二源之一段 ${parts.length} 篇（组诗选篇或节选，正常）：${parts.map((r) => r.title).join('、')}`);
+console.log(`第二源疑抓错篇 ${wrongRefs.length} 篇（须换源重核，不是本站底本错）：`);
+for (const r of wrongRefs) console.log(`  - ${r.title}（${r.author}）参照却是《${r.guwenTitle}》 ${r.guwenUrl}\n      站内首「${r.storedHead}」／参照首「${r.refHead}」`);
 console.log(`节选短于第二源 ${excerpts.length} 篇（正常）：${excerpts.map((r) => `${r.title}(${r.flags.find((f) => /节选短/.test(f))})`).join('、')}`);
 console.log(`缺第二源 ${noSource.length} 篇：${noSource.map((r) => `${r.title}(${r.author})`).join('、')}`);
 console.log(`未入库 ${notStored.length} 篇：${notStored.map((r) => r.title).join('、')}`);
