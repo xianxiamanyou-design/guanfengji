@@ -14,6 +14,8 @@
     "prosody:build": "node scripts/build-prosody.mjs",
     "prosody:test": "node scripts/prosody-selftest.mjs",
     "site:check": "node scripts/check-site.mjs",
+    "fonts:fetch": "mkdir -p .cache/fonts && cd .cache/fonts && npm pack @fontsource/lxgw-wenkai@5.3.0 @fontsource/noto-serif-sc@5.3.1 --silent && tar xzf fontsource-lxgw-wenkai-5.3.0.tgz && tar xzf fontsource-noto-serif-sc-5.3.1.tgz",
+    "fonts": "node scripts/build-fonts.mjs",
     "verify": "npm run content:check && npm run check && npm run build && npm run prosody:test && npm run site:check",
     "e2e": "node scripts/e2e.mjs"
   },
@@ -22,8 +24,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "cn-font-split": "^7.4.3",
     "js-yaml": "^5.5.0",
-    "typescript": "^5.9.2",
-    "playwright-core": "^1.64.1"
+    "playwright-core": "^1.64.1",
+    "typescript": "^5.9.2"
   }
 }
