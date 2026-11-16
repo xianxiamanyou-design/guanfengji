@@ -112,7 +112,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
     title.textContent = p.title;
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.textContent = ` ${p.dynasty} · ${p.author} · ${p.form}${p.status === 'draft' ? ' · 待校对' : ''}`;
+    meta.textContent = ` ${p.dynasty} · ${p.author} · ${p.form}${p.status === 'proofread' ? ' · 已校对' : ''}`;
     a.append(title, meta);
     const line = hitLine(p, raw);
     if (line) {

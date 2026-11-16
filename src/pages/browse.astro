@@ -101,7 +101,7 @@ const facets = [
                   <span class="meta">
                     {' '}{p.data.form}{p.data.cipai ? ` · ${cipaiName(p.data.cipai)}` : ''}{p.data.syllabus?.term ? ` · ${p.data.syllabus.term}` : p.data.syllabus?.required ? ' · 教材必背' : ''}
                   </span>
-                  {p.data.status === 'draft' && <span class="pill warn">待校对</span>}
+                  {p.data.status === 'proofread' && <span class="pill is-static">已校对</span>}
                 </li>
               ))}
             </ul>

@@ -86,7 +86,10 @@ const cssVars = `
         代码以 <strong>{site.license.code}</strong> 开放。{site.imageCredit}。
       </p>
       <p class="fine">
-        标注为「AI 初稿，待校对」的内容尚未经人工核对，请以每条后面的「依据」链接核对原文。
+        本站撰写的注释、译文与赏析多为 AI 初稿，尚未经人工逐字核对。每篇文末的「依据」区列出可核对的公版原文出处，请以原文为准。
+      </p>
+      <p class="fine">
+        <a href="/proofread">内容校对台</a> · <a href="/lexicon">词条索引</a>
       </p>
       {(site.icp.number || site.police.number) && (
         <p class="fine">
@@ -322,10 +325,6 @@ const cssVars = `
         margin: 0 0.3rem 0.3rem 0;
       }
       .pill:hover {
-        border-color: var(--seal-red);
-        color: var(--seal-red);
-      }
-      .pill[data-status='draft'] {
         border-color: var(--seal-red);
         color: var(--seal-red);
       }

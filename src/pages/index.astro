@@ -23,7 +23,7 @@ const facets = [
 ];
 const counts = {
   poems: poems.length,
-  longtail: '37 万+',
+  explained: poems.filter((p) => p.data.translation.length > 0 && p.data.appreciation.length > 0).length,
   poets: poets.length,
   imagery: imagery.length,
   allusions: allusions.length,
@@ -70,6 +70,19 @@ const counts = {
   </section>
 
   <section>
+    <h2>这个站为谁做的</h2>
+    <p class="lead">
+      给县里的中学生、给自学者、给辅导孩子却讲不清「典故」究竟是什么的家长。
+      教材里的诗词古文散在课本、教辅和付费应用里，注释常常只给结论不给出处，赏析互相转抄，读者无从判断哪一句可信。
+    </p>
+    <ul class="howto">
+      <li><strong>教材篇目一处收齐</strong>：高中、初中、小学该学的诗、词、曲与文言，按统编册次排好顺序，不只收诗词。</li>
+      <li><strong>每条讲解都能核</strong>：注释、译文、赏析后面附公版古籍原文链接，点得开、对得上，不必信本站一面之词。</li>
+      <li><strong>免费、不注册、不收个人信息</strong>：收藏与草稿只存在你自己的设备上，随时能导出。</li>
+    </ul>
+  </section>
+
+  <section>
     <h2>从哪儿进去</h2>
     <div class="facets">
       {facets.map((f) => (
@@ -93,13 +106,12 @@ const counts = {
   <section>
     <h2>现在有多少内容</h2>
     <p class="meta">
-      可检索原文 {counts.longtail} 首（长尾层，只有原文与作者）· 精编 {counts.poems} 首
-      （注释、译文、背景、意象、典故、赏析、依据齐全）· 作者页 {counts.poets} ·
+      诗文 {counts.poems} 篇（其中 {counts.explained} 篇已有本站撰写的注释、译文与赏析）· 作者页 {counts.poets} ·
       意象 {counts.imagery} · 典故 {counts.allusions} · 词牌 {counts.cipai}
     </p>
     <p class="note-box">
-      精编层按统编教材课标必背篇目优先（高中 40、初中 40、小学 75 首诗词曲），
-      其余名句随后逐步补上。长尾层暂时只有原文，页面会明确标注「整理中」，不会假装完成。
+      精编层按统编教材篇目推进，顺序是高中 → 初中 → 小学，诗词曲与文言一并收。
+      还没写讲解的篇目只有公版原文与依据，<a href="/syllabus">教材顺序</a>页会标「原文待补」，不会假装完成。
     </p>
   </section>
 

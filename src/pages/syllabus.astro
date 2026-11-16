@@ -71,9 +71,11 @@ const poemDone = hs.filter((p) => isPoemEntry(p.data.title) && marksOf(p) > 0).l
               <a class="title" href={`/poems/${p.id}`}>{p.data.title}</a>
               <span class="by">{p.data.dynasty} · {authorName(p)}</span>
               <span class="form">{p.data.form}</span>
-              {p.data.status === 'draft' && (
-                <span class="state">{marksOf(p) > 0 ? '待校对' : '原文待补'}</span>
-              )}
+              {p.data.status === 'proofread' ? (
+                <span class="state">已校对</span>
+              ) : marksOf(p) === 0 ? (
+                <span class="state">原文待补</span>
+              ) : null}
             </li>
           ))}
         </ol>
