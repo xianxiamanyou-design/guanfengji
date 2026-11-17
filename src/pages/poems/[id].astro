@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { site } from '../../site.config';
 import PoemBody from '../../components/PoemBody.astro';
 import { buildRegistry } from '../../lib/registry';
+import { textbookLabel, textbookHint } from '../../lib/textbook';
 
 export async function getStaticPaths() {
   const poems = await getCollection('poems');
@@ -60,7 +61,17 @@ const isProofread = d.status === 'proofread';
         {(d.themeTags ?? []).map((t) => <a class="pill" href={`/browse.html?theme=${encodeURIComponent(t)}`}>{t}</a>)}
         {d.syllabus?.required && <a class="pill" href="/syllabus.html">{`教材 · ${d.syllabus.term ?? d.syllabus.grade ?? `${d.syllabus.stage}必背`}`}</a>}
         {isProofread && <span class="pill is-static" data-status="proofread">已人工校对</span>}
+        {d.syllabus?.textbook && (
+          <a class="pill is-static textbook" href="/syllabus.html#textbook-diff" title={textbookHint(d.syllabus.textbook)}>
+            {textbookLabel(d.syllabus.textbook)}
+          </a>
+        )}
       </div>
+      {d.syllabus?.textbookNote && (
+        <p class="textbook-note">
+          <strong>{textbookLabel(d.syllabus?.textbook)}：</strong>{d.syllabus.textbookNote}
+        </p>
+      )}
       <div class="actions">
         <button type="button" class="pill" id="favBtn" data-fav={poem.id}>收藏本诗</button>
         <a class="pill" href={`/write.html?from=${poem.id}`}>用这里的意象写一首</a>
@@ -342,6 +353,24 @@ const isProofread = d.status === 'proofread';
     background: transparent;
     color: var(--ink-faint);
   }
+  .pill.textbook {
+    color: var(--seal-red);
+    border: 1px solid var(--seal-red);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+    margin-left: 0.4rem;
+  }
+  .pill.textbook:hover { background: var(--scrim); }
+  .textbook-note {
+    margin: 0.2rem 0 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--scrim);
+    border-left: 3px solid var(--seal-red);
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+  .textbook-note strong { color: var(--seal-red); font-weight: 600; }
   .actions {
     display: flex;
     flex-wrap: wrap;

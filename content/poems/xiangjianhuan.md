@@ -5,6 +5,8 @@ author: liyu
 form: 词
 themeTags: []
 syllabus:
+  textbook: 教材同名另一篇
+  textbookNote: "课标附录要求背诵的是李煜《相见欢·无言独上西楼》，即本页。统编教材八年级上册「课外古诗词诵读」所收《相见欢》是朱敦儒「金陵城上西楼」一首，与此同名而不同篇，背诵时不要混淆。"
   stage: 初中
   grade: 九年级上
   order: 9029

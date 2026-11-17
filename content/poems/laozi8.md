@@ -5,6 +5,8 @@ author: laozi
 form: 文言
 themeTags: []
 syllabus:
+  textbook: 教材只收一部分
+  textbookNote: "课标附录题作《〈老子〉八章》，统编选择性必修上册另成《〈老子〉四章》一课，选第十一、二十四、三十三、六十四章，与本页八章只有两章相同。本页依课标存八章，按课本背诵请以课本所选四章为准。详见页内「与教材选篇之别」。"
   stage: 高中
   term: 高二上
   order: 3021

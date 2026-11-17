@@ -5,6 +5,8 @@ author: beichaominge
 form: 乐府
 themeTags: []
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "课标附录题作《木兰辞》，统编教材题作《木兰诗》，收在七年级下册，是同一篇，文字无异。"
   stage: 初中
   grade: 七年级下
   order: 7516

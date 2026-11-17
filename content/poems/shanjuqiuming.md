@@ -5,6 +5,8 @@ author: wangwei
 form: 诗
 themeTags: [山水, 秋日, 隐逸, 雨后]
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "统编小学教材收在五年级上册《古诗词三首》一课中，与《枫桥夜泊》《长相思》合为一课。高中课标附录另列为背诵篇目，而高中教材未单列。正文只存一份，两个学段共用。"
   also:
     - stage: 高中
       term: 高三下

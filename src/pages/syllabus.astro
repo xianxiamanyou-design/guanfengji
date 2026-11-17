@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
 import { syllabusSlots } from '../lib/syllabus';
+import { textbookLabel, textbookHint } from '../lib/textbook';
 import syllabus from '../../data/教材必背清单.json';
 
 const { poems, poets } = await buildRegistry();
@@ -70,6 +71,16 @@ const poemDone = hsPoems.filter((p) => isPoemEntry(p.data.title) && marksOf(p) >
 const listedTotal = stages.reduce((n, s) => n + s.listed, 0);
 const storeTotal = stages.reduce((n, s) => n + s.total, 0);
 const explainTotal = stages.reduce((n, s) => n + s.explained, 0);
+
+const DIFF_ORDER = ['教材未单列', '教材只收一部分', '教材同名另一篇', '教材另课收录', '教材未见'] as const;
+const diffGroups = DIFF_ORDER.map((code) => ({
+  code,
+  label: textbookLabel(code),
+  hint: textbookHint(code),
+  list: poems
+    .filter((p) => p.data.syllabus?.textbook === code)
+    .sort((a, b) => (a.data.syllabus?.order ?? 9999) - (b.data.syllabus?.order ?? 9999)),
+})).filter((g) => g.list.length > 0);
 ---
 
 <Layout title="教材顺序" description="统编语文教材必背篇目，按高中、初中、小学的册次与年级排列">
@@ -121,6 +132,9 @@ const explainTotal = stages.reduce((n, s) => n + s.explained, 0);
                   <a class="title" href={`/poems/${p.id}.html`}>{p.data.title}</a>
                   <span class="by">{p.data.dynasty} · {authorName(p)}</span>
                   <span class="form">{p.data.form}</span>
+                  {p.data.syllabus?.textbook && (
+                    <span class="state diff" title={textbookHint(p.data.syllabus.textbook)}>{textbookLabel(p.data.syllabus.textbook)}</span>
+                  )}
                   {p.data.status === 'proofread' ? (
                     <span class="state ok">已校对</span>
                   ) : !hasExplain(p) ? (
@@ -134,6 +148,34 @@ const explainTotal = stages.reduce((n, s) => n + s.explained, 0);
       </section>
     ))
   }
+
+  <section class="stage" id="textbook-diff">
+    <div class="stage-head">
+      <h2>教材与课标不一致的篇目</h2>
+      <span class="meta">{diffGroups.reduce((n, g) => n + g.list.length, 0)} 篇</span>
+    </div>
+    <p class="meta">
+      课标附录的「古诗文背诵推荐篇目」与统编教材实际收录并不完全重合：有的篇目课标要求背、教材却没单列；有的教材收了但课名或册次不同；还有的教材所收是同名另一篇。
+      下面按五类列出，每篇页内也都有同样标识与说明。其余篇目教材与课标一致，不加标识。
+    </p>
+    {diffGroups.map((g) => (
+      <section class="term">
+        <div class="term-head">
+          <h3>{g.label}</h3>
+          <span class="meta">{g.list.length} 篇 · {g.hint}</span>
+        </div>
+        <ol class="poems">
+          {g.list.map((p) => (
+            <li>
+              <a class="title" href={`/poems/${p.id}.html`}>{p.data.title}</a>
+              <span class="by">{p.data.dynasty} · {authorName(p)}</span>
+              <span class="form">{syllabusSlots(p.data.syllabus).map((s) => s.term ?? s.grade ?? s.stage).join(' / ')}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </section>
 
   <p class="meta source">
     高中册次取自统编人教版高中语文教材目录（数据集记录了多数篇目的册次），数据集未收的 13 篇按教材实际所在册次补入，选修册统一归到高三下。
@@ -281,6 +323,15 @@ const explainTotal = stages.reduce((n, s) => n + s.explained, 0);
   }
   .poems .state.ok {
     color: var(--ink-faint);
+  }
+  .poems .state.diff {
+    border: 1px solid var(--seal-red);
+    border-radius: 999px;
+    padding: 0 0.45rem;
+    white-space: nowrap;
+  }
+  .poems .state.diff + .state.ok {
+    margin-left: 0.5rem;
   }
   .source {
     margin-top: 1.6rem;
