@@ -5,6 +5,8 @@ author: wangzihuan
 form: 诗
 themeTags: []
 syllabus:
+  textbook: 教材同名另一篇
+  textbookNote: "课标附录要求背诵的是王之涣《凉州词·黄河远上白云间》，即本页。统编教材四年级上册所收《凉州词》是王翰「葡萄美酒夜光杯」一首，同名而不同篇，本站另立一页。"
   stage: 小学
   grade: 五年级下
   order: 5568

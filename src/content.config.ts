@@ -61,6 +61,10 @@ const poems = defineCollection({
         order: z.number().optional(),
         required: z.boolean().default(false),
         gaokaoNo: z.number().int().optional(),
+        /** 课标必背清单与统编教材实际收录的差异。不写＝教材收录，页面不加标识。
+         *  由 scripts/mark-textbook.mjs 依清单写入，改口径后重跑。 */
+        textbook: z.enum(['教材未单列', '教材另课收录', '教材同名另一篇', '教材只收一部分', '教材未见']).optional(),
+        textbookNote: z.string().optional(),
         /** 同一篇正文被两个学段同时收录（山居秋暝小学五上 + 高中课标、朝天子·咏喇叭初中九下 + 高中课标）。
          *  正文只存一份，另立的学段记在这里，教材顺序页与教材筛选都要认。 */
         also: z

@@ -5,6 +5,8 @@ author: liukezhuang
 form: 词
 themeTags: []
 syllabus:
+  textbook: 教材未单列
+  textbookNote: "本篇列入《普通高中语文课程标准》附录的古诗文背诵推荐篇目，但统编高中语文教材未把它单列为课文。本站按课标收录，供背诵与检索；读者所用课本若无此篇，不必按课文要求学习。"
   stage: 高中
   term: 高三上
   order: 5037
@@ -15,6 +17,12 @@ source:
   dataset: diuci/k12-chinese-poetry（公版古籍文本）
   url: https://github.com/diuci/k12-chinese-poetry/blob/content-v2/poems/%E9%AB%98%E4%B8%AD/%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE%E4%B8%8B%E5%86%8C/%E8%B4%BA%E6%96%B0%E9%83%8E.md
 body:
+  - text: 实之三和有忧边之语，走笔答之。
+    gloss: 王实之第三次与我唱和的词里有忧念边防的话，我提笔疾书答复他。
+    marks:
+      - { on: 实之, type: gloss, note: 王迈的字。王迈号臞轩，莆田人，与刘克庄同乡，力主抗金 }
+      - { on: 三和, type: gloss, note: 第三次唱和。和，依他人词韵作词酬答，音 hè }
+      - { on: 走笔, type: gloss, note: 挥笔疾书，谓不假思索 }
   - text: 国脉微如缕。问长缨何时入手，缚将戎主？未必人间无好汉，谁与宽些尺度？试看取当年韩五。岂有谷城公付授，也不干曾遇骊山母。谈笑起，两河路。
     gloss: 国家命脉细得像一根线。试问缚敌的长缨何时到手，把敌酋捆来？人间未必没有好汉，只是谁肯把用人的尺子放宽些？请看当年的韩世忠：他何曾得黄石公传授兵书，也不曾遇骊山老母，照样谈笑间收复两河。
     marks:
@@ -30,6 +38,8 @@ body:
       - { on: 投笔, type: allusion, ref: toubi-congrong, note: 用班超投笔从戎事，见站内「投笔从戎」典故条目 }
       - { on: 题柱, type: gloss, note: 司马相如过升仙桥，题柱言不乘驷马高车不过此桥；后指求取功名 }
 notes:
+  - term: 版本与节选范围
+    text: 课标背诵篇目题作《贺新郎·国脉微如缕》，词前小序「实之三和有忧边之语，走笔答之」十三字课本一并收录。本站原先漏收小序，现已补入正文首段并加标注。小序点明这是答王迈（字实之）第三次唱和之作，「忧边」二字是全词议论的由来。本篇为课标要求背诵而统编教材未单列，页内已另行标注。
   - { term: 题解, text: 《贺新郎》又名《金缕曲》《乳燕飞》。小序「实之三和有忧边之语，走笔答之」，是答友人王迈之作。 }
   - { term: 版本, text: 教材题作《贺新郎·国脉微如缕》，词集径以小序为题；选本断句亦异，如「问长缨、何时入手」，文字本身相同。 }
   - { term: 用典, text: 上片用韩世忠、黄石公、骊山老母，下片用苻坚投鞭、张巡许远、班超投笔、司马相如题柱，连用数典而都为议论服务。 }
@@ -51,6 +61,9 @@ appreciation:
   - angle: 典故的分量
     text: 谷城公与骊山母都是「得异人传授」的传说，作者偏说韩世忠两样都没有，照样能战。用典在这里不是掉书袋，而是拆掉人才出自名门的借口。
 evidence:
+  - label: 贺新郎·国脉微如缕 · 教材本（古诗文网）
+    url: https://www.gushiwen.cn/shiwenv_e87b0ed8c31c.aspx
+    note: 第二底本，课本节选范围以此为准。本站正文已与该本逐句核对一致。
   - label: diuci/k12-chinese-poetry（公版古籍文本）
     url: https://github.com/diuci/k12-chinese-poetry/blob/content-v2/poems/%E9%AB%98%E4%B8%AD/%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE%E4%B8%8B%E5%86%8C/%E8%B4%BA%E6%96%B0%E9%83%8E.md
     note: 可核对本篇原文；本站只取原文，不用其注释与赏析。

@@ -5,6 +5,8 @@ author: wangwei
 form: 诗
 themeTags: []
 syllabus:
+  textbook: 教材未见
+  textbookNote: "本篇按课标附收录入。统编小学教材目录中未查到这一课，可能见于旧版教材或地方教材。读者以所用课本为准，本站如实标明未查到，不假装它是统编课文。"
   stage: 小学
   grade: 一年级下
   order: 1511

@@ -5,6 +5,8 @@ author: gongzizhen
 form: 诗
 themeTags: []
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "统编教材收在五年级上册《古诗三首》一课中，与《示儿》《题临安邸》合为一课，未单列课名。龚自珍《己亥杂诗》共三百一十五首，本篇是「九州生气恃风雷」一首；教材七年级下册另收「浩荡离愁白日斜」一首，本站另立一页。"
   stage: 小学
   grade: 五年级上
   order: 5071

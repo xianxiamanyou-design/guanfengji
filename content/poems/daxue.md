@@ -5,6 +5,8 @@ author: yiming
 form: 文言
 themeTags: []
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "课标附录题作《大学》，统编教材题作《大学之道》，收在选择性必修上册，节选「大学之道」至「天下平」一段。本页正文即此段，与教材一致。"
   stage: 高中
   term: 高二上
   order: 3023

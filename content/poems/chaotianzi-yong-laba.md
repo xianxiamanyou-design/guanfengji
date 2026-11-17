@@ -5,6 +5,8 @@ author: wangpan
 form: 曲
 themeTags: [讽喻, 宦官, 咏物, 民生]
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "统编初中教材收在九年级下册「课外古诗词诵读」中。高中课标附录另列为背诵篇目，而高中教材未单列。正文只存一份，两个学段共用。"
   also:
     - stage: 初中
       grade: 九年级下

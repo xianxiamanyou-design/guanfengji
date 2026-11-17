@@ -5,6 +5,8 @@ author: wangshifu
 form: 曲
 themeTags: []
 syllabus:
+  textbook: 教材未单列
+  textbookNote: "本篇列入《普通高中语文课程标准》附录的古诗文背诵推荐篇目，但统编高中语文教材未把它单列为课文。本站按课标收录，供背诵与检索；读者所用课本若无此篇，不必按课文要求学习。"
   stage: 高中
   term: 高三上
   order: 5039

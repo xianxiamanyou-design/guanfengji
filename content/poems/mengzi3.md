@@ -5,6 +5,8 @@ author: mengzi
 form: 文言
 themeTags: []
 syllabus:
+  textbook: 教材另课收录
+  textbookNote: "课标附录合题作《〈孟子〉三则》，统编教材分课收录：《鱼我所欲也》在九年级下册，《富贵不能淫》《生于忧患，死于安乐》在八年级上册《〈孟子〉三则》一课。本页按课标口径合为一页，三则正文与教材一致。"
   stage: 初中
   grade: 九年级下
   order: 9590

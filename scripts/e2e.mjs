@@ -75,7 +75,7 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   assert.match(syllabus, /共 85 篇/);
   // 讲解篇数每批都会长，写死数字会让验收脚本每批都得改
   assert.ok(Number(syllabus.match(/已补注释 (\d+) 篇/)?.[1] ?? 0) >= 40, '高中已补注释篇数异常');
-  assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['高中', '初中', '小学']);
+  assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['高中', '初中', '小学', '教材与课标不一致的篇目']);
   assert.deepEqual((await page.locator('main h3').allInnerTexts()).slice(0, 6), ['高一上', '高一下', '高二上', '高二下', '高三上', '高三下']);
   assert.ok((await page.locator('#初中 .poems a.title').count()) > 0);
   assert.ok((await page.locator('#小学 .poems a.title').count()) > 0);
@@ -128,6 +128,58 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   }
   await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   await shot(page, '07-mobile-syllabus');
+});
+
+// 1b. 课本节选范围补齐 + 教材收录差异标识
+await runBlock('课本节选范围 / 教材收录标识', async (page) => {
+  const text = () => page.evaluate(() => document.body.innerText);
+
+  await page.goto(BASE + '/poems/lisao.html', { waitUntil: 'networkidle' });
+  let t = await text();
+  assert.ok(t.includes('帝高阳之苗裔兮，朕皇考曰伯庸'), '离骚须从开篇起');
+  assert.ok(t.includes('版本与节选范围'), '离骚须写明新旧教材节选范围之别');
+  assert.ok(t.includes('教材另课收录'), '离骚须标教材另课收录');
+  await shot(page, '08-lisao-full');
+
+  await page.goto(BASE + '/poems/pipaxing.html', { waitUntil: 'networkidle' });
+  t = await text();
+  assert.ok(t.includes('元和十年，予左迁九江郡司马'), '琵琶行须收诗前小序');
+  assert.ok(t.includes('命曰《琵琶行》'), '琵琶行小序须完整');
+
+  await page.goto(BASE + '/poems/guancanghai.html', { waitUntil: 'networkidle' });
+  assert.ok((await text()).includes('幸甚至哉，歌以咏志'), '观沧海须收合乐套语');
+
+  await page.goto(BASE + '/poems/huanxisha-qishui.html', { waitUntil: 'networkidle' });
+  assert.ok((await text()).includes('游蕲水清泉寺，寺临兰溪，溪水西流'), '浣溪沙须收词前小序');
+
+  await page.goto(BASE + '/poems/tengwanggexu.html', { waitUntil: 'networkidle' });
+  t = await text();
+  assert.ok(t.includes('课标必背 · 教材未单列'), '滕王阁序须标课标必背而教材未单列');
+  assert.ok(t.includes('统编高中语文教材未把它单列为课文'), '须给出可读的原因说明');
+  await shot(page, '09-textbook-badge');
+
+  await page.goto(BASE + '/poems/xiangjianhuan.html', { waitUntil: 'networkidle' });
+  t = await text();
+  assert.ok(t.includes('教材所收为同名另一篇'), '相见欢须标同名另一篇');
+  assert.ok(t.includes('朱敦儒'), '须点明教材所收是朱敦儒那首');
+
+  await page.goto(BASE + '/poems/jingyesi.html', { waitUntil: 'networkidle' });
+  assert.ok(!(await page.$('.pill.textbook')), '教材与课标一致的篇目不加标识');
+
+  await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
+  assert.ok(await page.$('#textbook-diff'), '教材顺序页须有差异汇总节');
+  const groups = await page.$$eval('#textbook-diff .term', (ns) => ns.length);
+  assert.strictEqual(groups, 5, '差异汇总须分五类');
+  const n = await page.$$eval('#textbook-diff .poems li', (ns) => ns.length);
+  assert.strictEqual(n, 27, '差异汇总共 27 篇');
+  await page.evaluate(() => document.querySelector('#textbook-diff').scrollIntoView());
+  await shot(page, '10-textbook-diff');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const p of ['/poems/lisao.html', '/poems/tengwanggexu.html', '/syllabus.html']) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    await noOverflow(page, p + '（375px）');
+  }
 });
 
 // 2. 设置、深链、校对、离线、键盘
