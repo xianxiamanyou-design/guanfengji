@@ -164,7 +164,7 @@ for (const p of collections.poems) {
 
   const cn = [d.background ?? '', ...(d.translation ?? []), ...(d.appreciation ?? []).map((a) => a.text ?? ''), ...(d.notes ?? []).map((n) => n.text ?? ''), ...d.body.flatMap((l) => [l.gloss ?? '', ...(l.marks ?? []).map((m) => m.note ?? '')])].join(' ');
   const leaks = cn.match(/[A-Za-z]{4,}/g) ?? [];
-  if (leaks.length) warn(p.file, `中文正文里疑似混入英文：${[...new Set(leaks)].join(', ')}`);
+  if (leaks.length) fail(p.file, `中文正文里混入英文：${[...new Set(leaks)].join(', ')}`);
   console.log(`  ${p.file}：${d.body.length} 句，${marks} 处标注（含 ${tongjia} 处通假），状态 ${d.status}`);
 }
 
