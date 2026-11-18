@@ -8,10 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { checkWorkshop } from './workshop-e2e.mjs';
 
 const PORT = 4401;
 const BASE = `http://localhost:${PORT}`;
-const OUT = path.join('docs', 'verify', new Date().toISOString().slice(0, 10));
+const OUT = path.join('docs', 'verify', new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date()));
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!fs.existsSync(CHROME)) {
   console.error('✗ 找不到 Google Chrome，无法做浏览器验收。');
@@ -297,6 +298,8 @@ await runBlock(
   },
   { allowNotFound: true },
 );
+
+await checkWorkshop({ BASE, runBlock, shot, noOverflow });
 
 await browser.close();
 preview.kill('SIGTERM');

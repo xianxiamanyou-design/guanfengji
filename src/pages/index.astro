@@ -38,8 +38,15 @@ const counts = {
 
   <section class="hero fade-in">
     <h1 class="wordmark">{site.name}</h1>
-    <p class="epigraph">观风知俗，读诗知人。</p>
-    <p class="epigraph-sub">一处注释，可核原文；一个意象，能通千年。</p>
+    <p class="epigraph">读古人的诗，写自己的生活。</p>
+    <p class="epigraph-sub">从一件真事起笔，让两句诗留下你的心意。</p>
+
+    <a class="practice-entry" href="/write.html?scene=farewell#writingJourney">
+      <span class="practice-label">这次，写一场送别</span>
+      <strong>给远行的朋友，写几句 <span aria-hidden="true">→</span></strong>
+      <span class="practice-desc">记住一个细节，借古人一种写法，再慢慢改成自己的句子。</span>
+      <span class="practice-process">记真事 → 找写法 → 留初稿 → 慢慢改</span>
+    </a>
 
     <form class="searchbar" action="/search.html" method="get" role="search">
       <label for="q">检索诗词</label>
@@ -72,14 +79,14 @@ const counts = {
   </section>
 
   <section>
-    <h2>这个站为谁做的</h2>
+    <h2>从读懂一句，到写下自己的句子</h2>
     <p class="lead">
-      给县里的中学生、给自学者、给辅导孩子却讲不清「典故」究竟是什么的家长。
-      教材里的诗词古文散在课本、教辅和付费应用里，注释常常只给结论不给出处，赏析互相转抄，读者无从判断哪一句可信。
+      给喜欢古诗、也想亲手写几句的人。可以查诗、看意象与典故，也可以带着一件自己的小事来起笔。
+      不急着合格律，先把想说的话留住。
     </p>
     <ul class="howto">
-      <li><strong>教材篇目一处收齐</strong>：高中、初中、小学该学的诗、词、曲与文言，按统编册次排好顺序，不只收诗词。</li>
-      <li><strong>每条讲解都能核</strong>：注释、译文、赏析后面附公版古籍原文链接，点得开、对得上，不必信本站一面之词。</li>
+      <li><strong>从真事找写法</strong>：送别练习从你的细节出发，用古诗里的动作、景物和转折作参考，正文由你自己写。</li>
+      <li><strong>留下每次选择</strong>：留初稿，记下修改缘由，比较前后两稿；意象、典故与原诗有出处入口。</li>
       <li><strong>免费、不注册、不收个人信息</strong>：收藏与草稿只存在你自己的设备上，随时能导出。</li>
     </ul>
   </section>
@@ -101,7 +108,7 @@ const counts = {
     <ul class="howto">
       <li>读诗时，作者、意象、典故、词牌都能点，一处能跳十处；每处都附古籍原文，可核对。</li>
       <li>写诗时，说一个情感方向，它递上意象与典故；押不上韵，它给可换的字。</li>
-      <li>你写的东西存在这台设备上，随时能导出，也可以生成一个只发给朋友的链接。</li>
+      <li>你写的东西与修改过程存在这台设备上，可以导出备份，也可以生成诗笺发给朋友。</li>
     </ul>
   </section>
 
@@ -189,6 +196,13 @@ const counts = {
 </script>
 
 <style>
+  .practice-entry { display:flex; flex-direction:column; gap:.7rem; padding:1.4rem 1.5rem; margin:1.8rem 0; border:1px solid var(--rule); border-left:3px solid var(--seal-red); background:var(--scrim); color:var(--ink); text-decoration:none; }
+  .practice-entry:hover { border-color:var(--seal-red); }
+  .practice-label { font-size:.8rem; color:var(--seal-red); letter-spacing:.12em; }
+  .practice-entry strong { font-family:'Noto Serif SC',serif; font-size:clamp(1.1rem,3vw,1.45rem); font-weight:500; }
+  .practice-entry strong span { float:right; margin-left:.5rem; }
+  .practice-desc { color:var(--ink-soft); font-size:.9rem; }
+  .practice-process { font-size:.78rem; color:var(--ink-soft); padding-top:.6rem; border-top:1px solid var(--rule); }
   .hero {
     margin-bottom: 2.6rem;
   }

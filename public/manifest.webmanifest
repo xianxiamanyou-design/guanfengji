@@ -1,7 +1,7 @@
 {
   "name": "观风集 · 中国古典诗词知识库",
   "short_name": "观风集",
-  "description": "读一首诗，顺藤摸瓜走十跳；写一首诗，随手得到意象、典故与韵脚的帮忙。",
+  "description": "读古人的诗，写自己的生活。从真实送别起笔，留下初稿，借意象、典故和韵脚慢慢推敲。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f6f1e4",
