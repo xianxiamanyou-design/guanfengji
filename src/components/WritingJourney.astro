@@ -1,0 +1,101 @@
+---
+import { farewellRoutes } from '../data/farewell';
+import { buildRegistry } from '../lib/registry';
+const { poems } = await buildRegistry();
+for (const route of farewellRoutes) {
+  const poem = poems.find((p) => p.id === route.poemId);
+  if (!poem || !poem.data.body.some((line) => line.text.includes(route.quote))) {
+    throw new Error(`送别练习的引句与原诗不一致：${route.poemId}`);
+  }
+}
+---
+
+<section class="journey" id="writingJourney" aria-labelledby="journeyTitle">
+  <div class="journey-heading">
+    <div><p class="kicker">从一件真事开始</p><h2 id="journeyTitle">给远行的朋友，写几句</h2></div>
+    <button type="button" id="toggleJourney" class="journey-link" aria-expanded="true" aria-controls="journeyGuide">收起引导</button>
+  </div>
+  <p id="journeySummary" class="journey-summary" hidden></p>
+  <div id="journeyGuide">
+    <ol class="journey-steps" aria-label="写作步骤">
+      <li data-journey-step="1" aria-current="step">一 · 记下真事</li>
+      <li data-journey-step="2">二 · 借古人一种写法</li>
+      <li data-journey-step="3">三 · 写自己的句子</li>
+    </ol>
+    <form id="journeyForm">
+      <div id="journeyStep1">
+        <div class="journey-fields">
+          <label for="journeyPerson">送给谁<input id="journeyPerson" maxlength="80" placeholder="如：即将去外地工作的朋友" /></label>
+          <label for="journeyTone">希望是什么语气<select id="journeyTone"><option>温和</option><option>开阔</option><option>略带惆怅</option></select></label>
+        </div>
+        <label for="journeyDetail">一个只有你记得的细节 <span>必填</span></label>
+        <textarea id="journeyDetail" rows="2" maxlength="500" required placeholder="如：送到车站时，他又把那本借来的书塞回我手里。"></textarea>
+        <label for="journeyIntention">最想说什么</label>
+        <input id="journeyIntention" maxlength="500" placeholder="如：舍不得，也希望他在新地方过得好" />
+        <p class="journey-help">先记事实和心意，不需要写得像诗。下面只帮你找写法，句子由你来写。</p>
+        <button class="journey-primary" type="submit">看看可以怎样起笔 →</button>
+      </div>
+      <div id="journeyStep2" hidden>
+        <p class="journey-help">选一种想试的写法。引句来自原诗，下面的写作提示由本站借助 AI 编写，供你参考。</p>
+        <div class="route-options">
+          {farewellRoutes.map((route) => (
+            <article class="route-option">
+              <label class="route-label"><input type="radio" name="journeyRoute" value={route.id} /><span class="route-word" aria-hidden="true">{route.word}</span><strong>{route.title}</strong></label>
+              <blockquote>{route.quote}<cite>—— {route.author}《{route.poemTitle}》</cite></blockquote>
+              <p>{route.reading}</p>
+              <p class="route-caution">留意：{route.caution}</p>
+              <a href={`/poems/${route.poemId}.html#evidence`} target="_blank" rel="noopener noreferrer">读原诗、核对出处 ↗</a>
+            </article>
+          ))}
+        </div>
+        <p class="journey-help" id="routeStatus" role="status">选一条路线，再去写自己的句子。</p>
+        <div class="journey-actions"><button type="button" id="journeyBack" class="journey-link">← 回去补充细节</button><button type="button" id="journeyStart" class="journey-primary">用这个方法，开始写 →</button></div>
+      </div>
+    </form>
+    <div id="journeyStep3" hidden>
+      <p id="journeyPrompt" class="writing-prompt"></p>
+      <p class="journey-help">先写两句或四句都可以，不必急着押韵。写到自己满意时，点「留下初稿」，再慢慢推敲。</p>
+      <button type="button" id="journeyContinue" class="journey-primary">去写我的句子 ↓</button>
+      <button type="button" id="journeyChangeRoute" class="journey-link">换一种起笔方法</button>
+    </div>
+  </div>
+  <p class="journey-feedback" id="journeyStatus" role="status" aria-live="polite"></p>
+</section>
+
+<style>
+  .journey { margin: 1.8rem 0; padding: clamp(1rem, 3vw, 1.7rem); background: var(--scrim); border: 1px solid var(--rule); border-top: 3px solid var(--seal-red); scroll-margin-top:7rem; }
+  #journeyStep2 { scroll-margin-top:7rem; }
+  .journey-heading { display:flex; justify-content:space-between; align-items:start; gap:1rem; }
+  .journey .kicker { margin:0 0 .5rem; color:var(--seal-red); }
+  .journey h2 { margin:0; font-family:'Noto Serif SC',serif; font-size:clamp(1.2rem, 3vw, 1.65rem); font-weight:500; }
+  .journey-summary { margin:.9rem 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .journey-steps { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; padding:0 0 .8rem; margin:1.4rem 0; list-style:none; border-bottom:1px solid var(--rule); font-size:.82rem; color:var(--ink-soft); }
+  .journey-steps [aria-current] { color:var(--seal-red); font-weight:700; }
+  .journey-fields { display:grid; grid-template-columns:2fr 1fr; gap:1rem; }
+  .journey label { display:block; font-size:.9rem; margin:.8rem 0 .3rem; }
+  .journey label > span:not(.route-word) { color:var(--ink-soft); font-size:.75rem; margin-left:.4rem; }
+  .journey input:not([type=radio]), .journey textarea, .journey select { display:block; box-sizing:border-box; width:100%; margin:.4rem 0 .8rem; padding:.65rem .75rem; border:1px solid var(--rule); background:rgba(255,255,255,.6); font:inherit; color:var(--ink); border-radius:0; }
+  .journey textarea { resize:vertical; }
+  .journey-help, .route-caution { color:var(--ink-soft); font-size:.86rem; line-height:1.8; }
+  .journey-primary, .journey-link { font:inherit; cursor:pointer; min-height:44px; }
+  .journey-primary { padding:.65rem 1rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); }
+  .journey-primary:hover { background:var(--seal-red); border-color:var(--seal-red); }
+  .journey-link { padding:.3rem .1rem; border:0; background:transparent; color:var(--ink-soft); text-decoration:underline; text-underline-offset:4px; font-size:.85rem; }
+  .journey-link:hover { color:var(--seal-red); }
+  .journey-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .route-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+  .route-option { padding:1rem; border:1px solid var(--rule); }
+  .route-option:has(input:checked) { border-color:var(--seal-red); background:rgba(168,60,44,.04); }
+  .journey .route-label { display:flex; align-items:center; gap:.7rem; margin:0; cursor:pointer; }
+  .route-label input { width:1.1rem; height:1.1rem; accent-color:var(--seal-red); }
+  .route-word { font-family:'Noto Serif SC',serif; font-size:1.6rem; color:var(--seal-red); }
+  blockquote { margin:1rem 0; padding-left:.9rem; border-left:2px solid var(--accent); font-family:'Noto Serif SC',serif; }
+  cite { display:block; margin-top:.4rem; font:normal .78rem 'LXGW WenKai',serif; color:var(--ink-soft); }
+  .route-option p { font-size:.88rem; margin:.6rem 0; }
+  .route-option a { font-size:.8rem; }
+  .writing-prompt { padding:1rem; border-left:2px solid var(--seal-red); background:rgba(255,255,255,.4); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .journey-feedback { margin:.7rem 0 0; font-size:.86rem; color:var(--ink-soft); }
+  @media(max-width:62rem) { .route-options { grid-template-columns:1fr; } }
+  @media(max-width:35rem) { .journey-fields{grid-template-columns:1fr;gap:0} .journey-heading{display:block} .journey-heading button{margin-top:.5rem} }
+  :global(.writing-focus) .journey { display:none; }
+</style>
