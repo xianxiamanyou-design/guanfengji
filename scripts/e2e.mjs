@@ -298,16 +298,25 @@ await runBlock(
   { allowNotFound: true },
 );
 
-// 4. 界面改进：分类主题 8 大类折叠 + 意象典故分家 + write.ts 深链覆盖 bug 修复 + 375px 无溢出
-await runBlock('分类主题折叠 / 意象典故分家 / 写诗双深链不互相覆盖 / 375px', async (page) => {
+// 4. 界面改进：分类主题 8 大类折叠 + 作者 6 时期折叠与快筛 + 朝代时间序 + 意象典故分家 + write.ts 深链覆盖 bug 修复 + 375px 无溢出
+await runBlock('分类主题折叠 / 作者分组快筛 / 意象典故分家 / 写诗双深链不互相覆盖 / 375px', async (page) => {
   await page.goto(BASE + '/browse.html', { waitUntil: 'networkidle' });
-  const groupCount = await page.locator('details.theme-group').count();
+  const groupCount = await page.locator('details.theme-group[data-theme-group]').count();
   assert.equal(groupCount, 8, `应为 8 个主题大类，实际 ${groupCount}`);
-  assert.equal(await page.locator('details.theme-group[open]').count(), 0, '默认应全部折叠');
+  const authorGroupCount = await page.locator('details.author-group').count();
+  assert.equal(authorGroupCount, 6, `应为 6 个作者时期分组，实际 ${authorGroupCount}`);
+  assert.equal(await page.locator('details.theme-group[open]').count(), 0, '主题与作者分组默认应全部折叠');
+  const firstDynasty = await page.locator('#dynasty a.chip').first().innerText();
+  assert.equal(firstDynasty.trim(), '先秦', `朝代首项应为先秦，实际 ${firstDynasty}`);
   await shot(page, '11-browse-theme-groups');
 
+  await page.fill('#authorFilter', '李白');
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('details.author-group[open]').count(), 1, '快筛作者应自动展开匹配分组');
+  assert.equal(await page.locator('#author a.chip:not([hidden])').count(), 1, '快筛李白应只显示 1 位作者');
+
   await page.goto(BASE + '/browse.html?theme=' + encodeURIComponent('怀古'), { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('details.theme-group.has-active[open]').count(), 1, '带 theme 参数应自动展开对应分组');
+  assert.equal(await page.locator('details.theme-group[data-theme-group].has-active[open]').count(), 1, '带 theme 参数应自动展开对应分组');
   assert.ok(await page.locator('a.chip.on[data-key="theme"][data-value="怀古"]').count());
 
   await page.goto(BASE + '/poems/jiangjinjiu.html', { waitUntil: 'networkidle' });

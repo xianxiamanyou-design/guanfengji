@@ -37,16 +37,56 @@ for (const p of poems) {
   byAuthor.get(au)!.push(p);
 }
 
-const dynastyOrder = ['先秦', '秦', '汉', '三国', '晋', '南北朝', '南朝宋', '南朝齐', '南朝梁', '南朝陈', '北魏', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'];
-const dynasties = [...tree.keys()].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99));
+const dynastyOrder = [
+  '先秦', '战国', '秦', '西汉', '汉', '三国', '晋',
+  '南北朝', '南朝', '南朝宋', '南朝齐', '南朝梁', '南朝陈', '北朝', '北魏',
+  '隋', '唐', '五代', '南唐', '宋', '辽', '金', '元', '明', '清',
+  '先秦至清', '不详',
+];
+const dynastyRank = (dy: string) => {
+  const idx = dynastyOrder.indexOf(dy);
+  return idx === -1 ? 999 : idx;
+};
+const dynasties = [...tree.keys()].sort((a, b) => dynastyRank(a) - dynastyRank(b));
 
-/** 六个筛选维度。数据层是扁平 facet，展示层对朝代做分组渲染，主题按 8 大类折叠 */
+/** 作者按 6 个历史时期归组折叠（展示层，避免 131 位作者平铺撑爆首屏） */
+const AUTHOR_ERAS: { id: string; label: string; dynasties: string[] }[] = [
+  { id: 'preqin-han', label: '先秦两汉', dynasties: ['先秦', '战国', '秦', '西汉', '汉'] },
+  { id: 'weijin', label: '魏晋南北朝', dynasties: ['三国', '晋', '南北朝', '南朝', '南朝宋', '南朝齐', '南朝梁', '南朝陈', '北朝', '北魏'] },
+  { id: 'tang-wudai', label: '唐与五代', dynasties: ['隋', '唐', '五代', '南唐'] },
+  { id: 'song', label: '宋代', dynasties: ['宋', '辽', '金'] },
+  { id: 'yuan-ming-qing', label: '元明清', dynasties: ['元', '明', '清'] },
+];
+const poemCountByAuthor = new Map<string, number>();
+for (const p of poems) {
+  const aid = authorId(p);
+  poemCountByAuthor.set(aid, (poemCountByAuthor.get(aid) ?? 0) + 1);
+}
+const authorEraMap = new Map<string, { id: string; label: string; items: { value: string; label: string; count: number }[] }>();
+for (const era of AUTHOR_ERAS) authorEraMap.set(era.id, { id: era.id, label: era.label, items: [] });
+authorEraMap.set('other', { id: 'other', label: '佚名与其他', items: [] });
+
+for (const p of poets) {
+  const name = p.data.name;
+  const dy = p.data.dynasty;
+  const isAnon = name.includes('佚名') || name.includes('诗经') || name.includes('民歌') || name.includes('乐府') || dy === '先秦至清' || dy === '不详';
+  const matchedEra = isAnon ? undefined : AUTHOR_ERAS.find((e) => e.dynasties.includes(dy));
+  const target = authorEraMap.get(matchedEra?.id ?? 'other')!;
+  target.items.push({ value: p.id, label: name, count: poemCountByAuthor.get(p.id) ?? 0 });
+}
+const authorGroups = [...authorEraMap.values()]
+  .filter((g) => g.items.length > 0)
+  .map((g) => ({
+    ...g,
+    items: g.items.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'zh-Hans')),
+  }));
+
+/** 六个筛选维度。数据层是扁平 facet，展示层对朝代按时间排布，主题与作者分组折叠 */
 const facets = [
-  { key: 'dynasty', label: '朝代', values: [...new Set(poems.map((p) => p.data.dynasty))].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99)).map((v) => ({ value: v, label: v })) },
+  { key: 'dynasty', label: '朝代', values: [...new Set(poems.map((p) => p.data.dynasty))].sort((a, b) => dynastyRank(a) - dynastyRank(b)).map((v) => ({ value: v, label: v })) },
   { key: 'form', label: '体裁', values: allForms.map((v) => ({ value: v, label: v })) },
   { key: 'cipai', label: '词牌', values: cipai.map((c) => ({ value: c.id, label: c.data.name })) },
   { key: 'syllabus', label: '教材', values: ['高中', '初中', '小学'].map((v) => ({ value: v, label: `${v}必背` })) },
-  { key: 'author', label: '作者', values: poets.map((p) => ({ value: p.id, label: p.data.name })) },
 ];
 ---
 
@@ -121,6 +161,44 @@ const facets = [
         </fieldset>
       ))
     }
+
+    <fieldset id="author" class="theme-fieldset">
+      <legend>作者</legend>
+      <div class="author-wrap">
+        <input
+          id="authorFilter"
+          class="author-filter"
+          type="search"
+          placeholder="快筛作者，如：李白、苏轼、杜甫…"
+          aria-label="快筛作者"
+          autocomplete="off"
+        />
+        <div class="theme-groups" id="authorGroups">
+          {
+            authorGroups.map((g) => (
+              <details class="theme-group author-group" data-author-group={g.id}>
+                <summary>
+                  <span class="tg-name">{g.label}</span>
+                  <span class="tg-count">{g.items.length}</span>
+                </summary>
+                <div class="tg-chips">
+                  {g.items.map((v) => (
+                    <a
+                      class="chip"
+                      href={`/browse.html?author=${encodeURIComponent(v.value)}`}
+                      data-key="author"
+                      data-value={v.value}
+                    >
+                      {v.label}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </fieldset>
   </div>
 
   <p class="active" id="activeStrip" hidden></p>
@@ -215,8 +293,14 @@ const facets = [
       chip.setAttribute('href', toggleUrl(key, value));
     });
 
-    document.querySelectorAll<HTMLDetailsElement>('.theme-group').forEach((details) => {
+    document.querySelectorAll<HTMLDetailsElement>('.theme-group[data-theme-group]').forEach((details) => {
       const hasActive = !!state.theme && !!details.querySelector(`.chip[data-key="theme"][data-value="${CSS.escape(state.theme)}"]`);
+      details.classList.toggle('has-active', hasActive);
+      if (hasActive) details.open = true;
+    });
+
+    document.querySelectorAll<HTMLDetailsElement>('.author-group').forEach((details) => {
+      const hasActive = !!state.author && !!details.querySelector(`.chip[data-key="author"][data-value="${CSS.escape(state.author)}"]`);
       details.classList.toggle('has-active', hasActive);
       if (hasActive) details.open = true;
     });
@@ -288,6 +372,22 @@ const facets = [
     apply();
   });
 
+  const authorFilter = document.getElementById('authorFilter') as HTMLInputElement | null;
+  authorFilter?.addEventListener('input', () => {
+    const q = authorFilter.value.trim();
+    document.querySelectorAll<HTMLDetailsElement>('.author-group').forEach((details) => {
+      let matched = 0;
+      details.querySelectorAll<HTMLAnchorElement>('.chip[data-key="author"]').forEach((chip) => {
+        const hit = !q || chip.textContent!.includes(q);
+        chip.hidden = !hit;
+        if (hit) matched += 1;
+      });
+      details.hidden = !!q && matched === 0;
+      if (q && matched > 0) details.open = true;
+      else if (!q && !details.classList.contains('has-active')) details.open = false;
+    });
+  });
+
   readUrl();
   apply();
 </script>
@@ -338,6 +438,28 @@ const facets = [
   }
   .theme-fieldset {
     align-items: flex-start;
+  }
+  .author-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .author-filter {
+    width: min(100%, 18rem);
+    font: inherit;
+    font-size: 0.84rem;
+    padding: 0.28rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink);
+  }
+  .author-filter:focus {
+    outline: none;
+    border-color: var(--seal-red);
+    background: rgba(255, 255, 255, 0.8);
   }
   .theme-groups {
     flex: 1;
