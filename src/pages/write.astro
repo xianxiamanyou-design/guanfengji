@@ -105,7 +105,7 @@ const payload = {
         <span class="line-map" id="lineMap" hidden aria-hidden="true"></span>
       </div>
 
-      <p class="used-lex" id="usedLex" hidden></p>
+      <div class="used-lex" id="usedLex" hidden></div>
 
       <div class="compose-actions">
         <button type="button" class="btn" id="saveDraft" title="快捷键：⌘/Ctrl + Enter">保存到诗集</button>
@@ -196,11 +196,11 @@ const payload = {
 
         <p class="meta" id="recNote">选一个要求，或者把光标放进正文，这里会跟着当前句推荐。</p>
         <div class="cols">
-          <div>
+          <div class="rec-col is-imagery">
             <h3>意象</h3>
             <ul class="rec" id="recImagery"></ul>
           </div>
-          <div>
+          <div class="rec-col is-allusion">
             <h3>典故</h3>
             <ul class="rec" id="recAllusion"></ul>
           </div>
@@ -586,28 +586,45 @@ const payload = {
   }
   .used-lex {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    flex-direction: column;
     gap: 0.3rem;
     margin: 0.55rem 0 0;
     font-size: 0.82rem;
     color: var(--ink-faint);
   }
-  .used-lex a {
+  .used-lex :global(.used-lex-group) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+  .used-lex :global(.used-lex-title) {
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .used-lex :global(.used-lex-group.is-imagery .used-lex-title) {
+    color: var(--mark-imagery);
+  }
+  .used-lex :global(.used-lex-group.is-allusion .used-lex-title) {
+    color: var(--mark-allusion);
+  }
+  .used-lex :global(a) {
     font-family: 'Noto Serif SC', serif;
     color: var(--ink-soft);
     text-decoration: none;
     border-bottom: 1px dotted var(--rule);
   }
-  .used-lex a:hover {
+  .used-lex :global(.used-lex-group.is-imagery a) {
+    color: var(--mark-imagery);
+    border-bottom-color: color-mix(in srgb, var(--mark-imagery) 45%, var(--rule));
+  }
+  .used-lex :global(.used-lex-group.is-allusion a) {
+    color: var(--mark-allusion);
+    border-bottom-color: color-mix(in srgb, var(--mark-allusion) 45%, var(--rule));
+  }
+  .used-lex :global(a:hover) {
     color: var(--seal-red);
     border-bottom-color: var(--seal-red);
-  }
-  .used-lex .kind {
-    font-family: inherit;
-    font-size: 0.68rem;
-    color: var(--ink-faint);
-    margin-left: 0.2rem;
   }
   .compose-actions {
     display: flex;
@@ -883,16 +900,37 @@ const payload = {
     margin-left: 0.4rem;
     vertical-align: 0.12em;
   }
-  .inspire-chips {
+  .rec-col.is-imagery h3 {
+    color: var(--mark-imagery);
+  }
+  .rec-col.is-allusion h3 {
+    color: var(--mark-allusion);
+  }
+  .inspire-out :global(.inspire-group) {
+    margin: 0.55rem 0 0.7rem;
+  }
+  .inspire-out :global(.inspire-group-title) {
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin: 0 0 0.35rem;
+    color: var(--ink-faint);
+  }
+  .inspire-out :global(.inspire-group.is-imagery .inspire-group-title) {
+    color: var(--mark-imagery);
+  }
+  .inspire-out :global(.inspire-group.is-allusion .inspire-group-title) {
+    color: var(--mark-allusion);
+  }
+  .inspire-out :global(.inspire-chips) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 0.35rem 0.9rem;
     align-items: start;
   }
-  .inspire-item {
+  .inspire-out :global(.inspire-item) {
     min-width: 0;
   }
-  .inspire-chip {
+  .inspire-out :global(.inspire-chip) {
     font-family: 'Noto Serif SC', serif;
     font-size: 0.9rem;
     text-align: left;
@@ -903,18 +941,20 @@ const payload = {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.55);
   }
-  .inspire-chip:hover,
-  .inspire-chip[aria-expanded='true'] {
+  .inspire-out :global(.inspire-group.is-imagery .inspire-chip) {
+    border-color: color-mix(in srgb, var(--mark-imagery) 45%, var(--rule));
+    color: var(--mark-imagery);
+  }
+  .inspire-out :global(.inspire-group.is-allusion .inspire-chip) {
+    border-color: color-mix(in srgb, var(--mark-allusion) 45%, var(--rule));
+    color: var(--mark-allusion);
+  }
+  .inspire-out :global(.inspire-chip:hover),
+  .inspire-out :global(.inspire-chip[aria-expanded='true']) {
     border-color: var(--seal-red);
     color: var(--seal-red);
   }
-  .inspire-chip .kind {
-    font-family: inherit;
-    font-size: 0.7rem;
-    color: var(--ink-faint);
-    margin-left: 0.25rem;
-  }
-  .inspire-detail {
+  .inspire-out :global(.inspire-detail) {
     margin: 0.35rem 0 0.2rem 0.4rem;
     padding-left: 0.55rem;
     border-left: 2px solid var(--rule);
@@ -922,7 +962,7 @@ const payload = {
     line-height: 1.65;
     color: var(--ink-faint);
   }
-  .inspire-detail a {
+  .inspire-out :global(.inspire-detail a) {
     color: var(--accent);
   }
   .card-dialog {

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
 import { syllabusSlots } from '../lib/syllabus';
+import { groupThemeTags } from '../lib/theme-groups';
 
 const { poems, poets, cipai } = await buildRegistry();
 
@@ -16,7 +17,13 @@ const authorId = (entry: any) => {
 };
 const cipaiName = (id: string) => cipai.find((c) => c.id === id)?.data.name ?? id;
 
-const allThemes = [...new Set(poems.flatMap((p) => p.data.themeTags ?? []))];
+const themeCounts = new Map<string, number>();
+for (const p of poems) {
+  for (const t of p.data.themeTags ?? []) {
+    themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
+  }
+}
+const themeGroups = groupThemeTags(themeCounts);
 const allForms = [...new Set(poems.map((p) => p.data.form))];
 
 /** 朝代 → 作者 → 作品：底层是扁平标签，这里只做分组渲染（N2 / 调研第十七节） */
@@ -33,11 +40,10 @@ for (const p of poems) {
 const dynastyOrder = ['先秦', '秦', '汉', '三国', '晋', '南北朝', '南朝宋', '南朝齐', '南朝梁', '南朝陈', '北魏', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'];
 const dynasties = [...tree.keys()].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99));
 
-/** 六个筛选维度。数据层是扁平 facet，展示层对朝代做分组渲染 */
+/** 六个筛选维度。数据层是扁平 facet，展示层对朝代做分组渲染，主题按 8 大类折叠 */
 const facets = [
   { key: 'dynasty', label: '朝代', values: [...new Set(poems.map((p) => p.data.dynasty))].sort((a, b) => (dynastyOrder.indexOf(a) + 99) - (dynastyOrder.indexOf(b) + 99)).map((v) => ({ value: v, label: v })) },
   { key: 'form', label: '体裁', values: allForms.map((v) => ({ value: v, label: v })) },
-  { key: 'theme', label: '主题', values: allThemes.map((v) => ({ value: v, label: v })) },
   { key: 'cipai', label: '词牌', values: cipai.map((c) => ({ value: c.id, label: c.data.name })) },
   { key: 'syllabus', label: '教材', values: ['高中', '初中', '小学'].map((v) => ({ value: v, label: `${v}必背` })) },
   { key: 'author', label: '作者', values: poets.map((p) => ({ value: p.id, label: p.data.name })) },
@@ -53,7 +59,53 @@ const facets = [
 
   <div class="filters">
     {
-      facets.map((f) => (
+      facets.slice(0, 2).map((f) => (
+        <fieldset id={f.key}>
+          <legend>{f.label}</legend>
+          {f.values.map((v) => (
+            <a
+              class="chip"
+              href={`/browse.html?${f.key}=${encodeURIComponent(v.value)}`}
+              data-key={f.key}
+              data-value={v.value}
+            >
+              {v.label}
+            </a>
+          ))}
+        </fieldset>
+      ))
+    }
+
+    <fieldset id="theme" class="theme-fieldset">
+      <legend>主题</legend>
+      <div class="theme-groups">
+        {
+          themeGroups.map((g) => (
+            <details class="theme-group" data-theme-group={g.id}>
+              <summary>
+                <span class="tg-name">{g.label}</span>
+                <span class="tg-count">{g.items.length}</span>
+              </summary>
+              <div class="tg-chips">
+                {g.items.map((v) => (
+                  <a
+                    class="chip"
+                    href={`/browse.html?theme=${encodeURIComponent(v.value)}`}
+                    data-key="theme"
+                    data-value={v.value}
+                  >
+                    {v.label}
+                  </a>
+                ))}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    {
+      facets.slice(2).map((f) => (
         <fieldset id={f.key}>
           <legend>{f.label}</legend>
           {f.values.map((v) => (
@@ -161,6 +213,12 @@ const facets = [
       const value = chip.dataset.value!;
       chip.classList.toggle('on', state[key] === value);
       chip.setAttribute('href', toggleUrl(key, value));
+    });
+
+    document.querySelectorAll<HTMLDetailsElement>('.theme-group').forEach((details) => {
+      const hasActive = !!state.theme && !!details.querySelector(`.chip[data-key="theme"][data-value="${CSS.escape(state.theme)}"]`);
+      details.classList.toggle('has-active', hasActive);
+      if (hasActive) details.open = true;
     });
 
     let total = 0;
@@ -277,6 +335,67 @@ const facets = [
     background: var(--ink);
     color: var(--paper);
     border-color: var(--ink);
+  }
+  .theme-fieldset {
+    align-items: flex-start;
+  }
+  .theme-groups {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.4rem;
+  }
+  .theme-group {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.35);
+    padding: 0.3rem 0.55rem;
+  }
+  .theme-group.has-active {
+    border-color: var(--ink);
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .theme-group[open] {
+    grid-column: 1 / -1;
+  }
+  .theme-group summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    color: var(--ink);
+    user-select: none;
+  }
+  .theme-group summary::-webkit-details-marker {
+    display: none;
+  }
+  .theme-group summary::before {
+    content: '▸';
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    margin-right: 0.3rem;
+  }
+  .theme-group[open] summary::before {
+    content: '▾';
+  }
+  .tg-name {
+    flex: 1;
+  }
+  .tg-count {
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+  .tg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed var(--rule);
   }
   .active {
     font-size: 0.86rem;

@@ -298,6 +298,46 @@ await runBlock(
   { allowNotFound: true },
 );
 
+// 4. 界面改进：分类主题 8 大类折叠 + 意象典故分家 + write.ts 深链覆盖 bug 修复 + 375px 无溢出
+await runBlock('分类主题折叠 / 意象典故分家 / 写诗双深链不互相覆盖 / 375px', async (page) => {
+  await page.goto(BASE + '/browse.html', { waitUntil: 'networkidle' });
+  const groupCount = await page.locator('details.theme-group').count();
+  assert.equal(groupCount, 8, `应为 8 个主题大类，实际 ${groupCount}`);
+  assert.equal(await page.locator('details.theme-group[open]').count(), 0, '默认应全部折叠');
+  await shot(page, '11-browse-theme-groups');
+
+  await page.goto(BASE + '/browse.html?theme=' + encodeURIComponent('怀古'), { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('details.theme-group.has-active[open]').count(), 1, '带 theme 参数应自动展开对应分组');
+  assert.ok(await page.locator('a.chip.on[data-key="theme"][data-value="怀古"]').count());
+
+  await page.goto(BASE + '/poems/jiangjinjiu.html', { waitUntil: 'networkidle' });
+  const citedGroups = await page.locator('.cited-group').count();
+  assert.ok(citedGroups >= 1, '将进酒应有分块的被引用区');
+
+  await page.goto(BASE + '/write.html?imagery=yue&allusion=huangjintai', { waitUntil: 'networkidle' });
+  const preText = await page.locator('#preselectBox').innerText();
+  assert.ok(preText.includes('已带入意象') && preText.includes('已带入典故'), '双深链提示应同时存在');
+  const firstIm = await page.locator('#recImagery li').first().innerText();
+  const firstAl = await page.locator('#recAllusion li').first().innerText();
+  assert.ok(firstIm.includes('从词条页带入'), '意象栏首条应置顶并标带入');
+  assert.ok(firstAl.includes('从词条页带入'), '典故栏首条应置顶并标带入');
+  assert.equal(await page.inputValue('#lexSearch'), '', '双深链不应互相覆写搜词表框');
+
+  await page.fill('#dBody', '举头望明月，报君黄金台。');
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('#usedLex .used-lex-group.is-imagery').count(), 1, '本篇用到应单独渲染意象组');
+  assert.equal(await page.locator('#usedLex .used-lex-group.is-allusion').count(), 1, '本篇用到应单独渲染典故组');
+  await shot(page, '12-write-split-lex');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const url of ['/browse.html', '/write.html?imagery=yue&allusion=huangjintai', '/poems/jiangjinjiu.html']) {
+    await page.goto(BASE + url, { waitUntil: 'networkidle' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    assert.equal(overflow, false, `375px 下 ${url} 不应横向溢出`);
+  }
+  await shot(page, '13-browse-375');
+});
+
 await browser.close();
 preview.kill('SIGTERM');
 console.log(`\n截图：${OUT}`);

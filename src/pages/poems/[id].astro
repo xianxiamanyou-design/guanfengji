@@ -34,16 +34,14 @@ const relatedAllusions = (d.related?.allusions ?? []).map((id) => entries[`allus
 const relatedPoems = (d.related?.poems ?? []).map((id) => poems.find((p) => p.id === id)).filter(Boolean);
 const cipaiEntry = d.cipai ? entries[`cipai:${d.cipai}`] : undefined;
 
-/** 反向链接：哪些诗把「本诗」当相关作品，哪些意象/典故把本诗当例句出处 */
+/** 反向链接：哪些诗把「本诗」当相关作品，哪些意象/典故把本诗当例句出处（意象与典故分开展示） */
 const citedByPoems = poems.filter((p) => (p.data.related?.poems ?? []).includes(poem.id));
-const citedByEntries = [
-  ...imagery
-    .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
-    .map((e) => ({ href: `/imagery/${e.id}.html`, name: e.data.name, kind: '意象' })),
-  ...allusions
-    .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
-    .map((e) => ({ href: `/allusions/${e.id}.html`, name: e.data.name, kind: '典故' })),
-];
+const citedByImagery = imagery
+  .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
+  .map((e) => ({ href: `/imagery/${e.id}.html`, name: e.data.name }));
+const citedByAllusions = allusions
+  .filter((e) => (e.data.examples ?? []).some((x) => x.poemId === poem.id))
+  .map((e) => ({ href: `/allusions/${e.id}.html`, name: e.data.name }));
 
 /** 只在校对完成后给正向标识；未校对的披露放在依据区，不在标题区反复提示 */
 const isProofread = d.status === 'proofread';
@@ -249,26 +247,36 @@ const isProofread = d.status === 'proofread';
     }
 
     {
-      (citedByPoems.length > 0 || citedByEntries.length > 0) && (
+      (citedByPoems.length > 0 || citedByImagery.length > 0 || citedByAllusions.length > 0) && (
         <section>
           <h2>被引用</h2>
-          {citedByEntries.length > 0 && (
-            <>
-              <p class="meta">这些条目把本诗列为例句：</p>
+          {citedByImagery.length > 0 && (
+            <div class="cited-group" data-cited="imagery">
+              <h3 class="sub-kicker is-imagery">引用本诗的意象</h3>
               <div class="row">
-                {citedByEntries.map((e) => (
-                  <a class="pill" href={e.href}>{e.kind} · {e.name}</a>
+                {citedByImagery.map((e) => (
+                  <a class="pill pill-imagery" href={e.href}>{e.name}</a>
                 ))}
               </div>
-            </>
+            </div>
+          )}
+          {citedByAllusions.length > 0 && (
+            <div class="cited-group" data-cited="allusion">
+              <h3 class="sub-kicker is-allusion">引用本诗的典故</h3>
+              <div class="row">
+                {citedByAllusions.map((e) => (
+                  <a class="pill pill-allusion" href={e.href}>{e.name}</a>
+                ))}
+              </div>
+            </div>
           )}
           {citedByPoems.length > 0 && (
-            <>
-              <p class="meta">这些诗把本诗列为相关作品：</p>
+            <div class="cited-group" data-cited="poem">
+              <h3 class="sub-kicker">把本诗列为相关作品的诗文</h3>
               <div class="row">
                 {citedByPoems.map((p: any) => <a class="pill" href={`/poems/${p.id}.html`}>{p.data.title}</a>)}
               </div>
-            </>
+            </div>
           )}
         </section>
       )
@@ -341,6 +349,17 @@ const isProofread = d.status === 'proofread';
   }
   .lg-imagery { color: var(--mark-imagery); border-bottom: 1px solid var(--mark-imagery); }
   .lg-allusion { color: var(--mark-allusion); border-bottom: 3px double var(--mark-allusion); }
+  .cited-group { margin: 0.7rem 0 0.9rem; }
+  .sub-kicker {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+    margin: 0 0 0.35rem;
+  }
+  .sub-kicker.is-imagery { color: var(--mark-imagery); }
+  .sub-kicker.is-allusion { color: var(--mark-allusion); }
+  .pill-imagery { border-color: color-mix(in srgb, var(--mark-imagery) 45%, var(--rule)); color: var(--mark-imagery); }
+  .pill-allusion { border-color: color-mix(in srgb, var(--mark-allusion) 45%, var(--rule)); color: var(--mark-allusion); }
   .lg-tongjia { color: var(--mark-tongjia); border-bottom: 1px dashed var(--mark-tongjia); }
   .lg-gloss { color: var(--mark-gloss); border-bottom: 1px solid var(--mark-gloss); }
   .row {

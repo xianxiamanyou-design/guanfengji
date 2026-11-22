@@ -55,15 +55,13 @@ const draftPoems = poems.filter(
       !!p.data.background),
 );
 const kindOfForm = (form: string) => (['文言', '古文'].includes(form) ? '文' : form === '词' ? '词' : form === '曲' ? '曲' : '诗');
-const draftEntries = [
-  ...imagery
-    .filter((e) => e.data.status === 'draft')
-    .map((e) => ({ key: `imagery:${e.id}`, kind: '意象', title: e.data.name, href: `/imagery/${e.id}.html`, meta: e.data.emotionTags.join('·'), evidence: e.data.evidence ?? [] })),
-  ...allusions
-    .filter((e) => e.data.status === 'draft')
-    .map((e) => ({ key: `allusion:${e.id}`, kind: '典故', title: e.data.name, href: `/allusions/${e.id}.html`, meta: e.data.source.book, evidence: e.data.evidence ?? [] })),
-];
-const draftTotal = draftPoems.length + draftEntries.length;
+const draftImagery = imagery
+  .filter((e) => e.data.status === 'draft')
+  .map((e) => ({ key: `imagery:${e.id}`, kind: '意象', title: e.data.name, href: `/imagery/${e.id}.html`, meta: e.data.emotionTags.join('·'), evidence: e.data.evidence ?? [] }));
+const draftAllusions = allusions
+  .filter((e) => e.data.status === 'draft')
+  .map((e) => ({ key: `allusion:${e.id}`, kind: '典故', title: e.data.name, href: `/allusions/${e.id}.html`, meta: e.data.source.book, evidence: e.data.evidence ?? [] }));
+const draftTotal = draftPoems.length + draftImagery.length + draftAllusions.length;
 
 const payload = {
   poems: draftPoems.map((p) => ({
@@ -74,7 +72,8 @@ const payload = {
     meta: `${(p.data.body || []).reduce((n: number, l: any) => n + (l.marks?.length ?? 0), 0)} 处标注`,
     evidence: p.data.evidence ?? [],
   })),
-  entries: draftEntries,
+  imagery: draftImagery,
+  allusions: draftAllusions,
 };
 ---
 
@@ -106,7 +105,20 @@ const payload = {
       只列已经写了本站注释、译文或赏析的条目。新入库的公版原文若还没有这些内容，不在这里充数，
       会在<a href="/syllabus.html">教材顺序</a>页标「讲解待补」。
     </p>
-    <ul class="list" id="list"></ul>
+    <div id="listGroups">
+      <div id="groupPoems" hidden>
+        <h3 class="sub-head">待校对诗文</h3>
+        <ul class="list" id="listPoems"></ul>
+      </div>
+      <div id="groupImagery" hidden>
+        <h3 class="sub-head is-imagery">待校对意象</h3>
+        <ul class="list" id="listImagery"></ul>
+      </div>
+      <div id="groupAllusions" hidden>
+        <h3 class="sub-head is-allusion">待校对典故</h3>
+        <ul class="list" id="listAllusions"></ul>
+      </div>
+    </div>
     <p class="empty" id="empty" hidden>现在没有待校对的条目。</p>
     <p class="meta">
       <button type="button" class="btn" id="exportDone">导出我已勾过的记录（文本）</button>
@@ -164,7 +176,9 @@ const payload = {
   };
   const done = load();
   const today = new Date().toLocaleDateString('zh-CN');
-  const list = document.getElementById('list')!;
+  const listPoems = document.getElementById('listPoems')!;
+  const listImagery = document.getElementById('listImagery')!;
+  const listAllusions = document.getElementById('listAllusions')!;
   const empty = document.getElementById('empty')!;
   const count = document.getElementById('doneCount')!;
 
@@ -179,51 +193,62 @@ const payload = {
     count.textContent = `已勾过 ${Object.keys(done).length} 条`;
   };
 
-  const rows = [...data.poems, ...data.entries];
-  for (const d of rows) {
-    const li = document.createElement('li');
-    const label = document.createElement('label');
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = d.key in done;
-    const badge = document.createElement('span');
-    badge.className = `kind kind-${d.kind === '诗' ? 'poem' : d.kind === '意象' ? 'imagery' : 'allusion'}`;
-    badge.textContent = d.kind;
-    const a = document.createElement('a');
-    a.href = d.href;
-    a.textContent = d.kind === '诗' ? `《${d.title}》` : d.title;
-    const meta = document.createElement('span');
-    meta.className = 'meta';
-    meta.textContent = ` ${d.meta ?? ''}`;
-    label.append(box, badge, a, meta);
-    li.append(label);
-    if (d.evidence.length) {
-      const ev = document.createElement('span');
-      ev.className = 'ev';
-      for (const e of d.evidence) {
-        const link = document.createElement('a');
-        link.href = e.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = e.label;
-        ev.append(link, document.createTextNode(' '));
-      }
-      li.append(ev);
-    } else {
-      const ev = document.createElement('span');
-      ev.className = 'ev warn';
-      ev.textContent = '缺依据链接，请补后再勾';
-      li.append(ev);
+  const renderGroup = (rows: any[], ul: HTMLElement, wrapId: string) => {
+    const wrap = document.getElementById(wrapId)!;
+    if (!rows.length) {
+      wrap.hidden = true;
+      return;
     }
-    box.addEventListener('change', () => {
-      if (box.checked) done[d.key] = today;
-      else delete done[d.key];
-      save();
-      paintCount();
-    });
-    list.append(li);
-  }
-  if (!rows.length) empty.hidden = false;
+    wrap.hidden = false;
+    for (const d of rows) {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = d.key in done;
+      const badge = document.createElement('span');
+      badge.className = `kind kind-${d.kind === '意象' ? 'imagery' : d.kind === '典故' ? 'allusion' : 'poem'}`;
+      badge.textContent = d.kind;
+      const a = document.createElement('a');
+      a.href = d.href;
+      a.textContent = d.kind === '意象' || d.kind === '典故' ? d.title : `《${d.title}》`;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = ` ${d.meta ?? ''}`;
+      label.append(box, badge, a, meta);
+      li.append(label);
+      if (d.evidence.length) {
+        const ev = document.createElement('span');
+        ev.className = 'ev';
+        for (const e of d.evidence) {
+          const link = document.createElement('a');
+          link.href = e.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = e.label;
+          ev.append(link, document.createTextNode(' '));
+        }
+        li.append(ev);
+      } else {
+        const ev = document.createElement('span');
+        ev.className = 'ev warn';
+        ev.textContent = '缺依据链接，请补后再勾';
+        li.append(ev);
+      }
+      box.addEventListener('change', () => {
+        if (box.checked) done[d.key] = today;
+        else delete done[d.key];
+        save();
+        paintCount();
+      });
+      ul.append(li);
+    }
+  };
+
+  renderGroup(data.poems, listPoems, 'groupPoems');
+  renderGroup(data.imagery, listImagery, 'groupImagery');
+  renderGroup(data.allusions, listAllusions, 'groupAllusions');
+  if (!data.poems.length && !data.imagery.length && !data.allusions.length) empty.hidden = false;
   paintCount();
 
   document.getElementById('exportDone')!.addEventListener('click', () => {
@@ -292,6 +317,18 @@ const payload = {
     color: var(--mark-imagery);
   }
   .kind-allusion {
+    color: var(--mark-allusion);
+  }
+  .sub-head {
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin: 1rem 0 0.3rem;
+    color: var(--ink-soft);
+  }
+  .sub-head.is-imagery {
+    color: var(--mark-imagery);
+  }
+  .sub-head.is-allusion {
     color: var(--mark-allusion);
   }
   .ev {

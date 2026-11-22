@@ -285,46 +285,52 @@ export function initWrite() {
       return;
     }
     const text = bodyInput.value;
-    const hits: { name: string; href: string; kind: string }[] = [];
+    const imHits: { name: string; href: string }[] = [];
+    const alHits: { name: string; href: string }[] = [];
     const seen = new Set<string>();
     for (const x of data.imagery) {
       if (seen.has(x.href)) continue;
       if ([x.name, ...x.aliases].filter(Boolean).some((n) => text.includes(n))) {
-        hits.push({ name: x.name, href: x.href, kind: '意象' });
+        imHits.push({ name: x.name, href: x.href });
         seen.add(x.href);
       }
     }
     for (const x of data.allusions) {
       if (seen.has(x.href)) continue;
       if ([x.name, ...x.variants].filter(Boolean).some((n) => text.includes(n))) {
-        hits.push({ name: x.name, href: x.href, kind: '典故' });
+        alHits.push({ name: x.name, href: x.href });
         seen.add(x.href);
       }
     }
     usedLex.innerHTML = '';
-    if (!hits.length) {
+    if (!imHits.length && !alHits.length) {
       usedLex.hidden = false;
       usedLex.textContent = '本篇暂未出现词表里的意象或典故。';
       return;
     }
-    const label = document.createElement('span');
-    label.textContent = '本篇用到：';
-    usedLex.append(label);
-    for (const hit of hits.slice(0, 10)) {
-      const a = document.createElement('a');
-      a.href = hit.href;
-      a.textContent = hit.name;
-      const kind = document.createElement('span');
-      kind.className = 'kind';
-      kind.textContent = hit.kind;
-      a.append(kind);
-      usedLex.append(a);
-    }
-    if (hits.length > 10) {
-      const more = document.createElement('span');
-      more.textContent = `等 ${hits.length} 条`;
-      usedLex.append(more);
-    }
+    const appendGroup = (title: string, cls: string, rows: { name: string; href: string }[]) => {
+      if (!rows.length) return;
+      const grp = document.createElement('span');
+      grp.className = `used-lex-group ${cls}`;
+      const label = document.createElement('span');
+      label.className = 'used-lex-title';
+      label.textContent = `${title}：`;
+      grp.append(label);
+      for (const hit of rows.slice(0, 6)) {
+        const a = document.createElement('a');
+        a.href = hit.href;
+        a.textContent = hit.name;
+        grp.append(a);
+      }
+      if (rows.length > 6) {
+        const more = document.createElement('span');
+        more.textContent = `等 ${rows.length} 条`;
+        grp.append(more);
+      }
+      usedLex.append(grp);
+    };
+    appendGroup('本篇用到意象', 'is-imagery', imHits);
+    appendGroup('本篇用到典故', 'is-allusion', alHits);
     usedLex.hidden = false;
   }
 
@@ -952,28 +958,30 @@ export function initWrite() {
     if (preselect.from) {
       const rel = data.poemRelated[preselect.from];
       if (rel) {
-        const names = [
-          ...rel.imagery.map((id) => data.imagery.find((x) => x.id === id)?.name).filter(Boolean),
-          ...rel.allusions.map((id) => data.allusions.find((x) => x.id === id)?.name).filter(Boolean),
-        ];
-        lines.push(`从《${rel.title}》带入：${names.length ? names.join('、') : '这首诗暂时没有关联条目'}`);
+        const imNames = rel.imagery.map((id) => data.imagery.find((x) => x.id === id)?.name).filter(Boolean);
+        const alNames = rel.allusions.map((id) => data.allusions.find((x) => x.id === id)?.name).filter(Boolean);
+        if (imNames.length) lines.push(`从《${rel.title}》带入意象：${imNames.join('、')}`);
+        if (alNames.length) lines.push(`从《${rel.title}》带入典故：${alNames.join('、')}`);
+        if (!imNames.length && !alNames.length) lines.push(`从《${rel.title}》带入：这首诗暂时没有关联意象或典故`);
+        if (rel.imagery.length && !preselect.imagery) boost.imagery = rel.imagery[0];
+        if (rel.allusions.length && !preselect.allusion) boost.allusion = rel.allusions[0];
       }
     }
 
     const im = data.imagery.find((x) => x.id === preselect.imagery);
     if (im) {
       boost.imagery = im.id;
-      lex.value = im.name;
-      lex.dispatchEvent(new Event('input'));
       lines.push(`已带入意象「${im.name}」：${im.poetic.slice(0, 60)}`);
     }
 
     const al = data.allusions.find((x) => x.id === preselect.allusion);
     if (al) {
       boost.allusion = al.id;
-      lex.value = al.name;
-      lex.dispatchEvent(new Event('input'));
       lines.push(`已带入典故「${al.name}」：${al.meaning.slice(0, 60)}`);
+    }
+
+    if (im || al || preselect.from) {
+      recommend();
     }
 
     const cp = data.cipai.find((x) => x.id === preselect.cipai);
@@ -1056,41 +1064,59 @@ export function initWrite() {
     line.append(tag);
     inspireOut.append(line);
 
-    const chips = document.createElement('div');
-    chips.className = 'inspire-chips';
-    const addChip = (href: string, name: string, kind: string, detailText: string) => {
-      const box = document.createElement('div');
-      box.className = 'inspire-item';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'inspire-chip';
-      btn.setAttribute('aria-expanded', 'false');
-      btn.textContent = name;
-      const span = document.createElement('span');
-      span.className = 'kind';
-      span.textContent = kind;
-      btn.append(span);
+    const buildInspireGroup = (
+      title: string,
+      cls: string,
+      entries: { href: string; name: string; detail: string }[],
+    ) => {
+      if (!entries.length) return;
+      const grp = document.createElement('div');
+      grp.className = `inspire-group ${cls}`;
+      const heading = document.createElement('p');
+      heading.className = 'inspire-group-title';
+      heading.textContent = title;
+      grp.append(heading);
 
-      const detail = document.createElement('p');
-      detail.className = 'inspire-detail';
-      detail.hidden = true;
-      detail.append(document.createTextNode(detailText.slice(0, 96) + (detailText.length > 96 ? '…' : ' ')));
-      const link = document.createElement('a');
-      link.href = href;
-      link.textContent = '看完整词条 →';
-      detail.append(link);
+      const chips = document.createElement('div');
+      chips.className = 'inspire-chips';
+      for (const entry of entries) {
+        const box = document.createElement('div');
+        box.className = 'inspire-item';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inspire-chip';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = entry.name;
 
-      btn.addEventListener('click', () => {
-        const open = detail.hidden;
-        detail.hidden = !open;
-        btn.setAttribute('aria-expanded', String(open));
-      });
-      box.append(btn, detail);
-      chips.append(box);
+        const detail = document.createElement('p');
+        detail.className = 'inspire-detail';
+        detail.hidden = true;
+        detail.append(document.createTextNode(entry.detail.slice(0, 96) + (entry.detail.length > 96 ? '…' : ' ')));
+        const link = document.createElement('a');
+        link.href = entry.href;
+        link.textContent = '看完整词条 →';
+        detail.append(link);
+
+        btn.addEventListener('click', () => {
+          const open = detail.hidden;
+          detail.hidden = !open;
+          btn.setAttribute('aria-expanded', String(open));
+        });
+        box.append(btn, detail);
+        chips.append(box);
+      }
+      grp.append(chips);
+      inspireOut.append(grp);
     };
-    for (const x of imagery) addChip(x.href, x.name, '意象', x.poetic);
-    if (allusion) addChip(allusion.href, allusion.name, '典故', allusion.meaning);
-    inspireOut.append(chips);
+
+    buildInspireGroup(
+      '可借意象',
+      'is-imagery',
+      imagery.map((x) => ({ href: x.href, name: x.name, detail: x.poetic })),
+    );
+    if (allusion) {
+      buildInspireGroup('可借典故', 'is-allusion', [{ href: allusion.href, name: allusion.name, detail: allusion.meaning }]);
+    }
 
     const note = document.createElement('p');
     note.className = 'meta';
