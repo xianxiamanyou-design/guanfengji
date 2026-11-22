@@ -338,6 +338,26 @@ await runBlock('分类主题折叠 / 意象典故分家 / 写诗双深链不互�
   await shot(page, '13-browse-375');
 });
 
+// 5. 9 万首经典语料库按需解压检索 + 324 篇教材全覆盖零「讲解待补」
+await runBlock('9 万首经典语料库检索 / 324 篇教材全覆盖', async (page) => {
+  await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
+  const syllabusText = await page.locator('main').innerText();
+  assert.equal(syllabusText.includes('讲解待补'), false, '324 篇全齐后教材页不应再出现「讲解待补」标签');
+
+  await page.goto(BASE + '/search.html?q=' + encodeURIComponent('明月几时有') + '&corpus=1', { waitUntil: 'networkidle' });
+  await page.waitForFunction(
+    () => document.querySelectorAll('#corpusResults .corpus-item').length > 0,
+    null,
+    { timeout: 15000 },
+  );
+  const countText = await page.locator('#count').innerText();
+  assert.ok(countText.includes('经典语料库'), `应显示经典语料库命中数，实际：${countText}`);
+  const firstCorpus = page.locator('#corpusResults details.corpus-item').first();
+  await firstCorpus.locator('summary').click();
+  assert.equal(await firstCorpus.evaluate((el) => el.open), true, '点击经典语料条目应就地展开全文');
+  await shot(page, '14-search-corpus-90k');
+});
+
 await browser.close();
 preview.kill('SIGTERM');
 console.log(`\n截图：${OUT}`);

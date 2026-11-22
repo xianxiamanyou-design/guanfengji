@@ -5,6 +5,7 @@
  */
 import { RhymeEngine, rhymeCharOf, RHYME_BOOKS } from './rhyme';
 import type { RhymeBookKey } from './rhyme';
+import { findLineInCorpus } from './corpus';
 
 type Imagery = {
   id: string;
@@ -1222,10 +1223,23 @@ export function initWrite() {
     paintFeihuaClock();
     sayFeihua(
       hit
-        ? `✓ 库中有此句，出自《${hit.title}》。+${gain} 分。`
-        : `✓ 对上了，站内暂未收这一句（按库外计 +${gain} 分）。`,
+        ? `✓ 精编库中有此句，出自《${hit.title}》。+${gain} 分。`
+        : `✓ 对上了，先计 +1 分（正在核验 9 万首经典语料库…）。`,
       'good',
     );
+    if (!hit) {
+      findLineInCorpus(line)
+        .then((cHit) => {
+          if (cHit) {
+            feihuaScore += 1;
+            paintFeihuaClock();
+            sayFeihua(`✓ 命中 9 万首经典语料库 · ${cHit.tag} · ${cHit.author}《${cHit.title}》！补齐共 +2 分。`, 'good');
+          } else {
+            sayFeihua('✓ 对上了，经典语料库暂未收此句（按库外佳句计 +1 分）。', 'good');
+          }
+        })
+        .catch(() => {});
+    }
     feihuaInput.value = '';
     feihuaInput.focus();
   });

@@ -14,8 +14,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
 
   <h1>检索</h1>
   <p class="lead">
-    可以搜诗题、作者、记得的一句，也可以搜意象、典故、词牌名。当前可搜精编层 {index.length} 首
-    与 {lexicon.length} 个词条；37 万首长尾原文的全文检索要等后端查询接入（浏览器装不下这么大的数据）。
+    可以搜诗题、作者、记得的一句，也可以搜意象、典故、词牌名。当前秒搜精编层 <strong>{index.length}</strong> 首（带完整释义、译文与赏析）与 <strong>{lexicon.length}</strong> 个词条；还可按需开启 <strong>90,780</strong> 首经典语料库（全唐诗·全宋词·全元曲·诗经楚辞蒙学）全文检索。
   </p>
 
   <form role="search" onsubmit="return false">
@@ -23,11 +22,26 @@ const q = Astro.url.searchParams.get('q') ?? '';
     <input id="q" type="search" value={q} placeholder="例如：黄河、苏轼、但愿人长久" autocomplete="off" />
   </form>
 
+  <div class="corpus-bar" id="corpusBar">
+    <label class="corpus-toggle">
+      <input type="checkbox" id="corpusToggle" />
+      <span>同时检索 9 万首经典语料库（公版原文，按需解压）</span>
+    </label>
+    <div class="corpus-cats" id="corpusCats" hidden>
+      <button type="button" class="chip on" data-cat="">全部（90,780）</button>
+      <button type="button" class="chip" data-cat="全唐诗">全唐诗（57,603）</button>
+      <button type="button" class="chip" data-cat="全宋词">全宋词（21,050）</button>
+      <button type="button" class="chip" data-cat="全元曲">全元曲（10,914）</button>
+      <button type="button" class="chip" data-cat="诗经·楚辞·蒙学">诗经·楚辞·蒙学（1,213）</button>
+    </div>
+  </div>
+
   <div class="row">
     <span class="meta" id="count" aria-live="polite"></span>
   </div>
 
   <ul class="results" id="results"></ul>
+  <ul class="results" id="corpusResults"></ul>
 
   <p class="empty" id="empty" hidden>
     没有匹配的内容。可以换个说法（比如只输入两个字），或到
@@ -36,12 +50,20 @@ const q = Astro.url.searchParams.get('q') ?? '';
 </Layout>
 
 <script>
+  import { searchCorpus, type CorpusHit } from '../scripts/corpus';
+
   const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
   const lex = JSON.parse(document.getElementById('lex-data')!.textContent!);
   const input = document.getElementById('q') as HTMLInputElement | null;
   const list = document.getElementById('results')!;
+  const corpusList = document.getElementById('corpusResults')!;
+  const corpusToggle = document.getElementById('corpusToggle') as HTMLInputElement | null;
+  const corpusCats = document.getElementById('corpusCats')!;
   const count = document.getElementById('count')!;
   const empty = document.getElementById('empty')!;
+
+  let activeCat = '';
+  let searchSeq = 0;
 
   function norm(s: string) {
     return (s ?? '').toLowerCase().replace(/[\s，。、；：？！「」『』（）()《》·\-—]/g, '');
@@ -144,12 +166,52 @@ const q = Astro.url.searchParams.get('q') ?? '';
     return li;
   }
 
-  function render(raw: string) {
+  function corpusRow(item: CorpusHit) {
+    const li = document.createElement('li');
+    const details = document.createElement('details');
+    details.className = 'corpus-item';
+    const summary = document.createElement('summary');
+    summary.className = 'hit';
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const kind = document.createElement('span');
+    kind.className = 'kind';
+    kind.textContent = item.tag;
+    title.append(kind);
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = ` ${item.author} · 经典语料库（点击展开全文）`;
+    summary.append(title, meta);
+    if (item.matchedLine) {
+      const l = document.createElement('span');
+      l.className = 'hit-line';
+      l.textContent = item.matchedLine.trim();
+      summary.append(l);
+    }
+    const body = document.createElement('div');
+    body.className = 'corpus-body';
+    for (const line of item.lines) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      body.append(p);
+    }
+    details.append(summary, body);
+    li.append(details);
+    return li;
+  }
+
+  async function render(raw: string) {
+    const seq = ++searchSeq;
     const res = search(raw);
     const lexRes = searchLex(raw);
     list.innerHTML = '';
-    count.textContent = raw ? `诗 ${res.length} 首 · 词条 ${lexRes.length} 个` : '请输入关键词';
-    empty.hidden = res.length + lexRes.length > 0 || !raw;
+    corpusList.innerHTML = '';
+
+    const useCorpus = !!corpusToggle?.checked;
+    count.textContent = raw
+      ? `诗 ${res.length} 首 · 词条 ${lexRes.length} 个${useCorpus ? ' · 正在检索 9 万首经典语料库…' : ''}`
+      : '请输入关键词';
+    empty.hidden = res.length + lexRes.length > 0 || useCorpus || !raw;
 
     if (res.length) {
       groupHead(`诗 · ${res.length}`);
@@ -167,11 +229,56 @@ const q = Astro.url.searchParams.get('q') ?? '';
         list.append(note);
       }
     }
+
+    if (useCorpus && raw.trim()) {
+      try {
+        const cRes = await searchCorpus(raw, {
+          category: activeCat || undefined,
+          limit: 30,
+          onProgress: (done, total) => {
+            if (seq === searchSeq) {
+              count.textContent = `诗 ${res.length} 首 · 词条 ${lexRes.length} 个 · 正在解压经典语料（${done}/${total}）…`;
+            }
+          },
+        });
+        if (seq !== searchSeq) return;
+        count.textContent = `诗 ${res.length} 首 · 词条 ${lexRes.length} 个 · 经典语料库 ${cRes.totalMatches} 首`;
+        empty.hidden = res.length + lexRes.length + cRes.totalMatches > 0 || !raw;
+        if (cRes.items.length) {
+          const head = document.createElement('li');
+          head.className = 'group-head';
+          head.textContent = `经典语料库（公版原文） · 命中 ${cRes.totalMatches} 首${cRes.totalMatches > 30 ? '（显示前 30 首）' : ''}`;
+          corpusList.append(head);
+          for (const item of cRes.items) corpusList.append(corpusRow(item));
+        }
+      } catch (err: any) {
+        if (seq !== searchSeq) return;
+        count.textContent = `诗 ${res.length} 首 · 词条 ${lexRes.length} 个 · 语料库加载提示：${err?.message || '请稍后再试'}`;
+      }
+    }
   }
+
+  corpusToggle?.addEventListener('change', () => {
+    corpusCats.hidden = !corpusToggle.checked;
+    render(input?.value ?? '');
+  });
+
+  corpusCats.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-cat]');
+    if (!btn) return;
+    activeCat = btn.dataset.cat ?? '';
+    corpusCats.querySelectorAll('button[data-cat]').forEach((b) => b.classList.toggle('on', b === btn));
+    render(input?.value ?? '');
+  });
 
   input?.addEventListener('input', () => render(input.value));
   // 页面是静态生成的，构建时拿不到 ?q=，只能在浏览器里读地址栏
-  const fromUrl = new URLSearchParams(location.search).get('q') || '';
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get('q') || '';
+  if (params.get('corpus') === '1' && corpusToggle) {
+    corpusToggle.checked = true;
+    corpusCats.hidden = false;
+  }
   if (input && fromUrl) {
     input.value = fromUrl;
     render(fromUrl);
@@ -271,5 +378,63 @@ const q = Astro.url.searchParams.get('q') ?? '';
   }
   .row {
     margin: 1rem 0 0;
+  }
+  .corpus-bar {
+    margin: 0.75rem 0 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 6px;
+  }
+  .corpus-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: 0.88rem;
+    letter-spacing: normal;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .corpus-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.14rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .chip.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  :global(.corpus-item summary) {
+    cursor: pointer;
+    list-style: none;
+  }
+  :global(.corpus-item summary::-webkit-details-marker) {
+    display: none;
+  }
+  :global(.corpus-body) {
+    padding: 0.6rem 1rem 0.8rem;
+    background: rgba(255, 255, 255, 0.55);
+    border-bottom: 1px solid var(--rule);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.96rem;
+    line-height: 1.75;
+  }
+  :global(.corpus-body p) {
+    margin: 0.2rem 0;
   }
 </style>

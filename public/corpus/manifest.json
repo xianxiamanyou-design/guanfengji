@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "totalCount": 90780,
+  "totalRawBytes": 25803900,
+  "totalGzBytes": 11828439,
+  "categories": [
+    {
+      "key": "诗经·楚辞·蒙学",
+      "count": 1213
+    },
+    {
+      "key": "全唐诗",
+      "count": 57603
+    },
+    {
+      "key": "全宋词",
+      "count": 21050
+    },
+    {
+      "key": "全元曲",
+      "count": 10914
+    }
+  ],
+  "shards": [
+    {
+      "id": "classic",
+      "file": "/corpus/classic.json.gz",
+      "label": "诗经·楚辞·蒙学",
+      "category": "诗经·楚辞·蒙学",
+      "count": 1213,
+      "rawBytes": 1075981,
+      "gzBytes": 494350
+    },
+    {
+      "id": "songci-0",
+      "file": "/corpus/songci-0.json.gz",
+      "label": "全宋词（1）",
+      "category": "全宋词",
+      "count": 11000,
+      "rawBytes": 3096618,
+      "gzBytes": 1386855
+    },
+    {
+      "id": "songci-1",
+      "file": "/corpus/songci-1.json.gz",
+      "label": "全宋词（2）",
+      "category": "全宋词",
+      "count": 10050,
+      "rawBytes": 3293196,
+      "gzBytes": 1514264
+    },
+    {
+      "id": "yuanqu",
+      "file": "/corpus/yuanqu.json.gz",
+      "label": "全元曲",
+      "category": "全元曲",
+      "count": 10914,
+      "rawBytes": 3739884,
+      "gzBytes": 1635533
+    },
+    {
+      "id": "tang-0",
+      "file": "/corpus/tang-0.json.gz",
+      "label": "全唐诗（1）",
+      "category": "全唐诗",
+      "count": 10000,
+      "rawBytes": 2648453,
+      "gzBytes": 1234406
+    },
+    {
+      "id": "tang-1",
+      "file": "/corpus/tang-1.json.gz",
+      "label": "全唐诗（2）",
+      "category": "全唐诗",
+      "count": 10000,
+      "rawBytes": 2617999,
+      "gzBytes": 1257468
+    },
+    {
+      "id": "tang-2",
+      "file": "/corpus/tang-2.json.gz",
+      "label": "全唐诗（3）",
+      "category": "全唐诗",
+      "count": 10000,
+      "rawBytes": 2595789,
+      "gzBytes": 1239612
+    },
+    {
+      "id": "tang-3",
+      "file": "/corpus/tang-3.json.gz",
+      "label": "全唐诗（4）",
+      "category": "全唐诗",
+      "count": 10000,
+      "rawBytes": 2229075,
+      "gzBytes": 1057528
+    },
+    {
+      "id": "tang-4",
+      "file": "/corpus/tang-4.json.gz",
+      "label": "全唐诗（5）",
+      "category": "全唐诗",
+      "count": 10000,
+      "rawBytes": 2126384,
+      "gzBytes": 997948
+    },
+    {
+      "id": "tang-5",
+      "file": "/corpus/tang-5.json.gz",
+      "label": "全唐诗（6）",
+      "category": "全唐诗",
+      "count": 7603,
+      "rawBytes": 2380521,
+      "gzBytes": 1010475
+    }
+  ]
+}

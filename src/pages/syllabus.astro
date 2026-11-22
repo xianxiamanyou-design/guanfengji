@@ -97,7 +97,7 @@ const diffGroups = DIFF_ORDER.map((code) => ({
 
   <p class="meta total">
     清单共 {listedTotal} 篇，站内已收 {storeTotal} 篇，其中 {explainTotal} 篇已写本站讲解。
-    标「讲解待补」的篇目只有公版原文与依据，注释、译文、赏析还没写。
+    {explainTotal < storeTotal && '标「讲解待补」的篇目只有公版原文与依据，注释、译文、赏析还没写。'}
   </p>
 
   {
