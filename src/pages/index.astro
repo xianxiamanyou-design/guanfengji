@@ -1,394 +1,91 @@
 ---
-import Layout from '../layouts/Layout.astro';
+/**
+ * 首页 · 四境（D031）：一打开就是一首诗的现场。
+ * 按此刻的时辰先开一境（白昼江雪 / 黄昏塞上 / 入夜春江 / 夜半枫桥），
+ * 诗里用朱笔圈出的字可以点，点了画里就有回应；左下四方印换境，换境时墨从点处洇开。
+ * 三维与声音全部是浏览器里实时生成的（public/home/），没有视频、没有录音。
+ * 原来的首页（检索、每日一诗、词条）搬到了 /library.html「书斋」。
+ */
 import { site, navDefaults } from '../site.config';
-import { buildRegistry, buildSearchIndex, firstSentence } from '../lib/registry';
-
-const { poems, poets, imagery, allusions, cipai, entries } = await buildRegistry();
-const index = buildSearchIndex(poems, poets);
-
-/** 每日一诗：按日期在本地取，不需要服务器（C3）。只从已写讲解的篇目里取，否则首页会推一篇光秃秃的原文 */
-const today = new Date();
-const dayKey = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
-const explained = poems.filter((p) => (p.data.translation?.length ?? 0) > 0 && (p.data.appreciation?.length ?? 0) > 0);
-const dailyPool = explained.length ? explained : poems;
-const daily = dailyPool.length ? dailyPool[dayKey % dailyPool.length] : null;
-const dailyAuthorId = daily ? (typeof daily.data.author === 'string' ? daily.data.author : (daily.data.author as any)?.id) : '';
-const dailyAuthorName = daily ? poets.find((x) => x.id === dailyAuthorId)?.data.name ?? '' : '';
-
-const facets = [
-  { key: 'dynasty', label: '朝代', href: '/browse.html#dynasty' },
-  { key: 'author', label: '作者', href: '/browse.html#author' },
-  { key: 'form', label: '体裁', href: '/browse.html#form' },
-  { key: 'cipai', label: '词牌', href: '/browse.html#cipai' },
-  { key: 'theme', label: '主题', href: '/browse.html#theme' },
-  { key: 'syllabus', label: '教材', href: '/syllabus.html' },
-];
-const counts = {
-  poems: poems.length,
-  explained: poems.filter((p) => p.data.translation.length > 0 && p.data.appreciation.length > 0).length,
-  poets: poets.length,
-  imagery: imagery.length,
-  allusions: allusions.length,
-  cipai: cipai.length,
-};
+const title = `${site.name} · ${site.tagline}`;
+const description = `${site.name}：打开就是一首诗的现场。江雪、使至塞上、枫桥夜泊、春江花月夜四境，点诗里圈出的字，画会回应你。${site.tagline}。`;
 ---
 
-<Layout title={`${site.name} · ${site.tagline}`} description={site.tagline}>
-  <script id="page-data" type="application/json" set:html={JSON.stringify(index)}></script>
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai/result.css" />
+    <link rel="stylesheet" href="/fonts/noto-serif-sc-400/result.css" />
+    <link rel="stylesheet" href="/home/home.css" />
+    <script type="importmap" is:inline>
+      { "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+    </script>
+  </head>
+  <body class="home">
+    <a class="sr-only" href="#hv-verse">跳到诗句</a>
+    <img id="hv-poster" alt="诗境的静帧" decoding="async" />
+    <script is:inline>
+      // 先按时辰挑一张静帧铺上，三维画面准备好之前不留白
+      (function () {
+        var q = new URLSearchParams(location.search).get('scene');
+        var h = new Date().getHours();
+        var id = q || (h >= 5 && h < 16 ? 'jiangxue' : h >= 16 && h < 19 ? 'saishang' : h >= 19 ? 'chunjiang' : 'fengqiao');
+        document.body.dataset.realm = id;
+        document.getElementById('hv-poster').src = '/home/posters/' + id + '.jpg';
+      })();
+    </script>
+    <canvas id="hv-stage" aria-hidden="true"></canvas>
+    <div id="hv-shade"></div>
 
-  <section class="hero fade-in">
-    <h1 class="wordmark">{site.name}</h1>
-    <p class="epigraph">读古人的诗，写自己的生活。</p>
-    <p class="epigraph-sub">从一件真事起笔，让两句诗留下你的心意。</p>
+    <header class="hv-top">
+      <a class="hv-brand" href="/">
+        <span class="hv-seal" aria-hidden="true">{site.seal}</span>
+        <span><h1 class="hv-name">{site.name}</h1><span class="hv-tag">{site.tagline}</span></span>
+      </a>
+      <nav class="hv-nav" aria-label="主导航">
+        {navDefaults.map((n) => <a href={n.href} class={n.key === 'search' ? 'keep' : undefined}>{n.label}</a>)}
+        <button id="hv-sound" class="on" type="button" aria-pressed="true"><i></i>声音</button>
+      </nav>
+    </header>
 
-    <a class="practice-entry" href="/write.html?scene=farewell#writingJourney">
-      <span class="practice-label">这次，写一场送别</span>
-      <strong>给远行的朋友，写几句 <span aria-hidden="true">→</span></strong>
-      <span class="practice-desc">记住一个细节，借古人一种写法，再慢慢改成自己的句子。</span>
-      <span class="practice-process">记真事 → 找写法 → 留初稿 → 慢慢改</span>
-    </a>
+    <main id="hv-verse" aria-live="polite"></main>
 
-    <form class="searchbar" action="/search.html" method="get" role="search">
-      <label for="q">检索诗词</label>
-      <input id="q" name="q" type="search" placeholder="诗题、作者，或记得的一句「床前明月光」" autocomplete="off" />
-      <button type="submit">检索</button>
-    </form>
+    <aside id="hv-note" hidden role="dialog" aria-label="字词注释">
+      <button class="nt-x" type="button" aria-label="关闭">×</button>
+      <b class="nt-k"></b>
+      <p class="nt-t"></p>
+      <a class="nt-a" hidden href="/lexicon.html"></a>
+    </aside>
 
-    <div class="row">
-      <a class="pill" href="/browse.html">分类浏览</a>
-      <a class="pill" href="/collection.html">我的诗集</a>
-      <a class="pill" href="/write.html" data-nav-key="write">写诗</a>
-      <button type="button" class="pill" id="randomBtn">随机一首</button>
-    </div>
-  </section>
+    <footer class="hv-foot">
+      <div class="hv-left">
+        <p id="hv-hour"></p>
+        <nav id="hv-realms" aria-label="四首诗"></nav>
+      </div>
+      <div class="hv-cta">
+        <p class="hv-hint">点诗里<b>带圈</b>的字，画会回应你</p>
+        <a id="hv-more" hidden href="/chunjiang/index.html"><span>走完这一夜</span> →</a>
+        <a id="hv-read" class="primary" href="/browse.html"><span>读这首全诗</span> →</a>
+        <a href="/library.html">进入{site.name}书斋 →</a>
+      </div>
+    </footer>
 
-  {
-    daily && (
-      <section class="daily">
-        <h2 class="flat">每日一诗</h2>
-        <a class="daily-title" href={`/poems/${daily.id}.html`}>{daily.data.title}</a>
-        <p class="daily-line">{daily.data.body[0]?.text}</p>
-        <p class="meta">{daily.data.dynasty} · {dailyAuthorName} · <a href={`/poems/${daily.id}.html#evidence`}>依据</a></p>
-      </section>
-    )
-  }
-
-  <section class="note-box resume" id="resumeWrite" hidden>
-    <p class="kicker">接着上次写</p>
-    <p><a id="resumeLink" href="/write.html" data-nav-key="write">继续写</a></p>
-  </section>
-
-  <section>
-    <h2>从读懂一句，到写下自己的句子</h2>
-    <p class="lead">
-      给喜欢古诗、也想亲手写几句的人。可以查诗、看意象与典故，也可以带着一件自己的小事来起笔。
-      不急着合格律，先把想说的话留住。
-    </p>
-    <ul class="howto">
-      <li><strong>从真事找写法</strong>：送别练习从你的细节出发，用古诗里的动作、景物和转折作参考，正文由你自己写。</li>
-      <li><strong>留下每次选择</strong>：留初稿，记下修改缘由，比较前后两稿；意象、典故与原诗有出处入口。</li>
-      <li><strong>免费、不注册、不收个人信息</strong>：收藏与草稿只存在你自己的设备上，随时能导出。</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>从哪儿进去</h2>
-    <div class="facets">
-      {facets.map((f) => (
-        <a class="facet" href={f.href}>
-          <span class="facet-label">{f.label}</span>
-          <span class="facet-hint">按{f.label}看</span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section>
-    <h2>这里怎么用</h2>
-    <ul class="howto">
-      <li>读诗时，作者、意象、典故、词牌都能点，一处能跳十处；每处都附古籍原文，可核对。</li>
-      <li>写诗时，说一个情感方向，它递上意象与典故；押不上韵，它给可换的字。</li>
-      <li>你写的东西与修改过程存在这台设备上，可以导出备份，也可以生成诗笺发给朋友。</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>现在有多少内容</h2>
-    <p class="meta">
-      诗文 {counts.poems} 篇（其中 {counts.explained} 篇已有本站撰写的注释、译文与赏析）· 作者页 {counts.poets} ·
-      意象 {counts.imagery} · 典故 {counts.allusions} · 词牌 {counts.cipai}
-    </p>
-    <p class="note-box">
-      精编层按统编教材篇目推进，顺序是高中 → 初中 → 小学，诗词曲与文言一并收。
-      还没写讲解的篇目只有公版原文与依据，<a href="/syllabus.html">教材顺序</a>页会标「讲解待补」，不会假装完成。
-    </p>
-  </section>
-
-  <section>
-    <h2>已写好的词条</h2>
-    <p class="meta">按意象、典故、词牌分开。点一条可以看释义、出处与例句；也可以<a href="/lexicon.html">看全部词条索引</a>。</p>
-    <div class="lex-groups">
-      <section class="lex-group">
-        <h3>意象 <span class="lex-count">{imagery.length}</span></h3>
-        <div class="lex-list">
-          {imagery.slice(0, 12).map((e) => <a class="pill" href={`/imagery/${e.id}.html`}>{e.data.name}</a>)}
-        </div>
-        {
-          imagery.length > 12 && (
-            <details class="lex-more">
-              <summary>展开其余 {imagery.length - 12} 个</summary>
-              <div class="lex-list">
-                {imagery.slice(12).map((e) => <a class="pill" href={`/imagery/${e.id}.html`}>{e.data.name}</a>)}
-              </div>
-            </details>
-          )
-        }
-      </section>
-
-      <section class="lex-group">
-        <h3>典故 <span class="lex-count">{allusions.length}</span></h3>
-        <div class="lex-list">
-          {allusions.slice(0, 12).map((e) => <a class="pill" href={`/allusions/${e.id}.html`}>{e.data.name}</a>)}
-        </div>
-        {
-          allusions.length > 12 && (
-            <details class="lex-more">
-              <summary>展开其余 {allusions.length - 12} 个</summary>
-              <div class="lex-list">
-                {allusions.slice(12).map((e) => <a class="pill" href={`/allusions/${e.id}.html`}>{e.data.name}</a>)}
-              </div>
-            </details>
-          )
-        }
-      </section>
-
-      <section class="lex-group">
-        <h3>词牌 <span class="lex-count">{cipai.length}</span></h3>
-        <div class="lex-list">
-          {cipai.map((e) => <a class="pill" href={`/cipai/${e.id}.html`}>{e.data.name}</a>)}
-        </div>
-      </section>
-    </div>
-  </section>
-</Layout>
-
-<script>
-  const btn = document.getElementById('randomBtn');
-  const idx = JSON.parse(document.getElementById('page-data')!.textContent!);
-  btn?.addEventListener('click', () => {
-    if (!idx.length) return;
-    location.href = `/poems/${idx[Math.floor(Math.random() * idx.length)].id}.html`;
-  });
-
-  const resume = document.getElementById('resumeWrite');
-  const resumeLink = document.getElementById('resumeLink');
-  try {
-    const work = JSON.parse(localStorage.getItem('gfj.workbench') || 'null');
-    if (work && String(work.text || '').trim()) {
-      const title = work.title ? '《' + work.title + '》' : '一篇未命名的草稿';
-      const first = String(work.text).split(/\n|。|！|？|；/).find((s: string) => s.trim());
-      resumeLink!.textContent = `继续写 ${title}${first ? ' · ' + first.trim().slice(0, 14) : ''} →`;
-      resume!.hidden = false;
-    }
-  } catch {
-    /* 浏览器不给读存储时，不显示这张卡片 */
-  }
-</script>
-
-<style>
-  .practice-entry { display:flex; flex-direction:column; gap:.7rem; padding:1.4rem 1.5rem; margin:1.8rem 0; border:1px solid var(--rule); border-left:3px solid var(--seal-red); background:var(--scrim); color:var(--ink); text-decoration:none; }
-  .practice-entry:hover { border-color:var(--seal-red); }
-  .practice-label { font-size:.8rem; color:var(--seal-red); letter-spacing:.12em; }
-  .practice-entry strong { font-family:'Noto Serif SC',serif; font-size:clamp(1.1rem,3vw,1.45rem); font-weight:500; }
-  .practice-entry strong span { float:right; margin-left:.5rem; }
-  .practice-desc { color:var(--ink-soft); font-size:.9rem; }
-  .practice-process { font-size:.78rem; color:var(--ink-soft); padding-top:.6rem; border-top:1px solid var(--rule); }
-  .hero {
-    margin-bottom: 2.6rem;
-  }
-  .lead {
-    font-size: 1.02rem;
-    color: var(--ink-soft);
-    max-width: 42ch;
-  }
-  .searchbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-    margin: 1.4rem 0 0.9rem;
-  }
-  .searchbar label {
-    width: 100%;
-    font-size: 0.8rem;
-    letter-spacing: 0.16em;
-    color: var(--ink-faint);
-  }
-  .searchbar input {
-    flex: 1 1 14rem;
-    font: inherit;
-    padding: 0.6rem 0.8rem;
-    border: 1px solid var(--rule);
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.72);
-    color: var(--ink);
-  }
-  .searchbar input:focus {
-    border-color: var(--seal-red);
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(168, 60, 44, 0.12);
-  }
-  button.pill,
-  .searchbar button {
-    font: inherit;
-    cursor: pointer;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: 2px;
-    padding: 0.6rem 1.1rem;
-  }
-  button.pill {
-    background: rgba(255, 255, 255, 0.5);
-    color: var(--ink-soft);
-    border-color: var(--rule);
-    padding: 0.2rem 0.7rem;
-  }
-  button.pill:hover {
-    border-color: var(--seal-red);
-    color: var(--seal-red);
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 0;
-    margin: 0.6rem 0 1.2rem;
-  }
-  .daily {
-    border: 1px solid var(--rule);
-    background: var(--scrim);
-    padding: 1.1rem 1.2rem;
-    margin-bottom: 2.4rem;
-  }
-  .daily h2.flat {
-    margin: 0 0 0.5rem;
-    border: 0;
-    padding: 0;
-    font-size: 0.82rem;
-    letter-spacing: 0.2em;
-    color: var(--seal-red);
-  }
-  .daily-title {
-    font-family: 'Noto Serif SC', serif;
-    font-weight: 700;
-    font-size: 1.3rem;
-    text-decoration: none;
-    color: var(--ink);
-  }
-  .daily-title:hover {
-    color: var(--seal-red);
-  }
-  .daily-line {
-    margin: 0.4rem 0 0.2rem;
-    font-size: 1.04rem;
-    color: var(--ink-soft);
-  }
-  .meta {
-    font-size: 0.86rem;
-    color: var(--ink-faint);
-  }
-  .facets {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-  }
-  .facet {
-    display: block;
-    padding: 0.8rem 0.9rem;
-    border: 1px solid var(--rule);
-    background: rgba(255, 255, 255, 0.45);
-    text-decoration: none;
-    color: var(--ink);
-    transition: border-color 0.16s ease, transform 0.16s ease;
-  }
-  .facet:hover {
-    border-color: var(--seal-red);
-    transform: translateY(-2px);
-  }
-  .facet-label {
-    display: block;
-    font-family: 'Noto Serif SC', serif;
-    font-weight: 700;
-  }
-  .facet-hint {
-    font-size: 0.8rem;
-    color: var(--ink-faint);
-  }
-  .note-box {
-    margin-top: 0.8rem;
-  }
-  .resume {
-    margin: 0 0 2rem;
-    padding: 0.8rem 1rem;
-  }
-  .resume .kicker {
-    margin: 0 0 0.15rem;
-    color: var(--seal-red);
-  }
-  .resume p {
-    margin: 0;
-  }
-  .resume a {
-    font-family: 'Noto Serif SC', serif;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .lex-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 1rem 1.6rem;
-    margin-top: 0.9rem;
-  }
-  .lex-group {
-    border-top: 1px solid var(--rule);
-    padding-top: 0.75rem;
-  }
-  .lex-group h3 {
-    margin: 0 0 0.55rem;
-    border: 0;
-    padding: 0;
-    font-size: 0.95rem;
-  }
-  .lex-count {
-    margin-left: 0.2rem;
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--ink-faint);
-  }
-  .lex-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .lex-list .pill {
-    margin: 0;
-  }
-  .lex-more {
-    margin-top: 0.55rem;
-  }
-  .lex-more summary {
-    cursor: pointer;
-    font-size: 0.82rem;
-    color: var(--seal-red);
-  }
-  .lex-more .lex-list {
-    margin-top: 0.5rem;
-  }
-
-  .wordmark { font-size: clamp(2.4rem, 1.4rem + 5vw, 3.6rem); letter-spacing: 0.22em; margin: 0 0 0.9rem; }
-  .epigraph { font-family: 'Noto Serif SC', serif; font-size: 1.16rem; letter-spacing: 0.1em; color: var(--ink); margin: 0 0 0.3rem; }
-  .epigraph-sub { font-size: 0.92rem; letter-spacing: 0.06em; color: var(--ink-faint); margin: 0 0 1.6rem; }
-  .howto { padding-left: 1.2rem; color: var(--ink-soft); font-size: 0.96rem; }
-  .howto li { margin-bottom: 0.4rem; }
-</style>
+    <noscript>
+      <p class="hv-noscript">这一页的诗境需要 JavaScript。也可以直接 <a href="/library.html">进入书斋</a> 读诗。</p>
+    </noscript>
+    <script type="module" src="/home/main.js" is:inline></script>
+    <script is:inline>
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+      }
+    </script>
+  </body>
+</html>

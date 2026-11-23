@@ -40,6 +40,9 @@ const bodyFiles = [
   ...walk(join(ROOT, 'content'), ['.md']),
   ...walk(join(ROOT, 'src'), ['.astro', '.ts', '.js', '.css']),
   ...walk(join(ROOT, 'data'), ['.json']),
+  // 首页四境与《春江花月夜》一夜：文字写在静态脚本里，也要进字体子集
+  ...walk(join(ROOT, 'public/home'), ['.js', '.css']),
+  ...walk(join(ROOT, 'public/chunjiang'), ['.js', '.html', '.css']),
 ];
 const bodyTexts = readAll(bodyFiles);
 for (const f of ['.cache/k12-poems.json', '.cache/shijing.json']) {

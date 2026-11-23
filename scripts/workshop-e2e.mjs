@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export async function checkWorkshop({ BASE, runBlock, shot, noOverflow }) {
   await runBlock('送别引导 / 初稿修改 / 刷新恢复 / 诗集导出', async (page) => {
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/library.html', { waitUntil: 'networkidle' });
     await shot(page, '11-workshop-home');
     await page.locator('.practice-entry').click();
     await page.waitForURL(/scene=farewell/);
