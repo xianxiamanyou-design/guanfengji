@@ -52,6 +52,7 @@ body[data-realm='jiangxue'] #hv-shade { background: linear-gradient(to bottom, r
 .hv-poem.on .ch { opacity: 1; filter: none; transform: none; transition-delay: calc(var(--d) * 1ms); }
 .hv-poem.off { transition: opacity .9s ease; opacity: 0; }
 .word { pointer-events: auto; position: relative; display: inline; border-radius: 4px; }
+.hv-poem:not(.settled) .word { pointer-events: none; }
 .hv-poem.on .word .ch { -webkit-text-emphasis: open circle var(--zhu); text-emphasis: open circle var(--zhu); -webkit-text-emphasis-position: over right; text-emphasis-position: over right; }
 .word:hover .ch, .word.picked .ch { -webkit-text-emphasis-style: filled circle; text-emphasis-style: filled circle; }
 .word:focus-visible { outline: 1px dashed var(--zhu); outline-offset: 4px; }
@@ -68,6 +69,7 @@ body[data-realm='jiangxue'] #hv-shade { background: linear-gradient(to bottom, r
 #hv-note .nt-k { display: block; font-size: 22px; letter-spacing: 0.25em; margin-bottom: 6px; }
 #hv-note .nt-t { margin: 0; font-size: 15px; line-height: 1.85; color: #3a3631; }
 #hv-note .nt-a { display: inline-block; margin-top: 10px; font-size: 14px; color: var(--zhu); text-decoration: none; letter-spacing: 0.1em; }
+#hv-note .nt-a[hidden] { display: none; }
 #hv-note .nt-a:hover { text-decoration: underline; }
 #hv-note .nt-x { position: absolute; top: 8px; right: 10px; font-size: 18px; color: #8a847a; line-height: 1; padding: 4px; }
 

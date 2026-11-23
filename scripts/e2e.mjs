@@ -379,7 +379,7 @@ await runBlock('首页四境 / 圈点 / 换境 / 春江一夜', async (page) => 
   await page.waitForFunction(() => document.body.classList.contains('live') || document.body.classList.contains('no-webgl'), null, { timeout: 90000 });
   assert.equal(await page.locator('.realm').count(), 4);
   assert.ok((await page.locator('.hv-poem.on .word').count()) >= 5, '可点的字太少');
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5800);
   await page.locator('.hv-poem.on .word[data-k="钟声"]').click();
   await page.waitForTimeout(500);
   assert.equal(await page.locator('#hv-note').isVisible(), true);
@@ -388,7 +388,7 @@ await runBlock('首页四境 / 圈点 / 换境 / 春江一夜', async (page) => 
   await shot(page, '20-home-fengqiao');
   await page.locator('#hv-note .nt-x').click();
   await page.locator('.realm[data-id="jiangxue"]').click();
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5800);
   assert.equal(await page.evaluate(() => document.body.dataset.realm), 'jiangxue');
   assert.ok((await page.locator('.hv-poem.on').innerText()).includes('孤'));
   await page.locator('.hv-poem.on .word[data-k="孤舟"]').click();
@@ -396,7 +396,7 @@ await runBlock('首页四境 / 圈点 / 换境 / 春江一夜', async (page) => 
   assert.match(await page.locator('#hv-note .nt-a').getAttribute('href'), /^\/imagery\/guzhou\.html$/);
   await shot(page, '21-home-jiangxue');
   await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5800);
   assert.equal(await page.evaluate(() => document.body.dataset.realm), 'saishang');
   for (const id of ['jiangxue', 'saishang', 'fengqiao', 'chunjiang']) {
     const r = await page.request.get(BASE + `/home/posters/${id}.jpg`);
