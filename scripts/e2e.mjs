@@ -8,11 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { checkWorkshop } from './workshop-e2e.mjs';
 
 const PORT = 4401;
 const BASE = `http://localhost:${PORT}`;
-const OUT = path.join('docs', 'verify', new Date().toISOString().slice(0, 10));
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const OUT = path.join('docs', 'verify', new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date()));
+// 本机默认用 Google Chrome；别的环境可用 E2E_CHROME 指定浏览器，E2E_CHROME_ARGS 追加启动参数（空格分隔）
+const CHROME = process.env.E2E_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!fs.existsSync(CHROME)) {
   console.error('✗ 找不到 Google Chrome，无法做浏览器验收。');
   process.exit(1);
@@ -34,7 +36,7 @@ const waitServer = async () => {
 };
 await waitServer();
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: (process.env.E2E_CHROME_ARGS || '').split(' ').filter(Boolean) });
 let failures = 0;
 const runBlock = async (name, fn, { allowNotFound = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
@@ -65,10 +67,12 @@ const noOverflow = async (page, label) => {
 
 // 1. 阅读、检索、标注、写作、收藏
 await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  // 原首页的检索、每日一诗、词条，现在在书斋页
+  await page.goto(BASE + '/library.html', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('h1').count(), 1);
-  await shot(page, '01-home');
-  await noOverflow(page, '首页');
+  assert.ok(await page.locator('#q').count(), '书斋页缺检索框');
+  await shot(page, '01-library');
+  await noOverflow(page, '书斋');
 
   await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
   const syllabus = await page.locator('main').innerText();
@@ -122,7 +126,7 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await shot(page, '06-collection');
 
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const [p, label] of [['/', '首页'], ['/syllabus.html', '教材顺序'], ['/poems/pipaxing.html', '琵琶行'], ['/write.html', '写诗']]) {
+  for (const [p, label] of [['/', '首页'], ['/library.html', '书斋'], ['/syllabus.html', '教材顺序'], ['/poems/pipaxing.html', '琵琶行'], ['/write.html', '写诗']]) {
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
     await noOverflow(page, label + '（375px）');
   }
@@ -234,7 +238,7 @@ await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (pag
     await again.uncheck();
   }
 
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/library.html', { waitUntil: 'networkidle' });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForTimeout(500);
   await page.goto(BASE + '/syllabus.html', { waitUntil: 'networkidle' });
@@ -247,7 +251,7 @@ await runBlock('设置 / 深链 / 校对持久化 / 离线 / 键盘', async (pag
   assert.ok((await page.locator('body').innerText()).length > 0);
   await ctx.setOffline(false);
 
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/library.html', { waitUntil: 'networkidle' });
   await page.keyboard.press('Tab');
   assert.ok((await page.evaluate(() => document.activeElement?.textContent ?? '')).includes('跳到主要内容'));
 });
@@ -261,7 +265,7 @@ await runBlock(
     assert.ok((await page.locator('body').innerText()).includes('观风集'));
     await shot(page, '09-404');
 
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/library.html', { waitUntil: 'networkidle' });
     await page.click('#randomBtn');
     await page.waitForURL(/\/poems\//, { timeout: 5000 });
 
@@ -366,6 +370,51 @@ await runBlock('9 万首经典语料库检索 / 324 篇教材全覆盖', async (
   assert.equal(await firstCorpus.evaluate((el) => el.open), true, '点击经典语料条目应就地展开全文');
   await shot(page, '14-search-corpus-90k');
 });
+
+// 6. 首页四境：圈点、注释签、换境、静帧、春江一夜
+await runBlock('首页四境 / 圈点 / 换境 / 春江一夜', async (page) => {
+  await page.goto(BASE + '/?scene=fengqiao', { waitUntil: 'load' });
+  assert.equal(await page.locator('h1').count(), 1);
+  assert.match(await page.locator('#hv-poster').getAttribute('src'), /posters\/fengqiao\.jpg$/);
+  await page.waitForFunction(() => document.body.classList.contains('live') || document.body.classList.contains('no-webgl'), null, { timeout: 90000 });
+  assert.equal(await page.locator('.realm').count(), 4);
+  assert.ok((await page.locator('.hv-poem.on .word').count()) >= 5, '可点的字太少');
+  await page.waitForTimeout(3500);
+  await page.locator('.hv-poem.on .word[data-k="钟声"]').click();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#hv-note').isVisible(), true);
+  assert.match(await page.locator('#hv-note .nt-t').innerText(), /欧阳修/);
+  assert.match(await page.locator('#hv-read').getAttribute('href'), /^\/poems\/fengqiaoyebo\.html$/);
+  await shot(page, '20-home-fengqiao');
+  await page.locator('#hv-note .nt-x').click();
+  await page.locator('.realm[data-id="jiangxue"]').click();
+  await page.waitForTimeout(3500);
+  assert.equal(await page.evaluate(() => document.body.dataset.realm), 'jiangxue');
+  assert.ok((await page.locator('.hv-poem.on').innerText()).includes('孤'));
+  await page.locator('.hv-poem.on .word[data-k="孤舟"]').click();
+  await page.waitForTimeout(400);
+  assert.match(await page.locator('#hv-note .nt-a').getAttribute('href'), /^\/imagery\/guzhou\.html$/);
+  await shot(page, '21-home-jiangxue');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(3500);
+  assert.equal(await page.evaluate(() => document.body.dataset.realm), 'saishang');
+  for (const id of ['jiangxue', 'saishang', 'fengqiao', 'chunjiang']) {
+    const r = await page.request.get(BASE + `/home/posters/${id}.jpg`);
+    assert.equal(r.status(), 200, `缺静帧 ${id}`);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(800);
+  await noOverflow(page, '首页（375px）');
+  await shot(page, '22-home-mobile');
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(BASE + '/chunjiang/index.html', { waitUntil: 'load' });
+  assert.equal(await page.locator('h1').count(), 1);
+  await page.waitForFunction(() => !document.getElementById('enter').disabled, null, { timeout: 90000 });
+  await shot(page, '23-chunjiang-intro');
+});
+
+await checkWorkshop({ BASE, runBlock, shot, noOverflow });
 
 await browser.close();
 preview.kill('SIGTERM');

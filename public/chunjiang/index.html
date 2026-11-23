@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>春江花月夜 · 一夜，从月升到月落</title>
+  <meta name="description" content="张若虚《春江花月夜》，三维实时渲染的一整夜：潮生、花林、孤月、流水、扁舟、楼台、鸿雁、落花、海雾，九章连续漫游。" />
+  <meta name="theme-color" content="#04070c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304070c'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23efe9dc'/%3E%3Cpath d='M6 46h52' stroke='%23efe9dc' stroke-width='2' opacity='.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/fonts/lxgw-wenkai/result.css" />
+  <link rel="stylesheet" href="/fonts/noto-serif-sc-400/result.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-label="春江花月夜的三维夜景"></canvas>
+  <div id="veil"></div>
+
+  <!-- 开场 -->
+  <section id="intro" aria-labelledby="introTitle">
+    <div class="intro-inner">
+      <h1 id="introTitle" class="intro-title">春江花月夜</h1>
+      <div class="intro-side">
+        <p class="intro-author"><span class="seal-sm">唐</span>张若虚</p>
+        <p class="intro-praise">孤篇横绝，竟为大家。<span>—— 王闿运</span></p>
+      </div>
+    </div>
+    <div class="intro-foot">
+      <p class="intro-sub">一夜，从月升到月落。九章，三十六句。</p>
+      <button id="enter" class="enter" disabled>
+        <span class="enter-moon"></span>
+        <span class="enter-label">月正在升起</span>
+      </button>
+      <div class="loadbar"><i id="loadfill"></i></div>
+      <p class="intro-tip">建议戴耳机 · 滚动或轻点前行</p>
+    </div>
+    <p class="nojs">请在浏览器中启用 JavaScript，才能进入这一夜。</p>
+  </section>
+
+  <!-- 诗句 -->
+  <main id="verses" aria-live="polite"></main>
+
+  <!-- 顶栏 -->
+  <header id="hud" hidden>
+    <a class="brand" href="/" title="回到首页">春江花月夜<span>张若虚</span></a>
+    <nav class="ctrls">
+      <button id="btnAuto" class="ctl on" aria-pressed="true"><i></i>自动</button>
+      <button id="btnSound" class="ctl on" aria-pressed="true"><i></i>声音</button>
+      <button id="btnText" class="ctl on" aria-pressed="true"><i></i>诗句</button>
+      <button id="btnPoem" class="ctl">全诗</button>
+    </nav>
+  </header>
+
+  <!-- 月轨：进度就是月亮走过的路 -->
+  <nav id="arc" hidden aria-label="章节">
+    <svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
+      <path id="arcPath" d="M20 82 Q300 -40 580 82" />
+      <path id="arcDone" d="M20 82 Q300 -40 580 82" />
+    </svg>
+    <div id="arcTicks"></div>
+    <div id="arcMoon"></div>
+  </nav>
+
+  <div id="hint" hidden>滚动 · 轻点 · 前行</div>
+  <div id="gloss" role="tooltip" hidden><b></b><em></em><p></p></div>
+
+  <!-- 终章 -->
+  <section id="finale" hidden aria-label="全诗">
+    <div class="finale-scroll"><div id="finalePoem" class="finale-poem"></div></div>
+    <div class="finale-foot">
+      <button id="again" class="enter small"><span class="enter-label">再看一夜</span></button>
+      <button id="stay" class="ghost">只看月</button>
+      <a class="ghost" href="/poems/chunjianghuayue.html">读讲解</a>
+      <a class="ghost" href="/">回首页</a>
+    </div>
+  </section>
+
+  <noscript><style>.nojs{display:block!important}.enter,.loadbar{display:none}</style></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

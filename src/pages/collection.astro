@@ -42,6 +42,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 </Layout>
 
 <script>
+  import { appendVersion, readContext, readVersions, writingHistoryMarkdown } from '../lib/writing-history';
   const titles = JSON.parse(document.getElementById('page-data')!.textContent!);
   const favKey = 'gfj.favorites';
   const draftKey = 'gfj.drafts';
@@ -111,6 +112,10 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
           author: d.author || '',
           date: d.date || '',
           at: Date.now(),
+          draftId: d.id || String(d.at),
+          draftCreatedAt: d.at,
+          context: readContext(d.context),
+          versions: readVersions(d.versions).length ? readVersions(d.versions) : appendVersion([], d.text, '载入时留存'),
         }),
       );
       location.href = '/write.html';
@@ -122,7 +127,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
   function draftToMd(d: any) {
     var lines = ['### ' + (d.title || '无题'), ''];
     if (d.author || d.date) lines.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
-    lines.push(d.text, '');
+    lines.push(d.text, '', ...writingHistoryMarkdown(d));
     return lines;
   }
 
@@ -213,6 +218,8 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       }
       const cur = readDrafts();
       if (!cur[index]) return;
+      const history = readVersions(cur[index].versions);
+      const initial = history.length ? history : appendVersion([], cur[index].text, '编辑前留存');
       cur[index] = {
         ...cur[index],
         title: title.value.trim(),
@@ -220,6 +227,7 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
         date: date.value,
         text: body.value.trim(),
         updatedAt: Date.now(),
+        versions: appendVersion(initial, body.value, '在诗集页保存修改'),
       };
       localStorage.setItem(draftKey, JSON.stringify(cur));
       renderDrafts();
@@ -282,13 +290,39 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
       out.addEventListener('click', () => {
         const text = ['# ' + (d.title || '无题'), ''];
         if (d.author || d.date) text.push('> ' + [d.author, d.date].filter(Boolean).join(' · '), '');
-        text.push(d.text, '', '---', '由观风集导出。');
+        text.push(d.text, '', ...writingHistoryMarkdown(d), '---', '由观风集导出。');
         download((d.title || '无题') + '.md', text.join('\n'));
         draftStatus.textContent = '已导出这一篇。';
       });
 
       actions.append(cont, edit, rm, out);
       li.append(strong, span, actions);
+      const context = readContext(d.context);
+      const versions = readVersions(d.versions);
+      if (context || versions.length) {
+        const history = document.createElement('details');
+        history.className = 'draft-history';
+        const summary = document.createElement('summary');
+        summary.textContent = `写作缘由与过程 · ${versions.length} 稿`;
+        history.append(summary);
+        const paragraph = (label: string, value: string) => {
+          if (!value) return;
+          const p = document.createElement('p');
+          p.textContent = label + value;
+          history.append(p);
+        };
+        if (context) {
+          paragraph('送给：', context.person);
+          paragraph('记住的细节：', context.detail);
+          paragraph('想说的话：', context.intention);
+          paragraph('语气：', context.tone);
+        }
+        versions.forEach((version, i) => {
+          paragraph(i === 0 ? '初稿：\n' : `修改稿 ${i}：\n`, version.text);
+          paragraph('记录：', version.reason);
+        });
+        li.append(history);
+      }
       drafts.append(li);
     });
     updateStats();
@@ -321,6 +355,9 @@ const titles: Record<string, string> = Object.fromEntries(poems.map((p) => [p.id
 </script>
 
 <style>
+  :global(.draft-history) { flex-basis:100%; margin:.5rem 0; border-left:2px solid var(--accent); padding:.6rem .9rem; background:var(--scrim); }
+  :global(.draft-history summary) { cursor:pointer; font-size:.88rem; }
+  :global(.draft-history p) { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9rem; }
   .lead {
     color: var(--ink-soft);
   }

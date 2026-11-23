@@ -6,6 +6,7 @@
 import { RhymeEngine, rhymeCharOf, RHYME_BOOKS } from './rhyme';
 import type { RhymeBookKey } from './rhyme';
 import { findLineInCorpus } from './corpus';
+import { initWritingJourney } from './writing-journey';
 
 type Imagery = {
   id: string;
@@ -112,6 +113,11 @@ export function initWrite() {
   let newDraftTimer = 0;
   let confirmNew = false;
   let lastSavedSig = '';
+  let draftId = '';
+  let draftCreatedAt = 0;
+  let journey: ReturnType<typeof initWritingJourney>;
+  let savedWorkbench: Record<string, any> = {};
+  let lastRhymeChange: { before: string; after: string } | null = null;
 
   /* ---------- 自动保存 ---------- */
 
@@ -136,14 +142,20 @@ export function initWrite() {
       author: authorInput.value,
       date: dateInput.value,
       at: Date.now(),
+      draftId,
+      draftCreatedAt,
+      ...journey.snapshot(),
     };
   }
 
   function restoreWorkbench() {
     try {
       const saved = JSON.parse(localStorage.getItem(WORK_KEY) || 'null');
-      const hasContent = String(saved?.text ?? '').trim() || String(saved?.title ?? '').trim();
+      const hasContent = String(saved?.text ?? '').trim() || String(saved?.title ?? '').trim() || saved?.context || saved?.versions?.length;
       if (!saved || !hasContent) return false;
+      savedWorkbench = saved;
+      draftId = typeof saved.draftId === 'string' ? saved.draftId : '';
+      draftCreatedAt = typeof saved.draftCreatedAt === 'number' ? saved.draftCreatedAt : 0;
       titleInput.value = saved.title ?? '';
       bodyInput.value = saved.text ?? '';
       authorInput.value = saved.author ?? '';
@@ -155,23 +167,26 @@ export function initWrite() {
     }
   }
 
-  function scheduleAutosave() {
-    setStatus('正在保存…', 'saving');
+  function persistWorkbench() {
     window.clearTimeout(autoTimer);
-    autoTimer = window.setTimeout(() => {
+    try {
       const snap = snapshot();
-      if (!snap.text.trim() && !snap.title.trim()) {
+      if (!snap.text.trim() && !snap.title.trim() && !snap.context && !snap.versions.length) {
         localStorage.removeItem(WORK_KEY);
         setStatus('尚无草稿');
         return;
       }
-      try {
-        localStorage.setItem(WORK_KEY, JSON.stringify(snap));
-        setStatus(`已自动保存 ${clock(snap.at)}`, 'saved');
-      } catch {
-        setStatus('这台设备的浏览器不允许保存，请用「保存到诗集」或导出。');
-      }
-    }, 650);
+      localStorage.setItem(WORK_KEY, JSON.stringify(snap));
+      setStatus(`已自动保存 ${clock(snap.at)}`, 'saved');
+    } catch {
+      setStatus('自动保存失败，请保持页面打开，先生成诗笺或复制正文备份。');
+    }
+  }
+
+  function scheduleAutosave() {
+    setStatus('正在保存…', 'saving');
+    window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(persistWorkbench, 650);
   }
 
   $('saveDraft')!.addEventListener('click', () => {
@@ -180,14 +195,18 @@ export function initWrite() {
       setStatus('还没写内容，先写一句吧。');
       return;
     }
+    const history = journey.captureForSave();
     const draft = {
+      id: draftId || `poem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       title: titleInput.value.trim(),
       text,
       author: authorInput.value.trim(),
       date: dateInput.value,
-      at: Date.now(),
+      at: draftCreatedAt || Date.now(),
+      updatedAt: Date.now(),
+      ...history,
     };
-    const sig = [draft.title, draft.text, draft.author, draft.date].join('\u0000');
+    const sig = JSON.stringify([draft.title, draft.text, draft.author, draft.date, history]);
     if (sig === lastSavedSig) {
       setStatus('这篇刚保存过，不用重复保存。');
       return;
@@ -195,9 +214,14 @@ export function initWrite() {
     try {
       const parsed = JSON.parse(localStorage.getItem('gfj.drafts') ?? '[]');
       const list = Array.isArray(parsed) ? parsed : [];
-      list.unshift(draft);
-      localStorage.setItem('gfj.drafts', JSON.stringify(list.slice(0, 60)));
+      const existing = draftId ? list.findIndex((d: any) => (d.id || String(d.at)) === draftId) : -1;
+      if (existing >= 0) list[existing] = draft;
+      else list.unshift(draft);
+      localStorage.setItem('gfj.drafts', JSON.stringify(list));
+      draftId = draft.id;
+      draftCreatedAt = draft.at;
       lastSavedSig = sig;
+      persistWorkbench();
       setStatus('已保存到诗集（仍只在这台设备里）', 'saved');
     } catch {
       setStatus('保存失败：浏览器存储空间可能满了，先去诗集页导出再试。');
@@ -209,11 +233,17 @@ export function initWrite() {
   });
 
   function clearDraft() {
+    window.clearTimeout(autoTimer);
     titleInput.value = '';
     bodyInput.value = '';
     authorInput.value = '';
     dateInput.value = todayValue();
-    localStorage.removeItem(WORK_KEY);
+    try { localStorage.removeItem(WORK_KEY); } catch { /* 正文仍可在页面内重新起草。 */ }
+    draftId = '';
+    draftCreatedAt = 0;
+    lastRhymeChange = null;
+    $('undoRhyme')!.hidden = true;
+    journey.reset();
     sentence = '';
     sentenceStart = 0;
     selectedChar = '';
@@ -375,8 +405,8 @@ export function initWrite() {
   /* ---------- 标签页 ---------- */
 
   const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role="tab"]')];
-  const tabPanels: Record<string, string> = { sentence: 'tabSentence', rhyme: 'tabRhyme', lex: 'tabLex', game: 'tabGame' };
-  type TabName = 'sentence' | 'rhyme' | 'lex' | 'game';
+  const tabPanels: Record<string, string> = { sentence: 'tabSentence', revision: 'tabRevision', rhyme: 'tabRhyme', lex: 'tabLex', game: 'tabGame' };
+  type TabName = 'sentence' | 'revision' | 'rhyme' | 'lex' | 'game';
 
   function activateTab(name: TabName, focus = false) {
     for (const btn of tabButtons) {
@@ -758,8 +788,11 @@ export function initWrite() {
     const span = replaceTarget;
     if (span && bodyInput.value.slice(span.start, span.end) === span.char) {
       const old = span.char;
+      const before = bodyInput.value;
       bodyInput.focus();
       bodyInput.setRangeText(ch, span.start, span.end, 'end');
+      lastRhymeChange = { before, after: bodyInput.value };
+      $('undoRhyme')!.hidden = false;
       selectedChar = ch;
       rhymeInput.value = ch;
       manualLock = true;
@@ -767,7 +800,7 @@ export function initWrite() {
       bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
       renderStrip();
       runRhyme(ch, ch === rhymeCharOf(locateSentence().text)).then(() => {
-        setRhymeStatus(`已把「${old}」换成「${ch}」。想改回，点候选里的原字即可。`);
+        setRhymeStatus(`已把「${old}」换成「${ch}」。请重读句意；可以点「撤销这次换字」改回。`);
       });
       return;
     }
@@ -779,6 +812,20 @@ export function initWrite() {
       setRhymeStatus(`已填回输入框：「${ch}」。要替换，先点句中那个字。`);
     }
   }
+
+  $('undoRhyme')!.addEventListener('click', () => {
+    if (!lastRhymeChange) return;
+    if (bodyInput.value !== lastRhymeChange.after) {
+      setRhymeStatus('换字之后正文又有改动，为保留这些文字，没有直接覆盖。可在「推敲」回看稿件。');
+      return;
+    }
+    bodyInput.value = lastRhymeChange.before;
+    lastRhymeChange = null;
+    $('undoRhyme')!.hidden = true;
+    bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
+    refreshAll(true);
+    setRhymeStatus('已撤销这次换字，正文恢复。');
+  });
 
   $('rhymeBtn')!.addEventListener('click', () => {
     const ch = rhymeInput.value.trim().slice(-1);
@@ -846,9 +893,10 @@ export function initWrite() {
     return { score: s, why };
   }
 
-  function rank<T extends Imagery | Allusion>(items: T[]): Scored<T>[] {
+  function rank<T extends Imagery | Allusion>(items: T[], browsing = false): Scored<T>[] {
     return items
       .map((item) => ({ item, ...score(item) }))
+      .filter((row) => browsing || row.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
   }
@@ -906,7 +954,7 @@ export function initWrite() {
     if (request) bits.push(`要求「${request}」`);
     recNote.textContent = bits.length
       ? `${bits.join(' · ')}：推荐 ${im.length} 个意象、${al.length} 个典故。`
-      : `词表共 ${data.imagery.length} 个意象、${data.allusions.length} 个典故。点一个要求，或把光标放进正文。`;
+      : `词表共 ${data.imagery.length} 个意象、${data.allusions.length} 个典故。先选一个情感方向，或直接搜词表。`;
 
     renderList(recImagery, im, '没有匹配的意象。换一个要求，或直接搜词表。');
     renderList(recAllusion, al, '没有匹配的典故。换一个要求，或直接搜词表。');
@@ -939,12 +987,12 @@ export function initWrite() {
     const im = rank(
       data.imagery.filter((x) =>
         [x.name, ...x.aliases, ...x.emotions, ...x.useTags, x.literal, x.poetic].join('').includes(q),
-      ),
+      ), true,
     );
     const al = rank(
       data.allusions.filter((x) =>
         [x.name, ...x.variants, ...x.emotions, ...x.useTags, x.meaning, x.book].join('').includes(q),
-      ),
+      ), true,
     );
     recNote.textContent = `词表里含「${q}」的：意象 ${im.length} 个、典故 ${al.length} 个。`;
     renderList(recImagery, im, '没有匹配的意象。换一个词，或点上面的要求。');
@@ -995,6 +1043,7 @@ export function initWrite() {
     }
 
     if (!lines.length) return;
+    recommend();
     const box = document.createElement('div');
     box.className = 'preselect';
     for (const line of lines) {
@@ -1558,12 +1607,46 @@ export function initWrite() {
 
   /* ---------- 启动 ---------- */
 
+  journey = initWritingJourney({
+    getText: () => bodyInput.value,
+    setText: (text) => {
+      bodyInput.value = text;
+      bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
+      refreshAll(true);
+    },
+    changed: scheduleAutosave,
+    focusBody: () => {
+      bodyInput.focus({ preventScroll: true });
+      $('composePanel')!.scrollIntoView({ block: 'start' });
+    },
+    useEmotion: (emotion) => {
+      request = emotion;
+      requestTags = data.groups.find((g) => g.label === emotion)?.tags || [emotion];
+      document.querySelectorAll<HTMLButtonElement>('[data-emotion]').forEach((button) => {
+        button.classList.toggle('on', button.dataset.emotion === emotion);
+      });
+      recommend();
+      activateTab('revision');
+    },
+  });
   const restored = restoreWorkbench();
+  journey.restore(savedWorkbench, restored);
+  if (params.get('scene') === 'farewell' && $('journeyGuide')!.hidden) {
+    $('toggleJourney')!.click();
+  }
+  if (savedWorkbench.context?.route) {
+    const emotion = savedWorkbench.context.tone === '开阔' ? '旷达' : '离别';
+    document.querySelector<HTMLButtonElement>(`[data-emotion="${emotion}"]`)?.click();
+    activateTab('revision');
+  }
 
   for (const el of [titleInput, authorInput, dateInput, bodyInput]) {
     el.addEventListener('input', scheduleAutosave);
   }
   bodyInput.addEventListener('input', scheduleSentence);
+  bodyInput.addEventListener('input', () => journey.refresh());
+  window.addEventListener('pagehide', persistWorkbench);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistWorkbench(); });
   for (const ev of ['keyup', 'click', 'select', 'focus'] as const) {
     bodyInput.addEventListener(ev, scheduleSentence);
   }

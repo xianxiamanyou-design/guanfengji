@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { buildRegistry } from '../lib/registry';
 import { RHYME_BOOKS } from '../scripts/rhyme';
+import WritingJourney from '../components/WritingJourney.astro';
 
 const { poems, imagery, allusions, cipai } = await buildRegistry();
 
@@ -68,10 +69,9 @@ const payload = {
   <script id="page-data" type="application/json" set:html={JSON.stringify(payload)}></script>
 
   <h1>写诗</h1>
-  <p class="lead">
-    这里不做格律警察。你完全可以不按前人的格式写，觉得顺口便写；
-    需要的时候才来问：这句能用什么意象，哪个字改一改就押韵了。
-  </p>
+  <p class="lead">把一件真事，写成自己的两句或四句。先落笔，再借意象、典故与韵脚慢慢推敲；不必一开始就合格律。</p>
+
+  <WritingJourney />
 
   <div class="desk" id="desk">
     <section class="panel compose" id="composePanel" aria-labelledby="composeTitle">
@@ -107,6 +107,11 @@ const payload = {
 
       <div class="used-lex" id="usedLex" hidden></div>
 
+      <div class="first-draft-row">
+        <button type="button" class="btn ghost small" id="captureFirst">留下初稿</button>
+        <span class="meta">留住现在的写法，再放心修改。</span>
+      </div>
+
       <div class="compose-actions">
         <button type="button" class="btn" id="saveDraft" title="快捷键：⌘/Ctrl + Enter">保存到诗集</button>
         <button type="button" class="btn ghost" id="newDraft">新写一首</button>
@@ -123,6 +128,7 @@ const payload = {
     <aside class="assistant" id="assistant" aria-label="写作助手">
       <div class="tabs" role="tablist" aria-label="写作助手">
         <button type="button" role="tab" id="tabBtnSentence" aria-controls="tabSentence" aria-selected="true" data-tab="sentence">当前句</button>
+        <button type="button" role="tab" id="tabBtnRevision" aria-controls="tabRevision" aria-selected="false" tabindex="-1" data-tab="revision">推敲</button>
         <button type="button" role="tab" id="tabBtnRhyme" aria-controls="tabRhyme" aria-selected="false" tabindex="-1" data-tab="rhyme">韵脚</button>
         <button type="button" role="tab" id="tabBtnLex" aria-controls="tabLex" aria-selected="false" tabindex="-1" data-tab="lex">词表</button>
         <button type="button" role="tab" id="tabBtnGame" aria-controls="tabGame" aria-selected="false" tabindex="-1" data-tab="game">诗令</button>
@@ -135,6 +141,33 @@ const payload = {
           <button type="button" class="btn ghost small" id="rhymeThisBtn">查这句的韵脚</button>
           <span class="meta">或点句中任意一个字</span>
         </p>
+      </section>
+
+      <section class="tab-panel" id="tabRevision" role="tabpanel" aria-labelledby="tabBtnRevision" hidden>
+        <h2 class="sub-h">一次，只改一处</h2>
+        <p class="meta" id="journeyDetailHint"></p>
+        <div class="revision-tasks" role="group" aria-label="推敲方向">
+          <button class="chip" type="button" data-revision-task="detail" aria-pressed="false">太直白</button>
+          <button class="chip" type="button" data-revision-task="repetition" aria-pressed="false">有重复</button>
+          <button class="chip" type="button" data-revision-task="intention" aria-pressed="false">心意写偏了</button>
+        </div>
+        <p id="revisionPrompt" class="revision-prompt"></p>
+        <p class="meta">这些是写作练习提示，不会自动改写正文。改字前也可先在「韵脚」查字义；同韵不等于同义。</p>
+        <label for="revisionReason">这次为什么改</label>
+        <textarea id="revisionReason" rows="2" maxlength="500" placeholder="如：把直接说不舍，改成送到站口仍不回头的动作。"></textarea>
+        <button class="btn small" type="button" id="recordRevision">记下这一稿与理由</button>
+        <p class="meta" id="versionStatus" role="status" aria-live="polite"></p>
+        <h2 class="sub-h">回看自己的选择</h2>
+        <p class="meta" id="versionCount"></p>
+        <label for="versionSelect">与哪一稿比较</label>
+        <select id="versionSelect" aria-label="选择对照稿"></select>
+        <div class="version-compare">
+          <div><h3>留下的稿</h3><p id="versionBefore"></p></div>
+          <div><h3>正在写的稿</h3><p id="versionAfter"></p></div>
+        </div>
+        <p class="meta" id="versionReason"></p>
+        <button class="btn ghost small" type="button" id="restoreVersion" disabled>把所选稿放回写作区</button>
+        <p class="meta">放回旧稿前会留存当前正文。所有稿件只保存在本机，随作品一起导出。</p>
       </section>
 
       <section class="tab-panel" id="tabRhyme" role="tabpanel" aria-labelledby="tabBtnRhyme" hidden>
@@ -164,6 +197,7 @@ const payload = {
         </p>
 
         <p class="meta" id="rhymeStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="btn ghost small" id="undoRhyme" hidden>撤销这次换字</button>
         <div id="rhymeOut"></div>
 
         <h2 class="sub-h">限韵小挑战</h2>
@@ -283,6 +317,20 @@ const payload = {
 </script>
 
 <style>
+  :global(main:has(.desk)) { max-width:72rem; }
+  #composePanel, .desk { scroll-margin-top:7rem; }
+  #revisionReason { min-height:5.5rem; line-height:1.7; font-size:.95rem; resize:vertical; }
+  button:disabled { opacity:.55; cursor:default; }
+  .first-draft-row { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; margin:.8rem 0; }
+  .revision-tasks { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .revision-tasks [aria-pressed='true'] { color:var(--seal-red); border-color:var(--seal-red); }
+  .revision-prompt { padding:.9rem; background:rgba(255,255,255,.45); border-left:2px solid var(--accent); font-size:.9rem; line-height:1.8; }
+  #revisionReason, #versionSelect { box-sizing:border-box; width:100%; font:inherit; color:var(--ink); background:rgba(255,255,255,.7); border:1px solid var(--rule); padding:.6rem; margin:.4rem 0 .8rem; }
+  .version-compare { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:1rem 0; }
+  .version-compare > div { min-width:0; padding:.75rem; border:1px solid var(--rule); }
+  .version-compare h3 { font-size:.8rem; color:var(--ink-soft); margin:0 0 .6rem; }
+  .version-compare p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font-size:.9rem; }
+  @media(max-width:35rem) { .version-compare { grid-template-columns:1fr; } }
   .lead {
     color: var(--ink-soft);
   }
@@ -316,6 +364,7 @@ const payload = {
     box-shadow: 0 14px 36px rgba(92, 72, 40, 0.06);
   }
   .assistant {
+    scroll-margin-top:7rem;
     position: sticky;
     top: 5.2rem;
     margin: 0;
