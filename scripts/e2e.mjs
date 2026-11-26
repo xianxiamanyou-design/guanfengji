@@ -100,8 +100,16 @@ await runBlock('阅读 / 检索 / 标注 / 写作 / 诗集', async (page) => {
   await page.goto(BASE + '/poems/jinse.html', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.pill[data-status="draft"]').count(), 0);
   assert.match(await page.locator('#evidence').innerText(), /AI 初稿/);
-  await page.locator('.mark').first().click();
+  const firstMark = page.locator('.mark').first();
+  await firstMark.hover();
+  await page.waitForTimeout(180);
+  assert.equal(await page.locator('#markNote').isVisible(), true);
+  await firstMark.click();
   await page.waitForTimeout(150);
+  assert.equal(await firstMark.evaluate((el) => el.classList.contains('picked')), true);
+  assert.equal(await page.locator('#drawer').isVisible(), false);
+  await firstMark.click();
+  await page.waitForTimeout(180);
   assert.equal(await page.locator('#drawer').isVisible(), true);
   assert.ok((await page.locator('#drawerBody').innerText()).length > 4);
   await shot(page, '04-poem-drawer');

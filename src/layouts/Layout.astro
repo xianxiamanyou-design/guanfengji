@@ -118,6 +118,15 @@ const cssVars = `
       <div class="drawer-body" id="drawerBody"></div>
       <a class="drawer-more" id="drawerMore" href="#">打开完整页面 →</a>
     </aside>
+    <aside id="markNote" class="mark-note" hidden aria-live="polite" aria-label="字词注释签">
+      <span class="mn-kind" id="mnKind"></span>
+      <b class="mn-k" id="mnTitle"></b>
+      <p class="mn-t" id="mnText"></p>
+      <span class="mn-actions">
+        <button type="button" class="mn-open" id="mnOpen">本页详释</button>
+        <a class="mn-a" id="mnLink" href="#" hidden>打开词条 →</a>
+      </span>
+    </aside>
     <div id="drawerScrim" class="drawer-scrim" hidden></div>
 
     <script>
@@ -352,6 +361,7 @@ const cssVars = `
         }
         .fade-in,
         .drawer,
+        .mark-note,
         .read-progress {
           animation: none !important;
           transition: none !important;
@@ -359,6 +369,101 @@ const cssVars = `
       }
     </style>
     <style>
+      /* 注释签：与首页同一阅读语言——悬停先出小签，点选钉住，完整解释再进抽屉 */
+      .mark-note {
+        position: fixed;
+        z-index: 36;
+        width: min(15rem, 232px, calc(100vw - 1.5rem));
+        padding: 0.78rem 0.9rem 0.72rem;
+        background: rgba(246, 241, 228, 0.97);
+        color: var(--ink);
+        border: 1px solid rgba(43, 43, 43, 0.14);
+        border-left: 3px solid var(--seal-red);
+        box-shadow: 0 12px 34px rgba(54, 42, 27, 0.18);
+        opacity: 0;
+        transform: translateY(5px) scale(0.985);
+        transform-origin: 50% 0;
+        transition:
+          opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+          transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .mark-note.on {
+        opacity: 1;
+        transform: none;
+      }
+      .mn-kind {
+        display: inline-block;
+        padding: 0.04rem 0.34rem 0.08rem;
+        margin-right: 0.42rem;
+        background: var(--seal-red);
+        color: rgba(255, 248, 238, 0.96);
+        font-size: 0.66rem;
+        line-height: 1.45;
+        letter-spacing: 0.16em;
+        vertical-align: 0.16em;
+      }
+      .mn-k {
+        font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-size: 1.08rem;
+        letter-spacing: 0.1em;
+      }
+      .mn-t {
+        margin: 0.48rem 0 0;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        line-height: 1.72;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 7;
+        overflow: hidden;
+      }
+      .mn-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.7rem;
+        margin-top: 0.55rem;
+      }
+      .mn-open {
+        font: inherit;
+        font-size: 0.78rem;
+        color: var(--ink-faint);
+        background: none;
+        border: 0;
+        border-bottom: 1px solid transparent;
+        padding: 0;
+        cursor: pointer;
+      }
+      .mn-open:hover,
+      .mn-open:focus-visible {
+        color: var(--seal-red);
+        border-bottom-color: var(--seal-red);
+      }
+      .mn-a {
+        margin-left: auto;
+        color: var(--seal-red);
+        font-size: 0.8rem;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .mn-a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .mn-a[hidden] {
+        display: none;
+      }
+      @media (max-width: 543px) {
+        .mark-note {
+          left: 0.75rem !important;
+          right: 0.75rem;
+          top: auto !important;
+          bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+          width: auto;
+          max-height: 44vh;
+          overflow-y: auto;
+        }
+      }
       /* 抽屉（D2：点词在侧边滑出，不离开当前诗） */
       .drawer {
         position: fixed;
@@ -430,6 +535,13 @@ const cssVars = `
         font-size: 0.9rem;
       }
       @media (max-width: 34rem) {
+        .mark-note {
+          left: 0.75rem !important;
+          right: 0.75rem;
+          top: auto !important;
+          bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+          width: auto;
+        }
         .drawer {
           width: 100vw;
           height: 68dvh;

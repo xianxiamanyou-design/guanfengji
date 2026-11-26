@@ -95,17 +95,24 @@ const rendered = lines.map((line) => {
     color: inherit;
     background: none;
     border: 0;
-    padding: 0;
+    padding: 0.08em 0.01em 0;
     cursor: pointer;
     border-bottom: 1px dotted var(--ink-faint);
     text-underline-offset: 0.3em;
+    -webkit-text-emphasis: open circle rgba(168, 60, 44, 0.72);
+    text-emphasis: open circle rgba(168, 60, 44, 0.72);
+    -webkit-text-emphasis-position: over right;
+    text-emphasis-position: over right;
     transition: color 0.16s ease, background-color 0.16s ease;
     border-radius: 1px;
   }
-  .mark:hover {
+  .mark:hover,
+  .mark.picked {
     color: var(--seal-red);
     background: rgba(168, 60, 44, 0.08);
     border-bottom-color: var(--seal-red);
+    -webkit-text-emphasis-style: filled circle;
+    text-emphasis-style: filled circle;
   }
   .mark-gloss {
     color: var(--mark-gloss);
@@ -132,6 +139,7 @@ const rendered = lines.map((line) => {
     color: var(--accent);
   }
   .mark:hover,
+  .mark.picked,
   .mark:focus-visible {
     color: var(--seal-red);
     border-bottom-color: var(--seal-red);

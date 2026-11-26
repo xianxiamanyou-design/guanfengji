@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ExampleLines from '../../components/ExampleLines.astro';
 import { buildRegistry, backlinksFor } from '../../lib/registry';
 
 export async function getStaticPaths() {
@@ -46,14 +47,7 @@ const usedBy = backlinksFor('allusion', item.id, poems);
       d.examples.length > 0 && (
         <section>
           <h2>诗句示例</h2>
-          <ul class="examples">
-            {d.examples.map((x) => (
-              <li>
-                {x.poemId ? <a href={`/poems/${x.poemId}.html`}>{x.line}</a> : <span>{x.line}</span>}
-                <span class="meta"> —— {x.poet}{x.poemTitle ? `《${x.poemTitle}》` : ''}</span>
-              </li>
-            ))}
-          </ul>
+          <ExampleLines examples={d.examples} kind="allusion" terms={[d.name, ...d.variants]} />
         </section>
       )
     }

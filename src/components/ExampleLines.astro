@@ -1,0 +1,126 @@
+---
+type Example = {
+  line: string;
+  poemId?: string;
+  poemTitle?: string;
+  poet: string;
+  note?: string;
+};
+
+interface Props {
+  examples: Example[];
+  kind: 'imagery' | 'allusion';
+  /** 条目本名与别名，用来在例句中圈出真正承担意象/典故功能的词 */
+  terms?: string[];
+}
+
+const { examples, kind, terms = [] } = Astro.props;
+const sortedTerms = [...new Set(terms)].filter(Boolean).sort((a, b) => b.length - a.length);
+
+function highlightParts(line: string) {
+  const term = sortedTerms.find((t) => line.includes(t));
+  if (!term) return [{ text: line, hit: false }];
+  const at = line.indexOf(term);
+  return [
+    { text: line.slice(0, at), hit: false },
+    { text: term, hit: true },
+    { text: line.slice(at + term.length), hit: false },
+  ].filter((p) => p.text);
+}
+---
+
+<ol class={`example-lines is-${kind}`}>
+  {
+    examples.map((x) => {
+      const parts = highlightParts(x.line);
+      const inner = parts.map((p) => (p.hit ? <mark class="example-term">{p.text}</mark> : <span>{p.text}</span>));
+      return (
+        <li class="example-item">
+          <div class="example-card">
+            <p class="example-line">
+              {x.poemId ? <a href={`/poems/${x.poemId}.html`} aria-label={`打开《${x.poemTitle ?? x.line}》讲解`}>{inner}</a> : <span>{inner}</span>}
+            </p>
+            <p class="example-source">—— {x.poet}{x.poemTitle ? `《${x.poemTitle}》` : ''}</p>
+            {x.note && <p class="example-note">{x.note}</p>}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .example-lines {
+    list-style: none;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .example-card {
+    position: relative;
+    padding: 0.72rem 0.9rem 0.65rem 1rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .example-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--mark-imagery);
+    opacity: 0.82;
+  }
+  .is-allusion .example-card::before {
+    background: var(--mark-allusion);
+  }
+  .example-line {
+    margin: 0;
+    font-family: 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', serif;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    letter-spacing: 0.045em;
+  }
+  .example-line a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .example-line a:hover {
+    color: var(--seal-red);
+  }
+  .example-term {
+    padding: 0.02em 0.01em 0;
+    color: var(--mark-imagery);
+    background: none;
+    border-bottom: 1px solid currentColor;
+    text-underline-offset: 0.25em;
+    -webkit-text-emphasis: open circle rgba(168, 60, 44, 0.66);
+    text-emphasis: open circle rgba(168, 60, 44, 0.66);
+    -webkit-text-emphasis-position: over right;
+    text-emphasis-position: over right;
+  }
+  .is-allusion .example-term {
+    color: var(--mark-allusion);
+  }
+  .example-line a:hover .example-term {
+    color: var(--seal-red);
+    -webkit-text-emphasis-style: filled circle;
+    text-emphasis-style: filled circle;
+  }
+  .example-source {
+    margin: 0.2rem 0 0;
+    text-align: right;
+    color: var(--ink-faint);
+    font-size: 0.84rem;
+  }
+  .example-note {
+    margin: 0.35rem 0 0;
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--rule);
+    color: var(--ink-faint);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+</style>

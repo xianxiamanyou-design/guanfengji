@@ -43,8 +43,10 @@ export class UI {
             return s;
           };
           if (k) {
-            const g = document.createElement('span');
+            const g = document.createElement('button');
+            g.type = 'button';
             g.className = 'gloss-k';
+            g.setAttribute('aria-label', `${k}：查看注释`);
             g.dataset.ch = ci;
             g.dataset.k = k;
             for (let j = 0; j < k.length; j++) g.appendChild(make(text[i + j], i + j));
@@ -127,35 +129,72 @@ export class UI {
     $('#again').addEventListener('click', (e) => { e.stopPropagation(); this.showFinale(false); onAgain(); });
     $('#stay').addEventListener('click', (e) => { e.stopPropagation(); this.showFinale(false); onStay(); });
 
-    // 注释：桌面悬停，手机轻点
-    const show = (el) => {
+    // 注释签：桌面悬停预览，点一下钉住；钉住后直到点关闭或点别处才收起
+    let pinned = null;
+    const hide = () => {
+      this.gloss.hidden = true;
+      this.gloss.classList.remove('pinned');
+      this.sections?.forEach((s) => s.querySelectorAll('.gloss-k.picked').forEach((x) => x.classList.remove('picked')));
+    };
+    this.resetGlossPin = () => { pinned = null; hide(); };
+    const show = (el, pin = false) => {
       const ci = +el.dataset.ch, k = el.dataset.k;
-      const [py, txt] = CHAPTERS[ci].notes[k];
+      const [py, txt, href] = CHAPTERS[ci].notes[k];
       this.gloss.querySelector('b').textContent = k;
       this.gloss.querySelector('em').textContent = py;
       this.gloss.querySelector('p').textContent = txt;
+      const more = this.gloss.querySelector('#glossMore');
+      if (href) { more.hidden = false; more.href = href; } else more.hidden = true;
       this.gloss.hidden = false;
+      this.gloss.classList.toggle('pinned', pin);
       const r = el.getBoundingClientRect();
-      const gw = 260;
-      let x = r.left - gw - 14;
-      if (x < 10) x = r.right + 14;
-      x = Math.min(x, window.innerWidth - gw - 10);
+      const gw = Math.min(280, window.innerWidth - 20);
+      const verse = el.closest('.verse');
+      const vr = verse ? verse.getBoundingClientRect() : null;
+      let x;
+      if (vr && vr.right + 16 + gw <= window.innerWidth - 10) x = vr.right + 16;
+      else if (vr && vr.left - 16 - gw >= 10) x = vr.left - 16 - gw;
+      else {
+        x = r.left - gw - 14;
+        if (x < 10) x = r.right + 14;
+      }
+      x = Math.max(10, Math.min(x, window.innerWidth - gw - 10));
       this.gloss.style.left = x + 'px';
-      this.gloss.style.top = Math.max(10, Math.min(window.innerHeight - 160, r.top)) + 'px';
+      this.gloss.style.top = Math.max(10, Math.min(window.innerHeight - 180, r.top - 16)) + 'px';
+    };
+    const pin = (el) => {
+      this.sections?.forEach((s) => s.querySelectorAll('.gloss-k.picked').forEach((x) => x.classList.remove('picked')));
+      pinned = el;
+      el.classList.add('picked');
+      show(el, true);
     };
     document.addEventListener('pointerover', (e) => {
       const el = e.target.closest && e.target.closest('.gloss-k');
-      if (el && e.pointerType === 'mouse') show(el);
+      if (el && e.pointerType === 'mouse') show(el, el === pinned);
     });
     document.addEventListener('pointerout', (e) => {
       const el = e.target.closest && e.target.closest('.gloss-k');
-      if (el && e.pointerType === 'mouse') this.gloss.hidden = true;
+      if (!el || e.pointerType !== 'mouse') return;
+      const to = e.relatedTarget;
+      if (to && to.closest && (to.closest('#gloss') || to.closest('.gloss-k') === el)) return;
+      if (pinned) show(pinned, true);
+      else this.gloss.hidden = true;
+    });
+    document.addEventListener('focusin', (e) => {
+      const el = e.target.closest && e.target.closest('.gloss-k');
+      if (el) show(el, el === pinned);
     });
     document.addEventListener('click', (e) => {
+      const close = e.target.closest && e.target.closest('#glossClose');
+      if (close) { e.stopPropagation(); pinned = null; hide(); return; }
       const el = e.target.closest && e.target.closest('.gloss-k');
-      if (el) { e.stopPropagation(); show(el); clearTimeout(this._gt); this._gt = setTimeout(() => (this.gloss.hidden = true), 5200); }
-      else if (!this.gloss.hidden) this.gloss.hidden = true;
+      if (el) { e.stopPropagation(); pin(el); return; }
+      if (e.target.closest && e.target.closest('#gloss')) return;
+      if (!this.gloss.hidden) { pinned = null; hide(); }
     }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !this.gloss.hidden) { pinned = null; hide(); }
+    });
   }
 
   setToggle(btn, on) {
@@ -191,7 +230,7 @@ export class UI {
         }
       });
       this.cur = active;
-      this.gloss.hidden = true;
+      this.resetGlossPin?.();
     }
     if (!this.arcW) this.placeArc();
     const t = Math.min(1, Math.max(0, u / CHAPTERS.length));

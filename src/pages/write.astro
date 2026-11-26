@@ -1028,15 +1028,17 @@ const payload = {
     backdrop-filter: blur(2px);
   }
   .card-preview {
-    max-height: 58vh;
-    overflow: auto;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
     border: 1px solid var(--rule);
     background: #f6f1e4;
     margin: 0.4rem 0 0.6rem;
+    padding: 0.45rem;
   }
   .card-preview canvas {
     display: block;
-    width: 100%;
+    width: min(100%, 43.5vh);
     height: auto;
   }
   .meta {

@@ -45,10 +45,37 @@ const citedByAllusions = allusions
 
 /** 只在校对完成后给正向标识；未校对的披露放在依据区，不在标题区反复提示 */
 const isProofread = d.status === 'proofread';
+
+/** 首页四境与讲解页的桥：同一首诗先看见同一张画，评委的路径就接上了 */
+const homeScenes: Record<string, { poster: string; scene: string; label: string; deepHref?: string; deepLabel?: string }> = {
+  jiangxue: { poster: '/home/posters/jiangxue.jpg', scene: 'jiangxue', label: '白昼雪江' },
+  shizhuisai: { poster: '/home/posters/saishang.jpg', scene: 'saishang', label: '黄昏塞上' },
+  fengqiaoyebo: { poster: '/home/posters/fengqiao.jpg', scene: 'fengqiao', label: '夜半枫桥' },
+  chunjianghuayue: {
+    poster: '/home/posters/chunjiang.jpg',
+    scene: 'chunjiang',
+    label: '月出春江',
+    deepHref: '/chunjiang/index.html',
+    deepLabel: '走完这一夜 →',
+  },
+};
+const homeScene = homeScenes[poem.id];
 ---
 
 <Layout title={d.title} description={`${d.dynasty} ${author?.data.name ?? ''}《${d.title}》 · ${site.name}`}>
   <article class="fade-in">
+    {homeScene && (
+      <figure class="scene-hero">
+        <img src={homeScene.poster} width="1600" height="900" alt={`《${d.title}》在首页里的${homeScene.label}静帧`} fetchpriority="high" />
+        <figcaption>
+          <span>首页诗境 · {homeScene.label}</span>
+          <span class="scene-links">
+            <a href={`/?scene=${homeScene.scene}`}>回到会动的这一境 →</a>
+            {homeScene.deepHref && <a href={homeScene.deepHref}>{homeScene.deepLabel}</a>}
+          </span>
+        </figcaption>
+      </figure>
+    )}
     <header class="head">
       <p class="kicker">{d.dynasty}{author ? ' · ' : ''}{author?.data.name ?? ''}</p>
       <h1>{d.title}</h1>
@@ -335,6 +362,45 @@ const isProofread = d.status === 'proofread';
 </script>
 
 <style>
+  .scene-hero {
+    margin: -0.4rem 0 1.5rem;
+    padding: 0.45rem;
+    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.48);
+    box-shadow: 0 16px 42px rgba(68, 50, 28, 0.1);
+  }
+  .scene-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid rgba(43, 43, 43, 0.08);
+  }
+  .scene-hero figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.48rem 0.15rem 0.05rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+  .scene-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem 0.8rem;
+  }
+  .scene-hero a {
+    color: var(--seal-red);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .scene-hero a:hover {
+    border-bottom-color: var(--seal-red);
+  }
   .head {
     margin-bottom: 1.2rem;
   }

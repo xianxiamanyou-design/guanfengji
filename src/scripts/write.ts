@@ -1376,14 +1376,25 @@ export function initWrite() {
 
   /* ---------- 诗笺 ---------- */
 
-  function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, start: number, family: string, weight = '700') {
-    let size = start;
-    do {
-      ctx.font = `${weight} ${size}px ${family}`;
-      if (ctx.measureText(text).width <= maxWidth || size <= 24) break;
-      size -= 2;
-    } while (size > 24);
-    return size;
+  function drawVerticalText(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    family: string,
+    color: string,
+    weight = '400',
+    tracking = 1.24,
+  ) {
+    ctx.fillStyle = color;
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    [...text].forEach((ch, i) => {
+      ctx.fillText(ch, x, y + i * size * tracking);
+    });
+    return y + [...text].length * size * tracking;
   }
 
   function drawPaper(ctx: CanvasRenderingContext2D, W: number, H: number, theme: 'paper' | 'moon' | 'vermilion') {
@@ -1467,42 +1478,52 @@ export function initWrite() {
       });
 
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
+    ctx.textBaseline = 'middle';
 
-    const titleSize = fitFont(ctx, title, W - 260, 58, serif);
-    ctx.fillStyle = palette.ink;
-    ctx.font = `700 ${titleSize}px ${serif}`;
-    ctx.fillText(title, W / 2, 236);
+    // 传统诗笺式竖排：题名居右，正文从右往左排，一列一句。
+    const titleChars = [...title].length;
+    const titleSize = Math.max(34, Math.min(58, Math.floor(500 / Math.max(1, titleChars) / 1.18)));
+    const titleEnd = drawVerticalText(ctx, title, W - 148, 168, titleSize, serif, palette.ink, '700');
 
-    const byline = [author, date].filter(Boolean).join(' · ');
+    const byline = [author, date].filter(Boolean).join('·');
     if (byline) {
-      ctx.fillStyle = palette.soft;
-      ctx.font = `400 30px ${serif}`;
-      ctx.fillText(byline, W / 2, 304);
+      const bySize = Math.max(18, Math.min(26, Math.floor(260 / Math.max(1, [...byline].length) / 1.1)));
+      drawVerticalText(ctx, byline, W - 148, titleEnd + 42, bySize, serif, palette.soft, '400', 1.15);
     }
 
     ctx.fillStyle = palette.seal;
-    ctx.globalAlpha = 0.6;
-    ctx.fillRect(W / 2 - 26, byline ? 336 : 312, 52, 2);
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(W - 160, titleEnd + (byline ? 330 : 52), 24, 2);
     ctx.globalAlpha = 1;
 
-    const truncated = lines.length > 20;
-    const shown = truncated ? [...lines.slice(0, 19), '……'] : lines;
-    const bodySize = Math.min(46, Math.max(20, Math.floor(860 / (shown.length * 1.72))));
-    const lineH = Math.round(bodySize * 1.72);
-    const totalH = shown.length * lineH;
-    const startY = Math.max(
-      410 + bodySize,
-      Math.min(660 - totalH / 2 + bodySize, 1290 - totalH),
-    );
+    // 先按固定列高折列，再根据列数调字径。超过十二列的长诗只取前十一列，避免小字密排失去笺纸气质。
+    const maxRows = 17;
+    const columns = lines.flatMap((line) => {
+      const chars = [...line];
+      if (chars.length <= maxRows) return [line];
+      const out: string[] = [];
+      for (let i = 0; i < chars.length; i += maxRows) out.push(chars.slice(i, i + maxRows).join(''));
+      return out;
+    });
+    const truncated = columns.length > 12;
+    const shown = truncated ? [...columns.slice(0, 11), '……'] : columns;
+    const bodySize = shown.length <= 4 ? 54 : shown.length <= 8 ? 46 : 38;
+    const rowStep = bodySize * 1.28;
+    const colStep = bodySize * 1.52;
+    const topY = shown.length <= 4 ? 246 : 216;
+    const rightX = W - 282;
     ctx.fillStyle = palette.body;
     ctx.font = `400 ${bodySize}px ${kai}`;
-    shown.forEach((line, i) => {
-      ctx.fillText(line, W / 2, startY + i * lineH);
+    ctx.textBaseline = 'middle';
+    shown.forEach((line, col) => {
+      const x = rightX - col * colStep;
+      [...line].forEach((ch, row) => {
+        ctx.fillText(ch, x, topY + row * rowStep);
+      });
     });
 
-    const sealX = W - 196;
-    const sealY = H - 214;
+    const sealX = 116;
+    const sealY = H - 226;
     const sealSize = 104;
     ctx.fillStyle = palette.seal;
     ctx.fillRect(sealX, sealY, sealSize, sealSize);
@@ -1511,15 +1532,15 @@ export function initWrite() {
     ctx.strokeRect(sealX + 7, sealY + 7, sealSize - 14, sealSize - 14);
     ctx.fillStyle = palette.sealInk;
     ctx.font = `700 58px ${serif}`;
-    ctx.fillText('观', sealX + sealSize / 2, sealY + 72);
+    ctx.fillText('观', sealX + sealSize / 2, sealY + sealSize / 2 + 3);
 
-    ctx.textAlign = 'right';
+    ctx.textAlign = 'left';
     ctx.fillStyle = palette.soft;
     ctx.font = `700 30px ${serif}`;
-    ctx.fillText('观风集', sealX - 26, sealY + 52);
+    ctx.fillText('观风集', sealX + sealSize + 26, sealY + 46);
     ctx.fillStyle = palette.faint;
     ctx.font = `400 20px ${serif}`;
-    ctx.fillText('写于本地 · 未上传', sealX - 26, sealY + 84);
+    ctx.fillText('写于本地 · 未上传', sealX + sealSize + 26, sealY + 78);
 
     return { truncated };
   }
