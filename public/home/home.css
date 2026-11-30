@@ -93,6 +93,9 @@ body[data-realm='jiangxue'] #hv-shade { background: linear-gradient(to bottom, r
 .hv-cta a.primary:hover { border-color: var(--zhu); }
 .hv-hint { font-family: var(--kai); font-size: 13px; letter-spacing: 0.25em; color: var(--fg-faint); text-shadow: var(--shadow); margin: 0; }
 .hv-hint b { color: var(--zhu); font-weight: 400; }
+.hv-icp { margin: 2px 0 0; font-size: 11px; letter-spacing: 0.06em; color: var(--fg-faint); text-shadow: var(--shadow); }
+.hv-icp a { font-family: inherit; font-size: inherit; letter-spacing: inherit; color: inherit; }
+.hv-icp a:hover { color: var(--fg-dim); }
 
 @media (max-width: 760px) {
   .hv-top { padding: 14px 14px; }

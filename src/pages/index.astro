@@ -75,6 +75,13 @@ const description = `${site.name}：打开就是一首诗的现场。江雪、�
         <a id="hv-more" hidden href="/chunjiang/index.html"><span>走完这一夜</span> →</a>
         <a id="hv-read" class="primary" href="/browse.html"><span>读这首全诗</span> →</a>
         <a href="/library.html">进入{site.name}书斋 →</a>
+        {(site.icp.number || site.police.number) && (
+          <p class="hv-icp">
+            {site.icp.number && <a href={site.icp.href} target="_blank" rel="noopener noreferrer">{site.icp.number}</a>}
+            {site.icp.number && site.police.number && ' · '}
+            {site.police.number && <a href={site.police.href} target="_blank" rel="noopener noreferrer">{site.police.number}</a>}
+          </p>
+        )}
       </div>
     </footer>
 
