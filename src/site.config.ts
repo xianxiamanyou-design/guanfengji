@@ -24,7 +24,7 @@ export const site = {
   imageCredit: '内置背景取自公有领域宋画高清扫描，本站裁切并调淡以适应纸面',
   /** 备案信息：上线时填号码，留空则页脚不显示。号码必须与备案系统一字不差。 */
   icp: {
-    number: process.env.ICP_NUMBER || '',
+    number: process.env.ICP_NUMBER ?? '鲁ICP备2026064081号-1',
     href: 'https://beian.miit.gov.cn/',
   },
   /** 公安联网备案：上线后 30 日内办，办下来再填号码与含 recordcode 的链接。 */
